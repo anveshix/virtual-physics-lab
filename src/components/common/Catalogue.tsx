@@ -137,6 +137,10 @@ export function UnitTile({
       <span className="unit-text">
         <em>{unit.ncert}</em>
         <b>{unitLabel(unit.slug, unit.label)}</b>
+        <code className="unit-law" title={unit.law.name}>
+          <span className="sr-only">{unit.law.name}: </span>
+          {unit.law.eq}
+        </code>
         {showMarks ? <span className="unit-marks">{marks}</span> : null}
       </span>
       <span className="unit-count" aria-label={`${count} experiments`}>

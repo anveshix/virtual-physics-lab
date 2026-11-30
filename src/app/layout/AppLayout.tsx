@@ -6,6 +6,8 @@ import { Icons } from "@/components/common/Icons";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { useT } from "@/i18n";
 import { useAudioUnlock } from "@/lab/audio";
+import { CONSTANTS } from "@/physics-engine/constants";
+import { formatNumber } from "@/utils/format";
 
 /** Shown while a code-split route or experiment module is loading. */
 export function RouteFallback() {
@@ -185,7 +187,54 @@ export function AppLayout({ children }: { children?: ReactNode }) {
             <Link to="/about">About</Link>
           </nav>
         </div>
+        <ConstantsCard />
       </footer>
     </div>
+  );
+}
+
+/**
+ * The constants a Class XII numerical needs, on every page, taken from the
+ * same module the experiments compute with so the two can never disagree.
+ */
+const CONSTANT_ROWS: [
+  symbol: string,
+  value: number,
+  unit: string,
+  name: string,
+][] = [
+  ["c", CONSTANTS.C_LIGHT, "m s⁻¹", "Speed of light in vacuum"],
+  ["h", CONSTANTS.H_PLANCK, "J s", "Planck constant"],
+  ["e", CONSTANTS.E_CHARGE, "C", "Elementary charge"],
+  ["mₑ", CONSTANTS.M_E, "kg", "Electron mass"],
+  ["mₚ", CONSTANTS.M_P, "kg", "Proton mass"],
+  ["ε₀", CONSTANTS.EPSILON_0, "C² N⁻¹ m⁻²", "Permittivity of free space"],
+  ["1/4πε₀", CONSTANTS.K_E, "N m² C⁻²", "Coulomb constant"],
+  ["μ₀", CONSTANTS.MU_0, "T m A⁻¹", "Permeability of free space"],
+];
+
+function ConstantsCard() {
+  const t = useT();
+  return (
+    <section
+      className="shell-width constants"
+      aria-label={t("footer.constants")}
+    >
+      <h2 className="constants-title">{t("footer.constants")}</h2>
+      <dl className="constants-list">
+        {CONSTANT_ROWS.map(([sym, value, unit, name]) => (
+          <div key={sym} className="constant" title={name}>
+            <dt>
+              <span className="sr-only">{name}, </span>
+              {sym}
+            </dt>
+            <dd>
+              {formatNumber(value, 4)}{" "}
+              <span className="constant-unit">{unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

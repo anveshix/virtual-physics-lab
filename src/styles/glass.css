@@ -2802,3 +2802,188 @@ html[data-contrast="high"] .hbtn[aria-pressed="true"] {
     line-clamp: 3;
   }
 }
+
+/* ── Lab identity ───────────────────────────────────────────────────────────
+ * The page reads as a physics lab, and each touch carries information:
+ * graph paper behind everything (painted with the page, so it costs nothing
+ * per frame), a scale under section headings, the law each
+ * instrument draws, a procedure that flows, and a constants card for numericals.
+ */
+
+/* Graph paper: 24 px minor and 120 px major squares. It is the background of
+   the scrolling page, so it rasterises once with the page tiles; as a fixed
+   overlay above the animated backdrop it cost 6–9 fps on a software GPU.
+   High contrast replaces the whole background, grid included. */
+.app {
+  background-image:
+    linear-gradient(rgba(120, 190, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 190, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(rgba(120, 190, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 190, 255, 0.035) 1px, transparent 1px);
+  background-size:
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+}
+
+/* Section headings sit on a millimetre scale: long ticks every 40 px. */
+.section-head {
+  position: relative;
+  padding-bottom: 14px;
+}
+.section-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--primary), var(--violet)) left bottom / 72px 2px
+      no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        rgba(150, 200, 255, 0.34) 0 1px,
+        transparent 1px 40px
+      )
+      left bottom / 100% 8px no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        rgba(150, 200, 255, 0.2) 0 1px,
+        transparent 1px 8px
+      )
+      left bottom / 100% 4px no-repeat,
+    linear-gradient(rgba(150, 200, 255, 0.2), rgba(150, 200, 255, 0.2)) left
+      bottom / 100% 1px no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, #000 60%, transparent);
+}
+
+/* Hero instrument: what it measures (top) and a live Gauss's-law readout. */
+.hero-visual-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 2px 6px 10px;
+}
+.hv-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hv-law {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: #9eebff;
+}
+.hv-law-note {
+  color: var(--ink-3);
+  font-size: 0.76rem;
+}
+.hv-net {
+  flex: 1 1 100%;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-3);
+}
+.hv-net b {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #7cf7d4;
+  background: #04110d;
+  border: 1px solid #1b3b32;
+}
+
+/* Unit tiles: the defining law, as students write it. */
+.unit-law {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: color-mix(in srgb, var(--accent) 55%, var(--ink-2));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The four steps read as one procedure: a chevron leads to the next. */
+.how-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  right: -12px;
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  transform: rotate(45deg);
+  opacity: 0.7;
+  z-index: 2;
+}
+@media (max-width: 960px) {
+  .how-step:not(:last-child)::after {
+    display: none;
+  }
+}
+
+/* Constants card in the footer: symbol, value, unit — the reference sheet. */
+.constants {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--glass-line);
+}
+.constants-title {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.constants-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 6px 24px;
+  margin: 0;
+}
+.constant {
+  display: grid;
+  grid-template-columns: 4.4em 1fr;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+.constant dt {
+  color: #9eebff;
+}
+.constant dd {
+  margin: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.constant-unit {
+  color: var(--ink-3);
+}
+
+/* Phones: the instrument chrome must not squeeze the field itself. */
+@media (max-width: 720px) {
+  .hero-visual {
+    aspect-ratio: auto;
+  }
+  .hero-visual .field-hero {
+    flex: none;
+    height: clamp(230px, 62vw, 380px);
+  }
+}

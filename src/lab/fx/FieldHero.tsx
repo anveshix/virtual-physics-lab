@@ -96,12 +96,16 @@ const START: Charge[] = [
 export interface FieldHeroProps {
   /** Shown instead when this browser has no WebGL. */
   fallback: React.ReactNode;
-  /** Explains what the picture shows; rendered only with the live field. */
-  legend?: React.ReactNode;
+  /**
+   * Instrument chrome above and below the live field, given the current signs
+   * (+1 / −1 per charge). Rendered here so a drag re-renders only the hero.
+   */
+  heading?: (signs: readonly number[]) => React.ReactNode;
+  legend?: (signs: readonly number[]) => React.ReactNode;
 }
 
 /** The interactive field lab on the home page. */
-export function FieldHero({ fallback, legend }: FieldHeroProps) {
+export function FieldHero({ fallback, heading, legend }: FieldHeroProps) {
   const host = useRef<HTMLDivElement>(null);
   const [charges, setCharges] = useState<Charge[]>(START);
   const chargesRef = useRef(charges);
@@ -320,8 +324,10 @@ export function FieldHero({ fallback, legend }: FieldHeroProps) {
 
   if (!ok) return <>{fallback}</>;
 
+  const signs = charges.map((c) => c.q);
   return (
     <>
+      {heading?.(signs)}
       <div
         ref={host}
         className="field-hero"
@@ -346,7 +352,7 @@ export function FieldHero({ fallback, legend }: FieldHeroProps) {
           </button>
         ))}
       </div>
-      {legend}
+      {legend?.(signs)}
     </>
   );
 }
