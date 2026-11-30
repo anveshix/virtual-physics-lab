@@ -83,13 +83,13 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('va', 'Potential at A', vA, 'V', 1, { sub: formatSI(vA, 4) }),
-      ro('vb', 'Potential at B', vB, 'V', 1, { sub: formatSI(vB, 4) }),
-      ro('dv', 'Potential difference A − B', dv, 'V', 1, { sub: formatSI(dv, 4), tone: dv < 0 ? 'neg' : 'normal' }),
-      ro('w', 'Work on the test charge', work, 'J', 4, { sub: `${formatSI(work, 3)} J`, tone: work < 0 ? 'neg' : 'normal' }),
-      ro('ea', 'Field at A', eA, 'N/C', 1, { sub: formatSI(eA, 3) }),
-      ro('eb', 'Field at B', eB, 'N/C', 1, { sub: formatSI(eB, 3) }),
-      ro('pe', 'Potential energy at A', pe, 'J', 4, { sub: `${formatSI(pe, 3)} J` })
+      ro('va', 'Potential at A', vA, 'V', 1),
+      ro('vb', 'Potential at B', vB, 'V', 1),
+      ro('dv', 'Potential difference A − B', dv, 'V', 1, { tone: dv < 0 ? 'neg' : 'normal' }),
+      ro('w', 'Work on the test charge', work, 'J', 4, { tone: work < 0 ? 'neg' : 'normal' }),
+      ro('ea', 'Field at A', eA, 'N/C', 1),
+      ro('eb', 'Field at B', eB, 'N/C', 1),
+      ro('pe', 'Potential energy at A', pe, 'J', 4)
     ],
     graph: {
       title: 'Potential against distance from the charge',

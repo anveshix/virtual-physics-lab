@@ -90,7 +90,9 @@ function compute(params: ParamValues): ModelOutput {
   const force = lorentzForce(q, v, b, angle);
   const r = gyroradius(p.m, v * Math.sin(degToRad(angle)), p.q, b);
   const period = (2 * Math.PI * p.m) / (p.q * b);
-  const pitch = v * Math.cos(degToRad(angle)) * period;
+  // cos 90° is 6e-17 in floating point; snap that noise so a circular path reads pitch 0.
+  const cosA = Math.cos(degToRad(angle));
+  const pitch = v * (Math.abs(cosA) < 1e-12 ? 0 : cosA) * period;
   const ke = 0.5 * p.m * v * v;
   const points: { x: number; y: number }[] = [];
   for (let bb = 0.01; bb <= 2; bb += 0.01) points.push({ x: bb, y: gyroradius(p.m, v * Math.sin(degToRad(angle)), p.q, bb) * 100 });
@@ -98,12 +100,12 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       ro('r', 'Radius of the path', r, 'm', 6, { sub: `${(r * 100).toFixed(3)} cm` }),
-      ro('f', 'Magnetic force', force, 'N', 22, { sub: formatSI(force, 3) }),
-      ro('t', 'Period of revolution', period, 's', 10, { sub: formatSI(period, 3) }),
-      ro('freq', 'Cyclotron frequency', 1 / period, 'Hz', 4, { sub: formatSI(1 / period, 3) }),
+      ro('f', 'Magnetic force', force, 'N', 22),
+      ro('t', 'Period of revolution', period, 's', 10),
+      ro('freq', 'Cyclotron frequency', 1 / period, 'Hz', 4),
       ro('pitch', 'Pitch of the helix', pitch, 'm', 6, { sub: angle >= 89.5 ? 'circular path' : `${(pitch * 100).toFixed(3)} cm` }),
       ro('ke', 'Kinetic energy', ke, 'J', 20, { sub: `${(ke / CONSTANTS.EV).toFixed(2)} eV` }),
-      ro('qm', 'Specific charge q/m', p.q / p.m, 'C/kg', 6, { sub: formatSI(p.q / p.m, 4) })
+      ro('qm', 'Specific charge q/m', p.q / p.m, 'C/kg', 6)
     ],
     graph: {
       title: 'Radius against magnetic field strength',

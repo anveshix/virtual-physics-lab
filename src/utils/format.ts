@@ -46,3 +46,39 @@ export function percentError(experimental: number, theoretical: number): number 
 /** Clamps a value into [min, max], tolerating reversed bounds. */
 export const clamp = (v: number, min: number, max: number): number =>
   Math.min(Math.max(v, Math.min(min, max)), Math.max(min, max));
+
+/**
+ * Units an SI prefix may be fused onto: a single unprefixed, unpowered symbol
+ * (`Hz` → `THz`, `A` → `µA`). Prefixing `cm` or `m²` would change the meaning,
+ * and compound units (`C/kg`, `m/s`) read as the textbook writes them: ×10ⁿ.
+ */
+const PREFIXABLE_UNIT = /^(?:A|V|Ω|Hz|J|W|N|C|T|Wb|F|eV|m|s)$/;
+const SUPERSCRIPT: Record<string, string> = {
+  '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+  '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+};
+
+/**
+ * A readout value and its unit, formatted so the reading cannot be misread:
+ * the SI prefix travels with the unit (`551 THz`, `12 µA`), and units that
+ * cannot take a prefix get scientific notation instead (`1.20×10⁵ cm`).
+ * `precision` counts decimals for fixed-point values; prefixed and scientific
+ * values keep 3–4 significant figures, enough for any bench reading.
+ */
+export function formatReading(
+  value: number,
+  precision = 3,
+  unit = ''
+): { text: string; unit: string } {
+  if (!Number.isFinite(value)) return { text: '—', unit };
+  const abs = Math.abs(value);
+  if (abs === 0 || (abs >= 1e-3 && abs < 1e5)) return { text: formatFixed(value, precision), unit };
+  const significant = Math.min(Math.max(precision, 3), 4);
+  if (abs >= 1e-15 && abs < 1e15 && PREFIXABLE_UNIT.test(unit)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return { text: num, unit: prefix + unit };
+  }
+  const [mantissa, exp] = value.toExponential(significant - 1).split('e');
+  const power = exp.replace('+', '').replace(/[-\d]/g, (c) => SUPERSCRIPT[c]);
+  return { text: `${mantissa}×10${power}`, unit };
+}

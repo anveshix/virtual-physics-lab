@@ -26,7 +26,7 @@ import { LabNotebook } from "@/components/lab-notebook/LabNotebook";
 import { Tex } from "@/components/math/Tex";
 import { Icons } from "@/components/common/Icons";
 import { Chip } from "@/components/common/UI";
-import { formatFixed, formatSI } from "@/utils/format";
+import { formatReading } from "@/utils/format";
 import { unitInfo } from "@/data/units";
 import { useLocalized } from "@/i18n";
 import { SceneLayer, type CanvasScene } from "@/lab/canvas";
@@ -76,7 +76,12 @@ export interface SimulatorShellProps {
  */
 function ReadoutCell({ r }: { r: Readout }) {
   const ref = useRef<HTMLDivElement>(null);
-  const text = r.text ?? formatDisplay(r.value, r.precision);
+  // A computed value carries its SI prefix into the unit ("551.3 THz", not "551.3T Hz").
+  const reading =
+    r.text !== undefined
+      ? { text: r.text, unit: r.unit ?? "" }
+      : formatReading(r.value, r.precision, r.unit ?? "");
+  const text = reading.text;
   const first = useRef(true);
   useEffect(() => {
     if (first.current) {
@@ -98,7 +103,9 @@ function ReadoutCell({ r }: { r: Readout }) {
       <span className="readout-label">{r.label}</span>
       <span className="readout">
         {text}
-        {r.unit && !NO_UNIT.has(r.unit.trim()) ? <i> {r.unit}</i> : null}
+        {reading.unit && !NO_UNIT.has(reading.unit.trim()) ? (
+          <i> {reading.unit}</i>
+        ) : null}
       </span>
       {r.sub ? <span className="readout-sub">{r.sub}</span> : null}
     </div>
@@ -412,15 +419,6 @@ export function SimulatorShell({
       </div>
     </article>
   );
-}
-
-/** Small values get an SI prefix; ordinary bench readings stay fixed-point. */
-function formatDisplay(value: number, precision = 3): string {
-  if (!Number.isFinite(value)) return "—";
-  const abs = Math.abs(value);
-  if (abs !== 0 && (abs < 1e-3 || abs >= 1e5))
-    return formatSI(value, Math.max(precision, 3));
-  return formatFixed(value, precision);
 }
 
 export type { SliderControl };

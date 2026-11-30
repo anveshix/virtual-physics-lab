@@ -80,7 +80,7 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('f', 'Force on the wire', force, 'N', 5, { sub: formatSI(force, 3), tone: reverse ? 'neg' : 'normal' }),
+      ro('f', 'Force on the wire', force, 'N', 5, { tone: reverse ? 'neg' : 'normal' }),
       ro('fmax', 'Maximum force (θ = 90°)', forceOnWire(b, current, length, 90), 'N', 5),
       ro('b', 'Field', b, 'T', 3),
       ro('i', 'Current', reverse ? -current : current, 'A', 2),

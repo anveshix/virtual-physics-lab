@@ -91,7 +91,7 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('emf', 'Induced emf', emf, 'V', 5, { sub: formatSI(emf, 3), tone: emf < 0 ? 'neg' : 'normal' }),
+      ro('emf', 'Induced emf', emf, 'V', 5, { tone: emf < 0 ? 'neg' : 'normal' }),
       ro('i', 'Induced current', current, 'A', 6, { sub: `${(current * 1000).toFixed(3)} mA`, tone: current < 0 ? 'neg' : 'normal' }),
       ro('flux', 'Flux linkage', flux, 'Wb', 6, { sub: `${(flux * 1000).toFixed(3)} mWb` }),
       ro('dflux', 'Rate of change of flux', fluxRate, 'Wb/s', 5),

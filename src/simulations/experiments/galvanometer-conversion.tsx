@@ -94,8 +94,8 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       mode === 'ammeter'
-        ? ro('s', 'Shunt resistance', shunt, '\u03a9', 5, { sub: formatSI(shunt, 3) })
-        : ro('mv', 'Multiplier resistance', multiplier, '\u03a9', 1, { sub: formatSI(multiplier, 3) }),
+        ? ro('s', 'Shunt resistance', shunt, '\u03a9', 5)
+        : ro('mv', 'Multiplier resistance', multiplier, '\u03a9', 1),
       ro('mr', mode === 'ammeter' ? 'Ammeter resistance' : 'Voltmeter resistance', mode === 'ammeter' ? ammeterR : voltmeterR, '\u03a9', 4),
       ro('range', 'Meter range', mode === 'ammeter' ? range : vrange, mode === 'ammeter' ? 'A' : 'V', 2),
       ro('x', 'Reading', measured, mode === 'ammeter' ? 'A' : 'V', 3),

@@ -108,7 +108,7 @@ function compute(params: ParamValues): ModelOutput {
       ro('r', 'Radius at 1 MeV', gyroradius(p.m, Math.sqrt((2 * 1e6 * CONSTANTS.EV) / p.m), p.q, b), 'm', 3),
       ro('vg', 'Gap voltage', vGap, 'V', 0),
       ro('rev', 'Revolutions to full energy', revs, '\u2014', 0, { sub: 'two gap crossings per turn' }),
-      ro('tacc', 'Acceleration time', revs / f, 's', 6, { sub: formatSI(revs / f, 3) }),
+      ro('tacc', 'Acceleration time', revs / f, 's', 6),
       ro('rel', 'Relativity limit', beta > 0.1 ? 1 : 0, '', 0, { text: beta > 0.1 ? 'EXCEEDED' : 'SAFE', tone: beta > 0.1 ? 'alert' : 'normal' })
     ],
     graph: singleSeriesGraph({
