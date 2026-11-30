@@ -6,7 +6,7 @@ import { SeriesLoop, ResistanceBox, VoltmeterBranch } from '@/components/instrum
 import { loopCurrent, resistivityFromWire, wireResistance } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity, quantityParts } from '@/utils/format';
-import { col, num, bool, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, bool, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistivity-vi-graph.meta';
@@ -228,7 +228,6 @@ export default function ResistivityViGraphExperiment() {
       }}
       notebook={({ params: p }) => {
         const m = model(p);
-        const rho = resistivityFromWire(m.resistance, m.radius, m.lengthM);
         return {
           title: 'Observation table — V–I readings for the wire under test',
           graph: { x: 'i', y: 'v', slope: 'R' },
@@ -237,19 +236,21 @@ export default function ResistivityViGraphExperiment() {
             col('v', 'V', 'V', 3),
             col('i', 'I', 'A', 4),
             col('r', 'R = V/I', 'Ω', 3, true),
-            col('rho', 'ρ = RA/L', 'Ω m', 9, true)
+            col('rho', 'ρ = RA/L', '×10⁻⁷ Ω m', 3, true)
           ],
-          capture: () => ({ rheo: m.rheostat, v: m.voltage, i: m.current, r: 0, rho: 0 }),
+          // A and L ride along unseen, so a reading keeps its own wire's geometry.
+          capture: () => ({ rheo: m.rheostat, v: m.voltage, i: m.current, r: 0, rho: 0, area: m.area, len: m.lengthM }),
           derive: (row) => {
             const v = Number(row.v);
             const i = Number(row.i);
             const r = Math.abs(i) < 1e-12 ? Number.NaN : v / i;
-            return { ...row, r, rho: (r * m.area) / m.lengthM };
+            return { ...row, r, rho: ((r * Number(row.area)) / Number(row.len)) * 1e7 };
           },
           comparison: {
             label: `resistivity of ${m.wire.label.toLowerCase()}`,
             unit: '×10⁻⁷ Ω m',
-            experimental: rho * 1e7,
+            experimental: Number.NaN,
+            fromRows: meanOf('rho'),
             theoretical: m.wire.rho * 1e7,
             precision: 3
           },

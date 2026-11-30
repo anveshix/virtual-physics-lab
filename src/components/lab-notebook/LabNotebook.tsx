@@ -5,7 +5,13 @@ import { formatFixed, percentError } from "@/utils/format";
 import { Icons } from "@/components/common/Icons";
 import { EmptyState } from "@/components/common/UI";
 import { downloadCsv, notebookCsv } from "./csv";
-import { NotebookGraph } from "./NotebookGraph";
+import {
+  NotebookGraph,
+  defaultView,
+  fitSummary,
+  resolveGraph,
+  type GraphView,
+} from "./NotebookGraph";
 
 export interface LabNotebookProps {
   spec: NotebookSpec;
@@ -20,6 +26,24 @@ export interface LabNotebookProps {
   onAnnotate: (n: number, note: string) => void;
   onConclusion: (text: string) => void;
   onClear: () => void;
+}
+
+/** "—" and "" mean dimensionless: print nothing rather than a stray dash. */
+const shownUnit = (u: string) => (u === "—" ? "" : u);
+
+/** True when a row was recorded with this theoretical value (or predates the stamp). */
+export function sameSetup(row: NotebookRow, theoretical: number): boolean {
+  if (row.__ref === undefined) return true;
+  const ref = Number(row.__ref);
+  return Math.abs(ref - theoretical) <= 1e-9 * Math.max(1, Math.abs(theoretical));
+}
+
+/** `+1.25 %`, `0.00 %` — never `-0.00 %` from a rounding crumb. */
+export function signedPercent(v: number): string {
+  if (!Number.isFinite(v)) return "—";
+  const r = v.toFixed(2);
+  if (Number(r) === 0) return "0.00 %";
+  return `${v > 0 ? "+" : ""}${r} %`;
 }
 
 /** Local time of a recorded trial, or an em dash for a row saved before 2.0. */
@@ -56,7 +80,26 @@ export function LabNotebook({
     [rows, spec],
   );
 
-  const comparison = spec.comparison;
+  // An experimental value computed from the recorded rows replaces the live
+  // one, so "experimental" is what the student measured, never a copy of theory.
+  // Only readings taken with the present true value count; the rest belong to
+  // another setup and would drag the mean towards a different answer.
+  const { comparison, used } = useMemo(() => {
+    const c = spec.comparison;
+    if (!c?.fromRows) return { comparison: c, used: derived.length };
+    const same = derived.filter((r) => sameSetup(r, c.theoretical));
+    return {
+      comparison: { ...c, experimental: c.fromRows(same) },
+      used: same.length,
+    };
+  }, [spec.comparison, derived]);
+  // The graph's axes live here so the CSV exports the graph on screen.
+  const [view, setView] = useState<GraphView>(() => defaultView(spec));
+  const graph = useMemo(
+    () => resolveGraph(spec, derived, view),
+    [spec, derived, view],
+  );
+
   const meanError = comparison
     ? percentError(comparison.experimental, comparison.theoretical)
     : Number.NaN;
@@ -89,6 +132,7 @@ export function LabNotebook({
                 rows,
                 conclusion,
                 comparison,
+                fit: graph ? fitSummary(graph) : undefined,
               });
               setFallbackCsv(
                 downloadCsv(`${slug}-observations.csv`, csv) ? null : csv,
@@ -138,7 +182,7 @@ export function LabNotebook({
                   {spec.columns.map((c) => (
                     <th key={c.key} scope="col">
                       {c.label}
-                      {c.unit ? (
+                      {shownUnit(c.unit) ? (
                         <span className="col-unit"> ({c.unit})</span>
                       ) : null}
                       {c.derived ? (
@@ -200,25 +244,40 @@ export function LabNotebook({
           </div>
         )}
 
-        <NotebookGraph spec={spec} rows={derived} />
+        <NotebookGraph
+          spec={spec}
+          rows={derived}
+          view={view}
+          onView={setView}
+        />
 
         {comparison ? (
           <dl className="notebook-compare">
             <div>
-              <dt>Experimental {comparison.label}</dt>
+              <dt>
+                Experimental {comparison.label}
+                {used < rows.length ? (
+                  <span className="notebook-used">
+                    {" "}
+                    · {used} of {rows.length} readings, present setup
+                  </span>
+                ) : null}
+              </dt>
               <dd className="readout">
                 {formatFixed(
                   comparison.experimental,
                   comparison.precision ?? 3,
-                )}{" "}
-                {comparison.unit}
+                )}
+                {Number.isFinite(comparison.experimental)
+                  ? ` ${shownUnit(comparison.unit)}`
+                  : ""}
               </dd>
             </div>
             <div>
               <dt>Theoretical {comparison.label}</dt>
               <dd className="readout">
                 {formatFixed(comparison.theoretical, comparison.precision ?? 3)}{" "}
-                {comparison.unit}
+                {shownUnit(comparison.unit)}
               </dd>
             </div>
             <div>
@@ -226,9 +285,7 @@ export function LabNotebook({
               <dd
                 className={`readout${Math.abs(meanError) > 5 ? " is-alert" : ""}`}
               >
-                {Number.isFinite(meanError)
-                  ? `${meanError > 0 ? "+" : ""}${meanError.toFixed(2)} %`
-                  : "—"}
+                {signedPercent(meanError)}
               </dd>
             </div>
           </dl>

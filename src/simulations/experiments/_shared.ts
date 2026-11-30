@@ -1,4 +1,4 @@
-import type { GraphSpec, ObservationColumn, ParamValues } from '@/types/lab';
+import type { GraphSpec, ObservationColumn, ObservationRow, ParamValues } from '@/types/lab';
 import { formatSI, formatFixed } from '@/utils/format';
 
 /** Compact builder for a measurement readout. */
@@ -71,3 +71,37 @@ export const col = (
   precision = 3,
   derived = false
 ): ObservationColumn => ({ key, label, unit, precision, derived });
+
+/**
+ * `fromRows` for a notebook comparison: the mean of a derived column over the
+ * recorded readings — the "mean value" of a practical record. Rows whose cell
+ * is not a number (a dash, an unbalanced bridge) are left out; with none left
+ * the result is NaN and the foot shows a dash.
+ */
+export const meanOf =
+  (key: string, scale = 1, abs = false) =>
+  (rows: ObservationRow[]): number => {
+    const xs = rows.map((r) => Number(r[key])).filter(Number.isFinite);
+    if (!xs.length) return Number.NaN;
+    return (xs.reduce((a, x) => a + (abs ? Math.abs(x) : x), 0) / xs.length) * scale;
+  };
+
+/**
+ * Time constant from readings of a single exponential. Each row gives
+ * τ = −t / ln y, where y is the fraction still to go (e^(−t/τ)); rows too close
+ * to 0 or 1 are dropped, where a rounded reading would swing τ wildly.
+ */
+export function timeConstantFromRows(
+  rows: ObservationRow[],
+  remaining: (row: ObservationRow) => number,
+  tKey = 't'
+): number {
+  const taus = rows
+    .map((r) => {
+      const t = Number(r[tKey]);
+      const y = remaining(r);
+      return t > 0 && y > 0.05 && y < 0.95 ? -t / Math.log(y) : Number.NaN;
+    })
+    .filter(Number.isFinite);
+  return taus.length ? taus.reduce((a, x) => a + x, 0) / taus.length : Number.NaN;
+}

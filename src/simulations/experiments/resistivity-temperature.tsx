@@ -9,7 +9,7 @@ import { CONSTANTS } from '@/physics-engine/constants';
 import { celsiusToKelvin } from '@/physics-engine/units';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
 import { spokenQuantity } from '@/utils/format';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistivity-temperature.meta';
@@ -256,16 +256,16 @@ export default function ResistivityTemperatureExperiment() {
             col('v', 'V', 'V', 3),
             col('i', 'I', 'A', 4),
             col('r', 'R = V/I', 'Ω', 3, true),
-            col('alpha', 'α', '°C⁻¹', 5, true)
+            col('alpha', 'α', '×10⁻³ °C⁻¹', 3, true)
           ],
-          capture: () => ({ sample: m.sample.label, t: m.tempC, v: m.voltage, i: m.current, r: 0, alpha: 0 }),
+          capture: () => ({ sample: m.sample.label, t: m.tempC, v: m.voltage, i: m.current, r: 0, alpha: 0, r0: m.r0 }),
           derive: (row) => {
             const r = Number(row.v) / Number(row.i);
             const t = Number(row.t);
-            return { ...row, r, alpha: t === REF_C ? Number.NaN : (r - m.r0) / (m.r0 * (t - REF_C)) };
+            return { ...row, r, alpha: t === REF_C ? Number.NaN : ((r - Number(row.r0)) / (Number(row.r0) * (t - REF_C))) * 1000 };
           },
           comparison: m.sample.kind === 'metal'
-            ? { label: 'temperature coefficient', unit: '×10⁻³ °C⁻¹', experimental: m.alphaMeasured * 1000, theoretical: m.sample.alpha * 1000, precision: 3 }
+            ? { label: 'temperature coefficient', unit: '×10⁻³ °C⁻¹', experimental: Number.NaN, fromRows: meanOf('alpha'), theoretical: m.sample.alpha * 1000, precision: 3 }
             : undefined,
           captureHint: 'Let the bath steady at each temperature before recording.'
         };

@@ -16,7 +16,7 @@ import {
 import { galvanometerResistanceHalfDeflection } from '@/physics-engine/circuits';
 import { useConnect } from '@/lab/interaction/useConnect';
 import { useSound } from '@/lab/audio';
-import { num, ro, str, bool } from './_shared';
+import { num, ro, str, bool, meanOf } from './_shared';
 import { makeCircuitScene } from '@/lab/scenes/circuit';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -424,7 +424,8 @@ export default function GalvanometerHalfDeflectionExperiment() {
           comparison: {
             label: 'galvanometer resistance',
             unit: 'Ω',
-            experimental: r.measuredG,
+            experimental: Number.NaN,
+            fromRows: meanOf('g'),
             theoretical: r.trueG,
             precision: 2
           },

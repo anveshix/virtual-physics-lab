@@ -1,6 +1,6 @@
 # Third-party notices
 
-The lab uses the third-party code and fonts below. The code is MIT-licensed (ogl is public domain under the Unlicense); the fonts use the SIL Open Font License 1.1. The project's own code has no licence yet (see README → *License*).
+The lab uses the third-party code and fonts below. The code is MIT-licensed, except ogl (public domain under the Unlicense) and simple-statistics (ISC, used only in tests); the Karpathy guideline text is declared MIT by its author without a separate licence file. The fonts use the SIL Open Font License 1.1. The project's own code has no licence yet (see README → *License*).
 
 | Component | Version | How it is used | Copyright |
 |---|---|---|---|

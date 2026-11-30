@@ -5,7 +5,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { MetreBridgeWire, MeterFace, Resistor, BatteryCell, Switch } from '@/components/instruments/Instruments';
 import { resistivityFromMetreBridge, metreBridgeBalanceLength, seriesResistance } from '@/physics-engine/circuits';
 import { formatQuantity, spokenQuantity } from '@/utils/format';
-import { num, ro } from './_shared';
+import { num, ro, meanOf } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './meter-bridge-resistivity.meta';
@@ -177,22 +177,22 @@ export default function MeterBridgeResistivityExperiment() {
         const balance = num(p, 'balance', 30);
         const rhoTrue = num(p, 'rhoTrue', 10.6) * 1e-6;
         const area = (Math.PI * dia * dia) / 4;
-        const measuredR = resistivityFromMetreBridge(known, balance, dia / 2, length).unknownResistance;
         return {
           title: 'Observation table — metre bridge',
           columns: [
-            { key: 'n', label: 'Reading', unit: '—', precision: 0 },
             { key: 's', label: 'S', unit: 'Ω', precision: 2 },
             { key: 'l', label: 'l', unit: 'cm', precision: 2 },
             { key: 'r', label: 'R', unit: 'Ω', precision: 4, derived: true },
-            { key: 'rho', label: 'ρ', unit: 'Ω m', precision: 10, derived: true }
+            { key: 'rho', label: 'ρ', unit: '×10⁻⁶ Ω m', precision: 3, derived: true }
           ],
-          capture: () => ({ n: 1, s: known, l: balance, r: 0, rho: 0 }),
+          // L and A ride along with each row (not shown) so a reading keeps its own
+          // wire when the length or diameter is changed afterwards.
+          capture: () => ({ s: known, l: balance, r: 0, rho: 0, len: length, area }),
           derive: (row) => {
             const r = Number(row.s) * (Number(row.l) / (100 - Number(row.l)));
-            return { ...row, r, rho: (r * area) / length };
+            return { ...row, r, rho: ((r * Number(row.area)) / Number(row.len)) * 1e6 };
           },
-          comparison: { label: 'resistivity', unit: 'Ω m', experimental: (measuredR * area) / length, theoretical: rhoTrue, precision: 10 }
+          comparison: { label: 'resistivity', unit: '×10⁻⁶ Ω m', experimental: Number.NaN, fromRows: meanOf('rho'), theoretical: rhoTrue * 1e6, precision: 3 }
         };
       }}
     />

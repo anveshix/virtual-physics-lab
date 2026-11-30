@@ -2182,6 +2182,16 @@ html[data-motion="off"] *::after {
   font-size: 0.78rem;
   color: var(--ink-2);
 }
+/* Column heads are physics symbols — β, λ, d against D — so their case is
+   meaning, not style; uppercasing turned β into B and d into D. */
+.notebook-table th {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.notebook-used {
+  color: var(--ink-4);
+  font-size: 0.72rem;
+}
 /* The plotted line needs no halo to be seen; the halo blurred the points. */
 .chart-series {
   filter: none;

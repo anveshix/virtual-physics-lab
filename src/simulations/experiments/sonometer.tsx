@@ -10,7 +10,7 @@ import {
   tensionFromMass
 } from '@/physics-engine/waves-acoustics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { DragX, Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { makeStandingWaveScene } from '@/lab/scenes/standing-wave';
 
@@ -328,7 +328,7 @@ export default function SonometerExperiment() {
             const f = stringFrequency(Number(row.l) / 100, Number(row.t), m.mu);
             return { ...row, f, nu: f / 2 };
           },
-          comparison: { label: 'mains frequency', unit: 'Hz', experimental: m.mains, theoretical: MAINS_HZ, precision: 2 },
+          comparison: { label: 'mains frequency', unit: 'Hz', experimental: Number.NaN, fromRows: meanOf('nu'), theoretical: MAINS_HZ, precision: 2 },
           captureEnabled: m.amplitude > 0.5,
           captureHint: 'Drag the bridge until the paper rider is thrown off, then record. Repeat for five loads.'
         };

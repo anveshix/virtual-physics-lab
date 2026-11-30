@@ -216,7 +216,20 @@ export default function BohrHydrogenSpectrumExperiment() {
             col('wl', 'λ', 'nm', 1)
           ],
           capture: () => ({ n, nf: s.nf, en: bohrEnergyEv(n), de: deltaEv, wl: wavelengthNm }),
-          comparison: { label: 'Rydberg constant R (from 1/λ)', unit: '×10⁷ m⁻¹', experimental: 1.097, theoretical: 1.097, precision: 3 },
+          comparison: {
+            label: 'Rydberg constant R (from 1/λ)', unit: '×10⁷ m⁻¹', experimental: Number.NaN, theoretical: 1.097, precision: 3,
+            // 1/λ = R (1/n_f² − 1/n²) for each recorded line, averaged.
+            fromRows: (rows) => {
+              const rs = rows
+                .map((r) => {
+                  const lam = Number(r.wl) * 1e-9;
+                  const term = 1 / Number(r.nf) ** 2 - 1 / Number(r.n) ** 2;
+                  return lam > 0 && term > 0 ? 1 / (lam * term) / 1e7 : Number.NaN;
+                })
+                .filter(Number.isFinite);
+              return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : Number.NaN;
+            }
+          },
           captureHint: 'Change the orbit n, then record the transition.'
         };
       }}

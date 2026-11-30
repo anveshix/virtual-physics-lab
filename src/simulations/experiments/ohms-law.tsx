@@ -17,7 +17,7 @@ import { useConnect } from '@/lab/interaction/useConnect';
 import { useSound } from '@/lab/audio';
 import { nextHint, type FeedbackState } from '@/lab/feedback/rules';
 import { quantityParts } from '@/utils/format';
-import { col, num, bool, ro, singleSeriesGraph, str } from './_shared';
+import { col, num, bool, ro, singleSeriesGraph, str, meanOf } from './_shared';
 import { makeCircuitScene } from '@/lab/scenes/circuit';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -424,7 +424,8 @@ export default function OhmsLawExperiment() {
           comparison: {
             label: 'Resistance of the conductor',
             unit: 'Ω',
-            experimental: Math.abs(r.ammeter) > 1e-9 ? r.voltmeter / r.ammeter : load,
+            experimental: Number.NaN,
+            fromRows: meanOf('r'),
             theoretical: load,
             precision: 2
           },

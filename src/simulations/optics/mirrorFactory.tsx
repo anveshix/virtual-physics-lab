@@ -15,7 +15,7 @@ import {
 import { makeRayScene } from '@/lab/scenes/rays';
 import { MirrorSvg } from '@/components/instruments/Instruments';
 import { ApparatusView } from '@/components/instruments/ApparatusView';
-import { col, num, ro } from '../experiments/_shared';
+import { col, num, ro, meanOf } from '../experiments/_shared';
 import { DragX, DragY, type StageApi } from '@/components/controls/StageKit';
 import { formatFixed } from '@/utils/format';
 
@@ -385,7 +385,8 @@ export const mirrorNotebook = (config: MirrorConfig) => {
       comparison: {
         label: 'focal length',
         unit: 'cm',
-        experimental: Math.abs(((-uCm) * img.imageDistance * 100) / (-uCm + img.imageDistance * 100)),
+        experimental: Number.NaN,
+        fromRows: meanOf('f', 1, true),
         theoretical: Math.abs(rCm / 2),
         precision: 2
       },

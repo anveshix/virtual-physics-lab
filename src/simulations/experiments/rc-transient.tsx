@@ -7,7 +7,7 @@ import { BatteryCell, MeterFace, Resistor, Switch } from '@/components/instrumen
 import { rcCharge, rcDischarge } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
 import { spokenQuantity, formatQuantity } from '@/utils/format';
-import { col, num, ro, str } from './_shared';
+import { col, num, ro, str, timeConstantFromRows } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './rc-transient.meta';
@@ -230,12 +230,15 @@ export default function RcTransientExperiment() {
             col('v', 'V', 'V', 3),
             col('frac', 'V/V₀', '—', 3, true)
           ],
-          capture: () => ({ mode: m.charging ? 'charging' : 'discharging', t: m.t, v: m.voltage, frac: 0 }),
-          derive: (row) => ({ ...row, frac: Number(row.v) / m.v0 }),
+          capture: () => ({ mode: m.charging ? 'charging' : 'discharging', t: m.t, v: m.voltage, frac: 0, v0: m.v0 }),
+          derive: (row) => ({ ...row, frac: Number(row.v) / Number(row.v0) }),
           comparison: {
             label: 'time constant',
             unit: 's',
-            experimental: m.tau,
+            experimental: Number.NaN,
+            // τ = −t/ln y from each reading.
+            fromRows: (rows) =>
+              timeConstantFromRows(rows, (r) => (r.mode === 'charging' ? 1 - Number(r.frac) : Number(r.frac))),
             theoretical: m.r * m.c,
             precision: 3
           },

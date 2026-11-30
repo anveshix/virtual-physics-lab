@@ -6,7 +6,7 @@ import { BenchBoard } from '@/components/instruments/BenchBoard';
 import { BatteryCell, MeterFace, MetreBridgeWire, Resistor, Switch } from '@/components/instruments/Instruments';
 import { metreBridgeBalanceLength, parallelResistance, seriesResistance } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistance-series-parallel.meta';
@@ -259,7 +259,8 @@ export default function ResistanceSeriesParallelExperiment() {
           comparison: {
             label: MODE_LABEL[m.mode] ?? m.mode,
             unit: 'Ω',
-            experimental: m.measuredR,
+            experimental: Number.NaN,
+            fromRows: meanOf('r'),
             theoretical: expected,
             precision: 3
           },

@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { refractiveIndexFromDepth } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { DragY, Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './refractive-index-glass-slab.meta';
@@ -257,7 +257,6 @@ export default function RefractiveIndexGlassSlabExperiment() {
       }}
       notebook={({ params: p }) => {
         const m = model(p);
-        const n = refractiveIndexFromDepth(m.r3 - m.r1, m.r3 - m.r2);
         return {
           title: 'Observation table — travelling microscope readings',
           columns: [
@@ -272,7 +271,7 @@ export default function RefractiveIndexGlassSlabExperiment() {
             ...row,
             n: refractiveIndexFromDepth(Number(row.r3) - Number(row.r1), Number(row.r3) - Number(row.r2))
           }),
-          comparison: { label: 'refractive index', unit: '—', experimental: n, theoretical: TRUE_N, precision: 4 },
+          comparison: { label: 'refractive index', unit: '—', experimental: Number.NaN, fromRows: meanOf('n'), theoretical: TRUE_N, precision: 4 },
           captureHint: 'Take all three focus settings, then record one row per position of the slab.'
         };
       }}

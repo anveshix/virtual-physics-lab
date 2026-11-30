@@ -402,7 +402,12 @@ export default function PrismDispersionExperiment() {
           comparison: {
             label: 'refractive index',
             unit: '—',
-            experimental: m.nFromFormula,
+            experimental: Number.NaN,
+            // n from the least deviation the student recorded at this prism angle.
+            fromRows: (rows) => {
+              const ds = rows.filter((r) => Number(r.a) === m.apex).map((r) => Number(r.d)).filter(Number.isFinite);
+              return ds.length ? refractiveIndexFromPrism(m.apex, Math.min(...ds)) : Number.NaN;
+            },
             theoretical: m.n,
             precision: 4
           },

@@ -14,6 +14,8 @@ export interface CsvOptions {
   rows: NotebookRow[];
   conclusion: string;
   comparison?: NotebookComparison;
+  /** The notebook graph's least-squares fit, as label/value lines. */
+  fit?: [string, string][];
 }
 
 /**
@@ -24,7 +26,7 @@ export interface CsvOptions {
  * Pure — the caller decides how to hand it to the student, so this is testable
  * without a DOM.
  */
-export function notebookCsv({ title, spec, rows, conclusion, comparison }: CsvOptions): string {
+export function notebookCsv({ title, spec, rows, conclusion, comparison, fit }: CsvOptions): string {
   const lines: string[] = [];
   lines.push([cell(title)].join(','));
   lines.push([cell(spec.title)].join(','));
@@ -60,9 +62,15 @@ export function notebookCsv({ title, spec, rows, conclusion, comparison }: CsvOp
   if (comparison) {
     const err = percentError(comparison.experimental, comparison.theoretical);
     lines.push('');
-    lines.push([cell(`Experimental ${comparison.label} (${comparison.unit})`), cell(formatFixed(comparison.experimental, comparison.precision ?? 3))].join(','));
-    lines.push([cell(`Theoretical ${comparison.label} (${comparison.unit})`), cell(formatFixed(comparison.theoretical, comparison.precision ?? 3))].join(','));
-    lines.push([cell('Percentage error'), cell(Number.isFinite(err) ? `${err.toFixed(2)}%` : '')].join(','));
+    const unit = comparison.unit && comparison.unit !== '—' ? ` (${comparison.unit})` : '';
+    lines.push([cell(`Experimental ${comparison.label}${unit}`), cell(formatFixed(comparison.experimental, comparison.precision ?? 3))].join(','));
+    lines.push([cell(`Theoretical ${comparison.label}${unit}`), cell(formatFixed(comparison.theoretical, comparison.precision ?? 3))].join(','));
+    lines.push([cell('Percentage error'), cell(Number.isFinite(err) ? `${Number(err.toFixed(2)) === 0 ? '0.00' : err.toFixed(2)}%` : '')].join(','));
+  }
+
+  if (fit?.length) {
+    lines.push('');
+    for (const [label, value] of fit) lines.push([cell(label), cell(value)].join(','));
   }
 
   if (conclusion.trim()) {

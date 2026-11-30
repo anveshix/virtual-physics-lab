@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { MirrorSvg, Ray } from '@/components/instruments/Instruments';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { DragY, Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './refractive-index-water.meta';
@@ -268,7 +268,8 @@ export default function RefractiveIndexWaterExperiment() {
           comparison: {
             label: `refractive index of ${m.liquid.label.toLowerCase()}`,
             unit: '—',
-            experimental: m.nMeasured,
+            experimental: Number.NaN,
+            fromRows: meanOf('n'),
             theoretical: m.liquid.n,
             precision: 4
           },

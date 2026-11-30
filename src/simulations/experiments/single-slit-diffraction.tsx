@@ -6,7 +6,7 @@ import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { centralMaximumHalfWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity } from '@/utils/format';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 import { displayWavelength, makeDiffractionScene } from '@/lab/scenes/diffraction';
 
@@ -316,7 +316,8 @@ export default function SingleSlitDiffractionExperiment() {
           comparison: {
             label: 'slit width',
             unit: 'µm',
-            experimental: ((2 * m.lambda * m.distance) / m.centralWidth) * 1e6,
+            experimental: Number.NaN,
+            fromRows: meanOf('acalc'),
             theoretical: m.widthUm,
             precision: 2
           },

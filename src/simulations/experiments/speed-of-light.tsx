@@ -8,7 +8,7 @@ import { CONSTANTS } from '@/physics-engine/constants';
 import { useReducedMotion } from '@/hooks/useAnimation';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity, spokenQuantity, quantityParts } from '@/utils/format';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './speed-of-light.meta';
@@ -268,7 +268,8 @@ export default function SpeedOfLightExperiment() {
           comparison: {
             label: 'speed of light',
             unit: '×10⁸ m/s',
-            experimental: m.cMeasured / 1e8,
+            experimental: Number.NaN,
+            fromRows: meanOf('c', 1e-8),
             theoretical: CONSTANTS.C_LIGHT / 1e8,
             precision: 4
           },

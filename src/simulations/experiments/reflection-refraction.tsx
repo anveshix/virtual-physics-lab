@@ -6,7 +6,7 @@ import { AngleArc, Ray } from '@/components/instruments/Instruments';
 import { criticalAngle, fresnelReflectance, snellRefraction } from '@/physics-engine/optics';
 import { degToRad } from '@/physics-engine/units';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSegmented, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { chainRays, makeRayScene, type SceneRay } from '@/lab/scenes/rays';
 
@@ -312,7 +312,8 @@ export default function ReflectionRefractionExperiment() {
           comparison: {
             label: 'refractive index',
             unit: '—',
-            experimental: m.ratio,
+            experimental: Number.NaN,
+            fromRows: meanOf('n'),
             theoretical: m.n2 / m.n1,
             precision: 4
           },

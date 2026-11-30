@@ -5,7 +5,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { BatteryCell, MeterFace, MetreBridgeWire, Resistor, Switch } from '@/components/instruments/Instruments';
 import { internalResistanceFromPotentiometer, terminalVoltage } from '@/physics-engine/circuits';
 import { spokenQuantity } from '@/utils/format';
-import { num, ro } from './_shared';
+import { num, ro, meanOf } from './_shared';
 import { DragX, Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './internal-resistance.meta';
@@ -204,15 +204,14 @@ export default function InternalResistanceExperiment() {
         return {
           title: 'Observation table — internal resistance',
           columns: [
-            { key: 'n', label: 'Reading', unit: '—', precision: 0 },
             { key: 'shunt', label: 'R', unit: 'Ω', precision: 1 },
             { key: 'l1', label: 'l₁', unit: 'cm', precision: 1 },
             { key: 'l2', label: 'l₂', unit: 'cm', precision: 1 },
             { key: 'r', label: 'r', unit: 'Ω', precision: 3, derived: true }
           ],
-          capture: () => ({ n: 1, shunt, l1, l2, r: 0 }),
+          capture: () => ({ shunt, l1, l2, r: 0 }),
           derive: (row) => ({ ...row, r: Number(row.shunt) * (Number(row.l1) / Number(row.l2) - 1) }),
-          comparison: { label: 'internal resistance', unit: 'Ω', experimental: internalResistanceFromPotentiometer(l1, l2, shunt), theoretical: rInt, precision: 3 },
+          comparison: { label: 'internal resistance', unit: 'Ω', experimental: Number.NaN, fromRows: meanOf('r'), theoretical: rInt, precision: 3 },
           captureEnabled: Boolean(p.shunted),
           captureHint: 'Close the shunt key K₂ to record a balance length.'
         };

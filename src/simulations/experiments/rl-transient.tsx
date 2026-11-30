@@ -7,7 +7,7 @@ import { BatteryCell, MeterFace, Resistor, SolenoidSvg, Switch } from '@/compone
 import { rlDecay, rlGrowth } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
 import { spokenQuantity, quantityParts } from '@/utils/format';
-import { col, num, ro, str } from './_shared';
+import { col, num, ro, str, timeConstantFromRows } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './rl-transient.meta';
@@ -224,12 +224,15 @@ export default function RlTransientExperiment() {
             col('i', 'I', 'A', 4),
             col('frac', 'I/I₀', '—', 3, true)
           ],
-          capture: () => ({ mode: m.growing ? 'build-up' : 'decay', t: m.tMs, i: m.current, frac: 0 }),
-          derive: (row) => ({ ...row, frac: m.i0 > 0 ? Number(row.i) / m.i0 : Number.NaN }),
+          capture: () => ({ mode: m.growing ? 'build-up' : 'decay', t: m.tMs, i: m.current, frac: 0, i0: m.i0 }),
+          derive: (row) => ({ ...row, frac: Number(row.i0) > 0 ? Number(row.i) / Number(row.i0) : Number.NaN }),
           comparison: {
             label: 'time constant',
             unit: 'ms',
-            experimental: m.tau * 1000,
+            experimental: Number.NaN,
+            // τ = −t/ln y from each reading (t in ms).
+            fromRows: (rows) =>
+              timeConstantFromRows(rows, (r) => (r.mode === 'build-up' ? 1 - Number(r.frac) : Number(r.frac))),
             theoretical: (m.l / m.r) * 1000,
             precision: 3
           },

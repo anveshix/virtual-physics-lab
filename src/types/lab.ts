@@ -213,6 +213,11 @@ export interface NotebookComparison {
   experimental: number;
   theoretical: number;
   precision?: number;
+  /**
+   * The experimental value worked out from the recorded (derived) rows — the
+   * student's own data — instead of `experimental`. NaN until enough rows.
+   */
+  fromRows?: (rows: ObservationRow[]) => number;
 }
 
 export interface NotebookFootNote {

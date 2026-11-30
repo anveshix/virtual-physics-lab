@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
 import type { GraphSpec, NotebookSpec, ObservationColumn } from "@/types/lab";
 import type { NotebookRow } from "@/hooks/useNotebook";
 import { LineChart } from "@/components/charts/LineChart";
@@ -11,9 +11,14 @@ const dimensionless = (u: string) => !u || u === "—" || u === "×";
 /** The slope's unit as y-unit per x-unit: `V/A`, `Ω/°C`, `V/(×10¹⁴ Hz)`. */
 export function slopeUnit(y: string, x: string): string {
   if (dimensionless(x)) return dimensionless(y) ? "" : y;
+  if (y === x) return ""; // mm per mm: a pure number
   const per = /[\s×/]/.test(x) ? `(${x})` : x;
-  return `${dimensionless(y) ? "1" : y}/${per}`;
+  const unit = `${dimensionless(y) ? "1" : y}/${per}`;
+  return NAMED[unit] ?? unit;
 }
+
+/** Ratios that have a name of their own, as a student would write the slope. */
+const NAMED: Record<string, string> = { "V/A": "Ω", "A/V": "S", "mA/V": "mS" };
 
 const axisLabel = (c: ObservationColumn) =>
   dimensionless(c.unit) ? c.label : `${c.label} (${c.unit})`;
@@ -35,29 +40,34 @@ function plottable(
   });
 }
 
-/**
- * The graph a CBSE practical asks for, drawn from the student's own readings,
- * with the least-squares line and its slope ± standard error. Ideas from PhET
- * "Least-Squares Regression" and Concord Consortium "Lab" (see About).
- */
-export function NotebookGraph({
-  spec,
-  rows,
-}: {
-  spec: NotebookSpec;
-  rows: NotebookRow[];
-}) {
-  const id = useId();
-  const columns = useMemo(() => plottable(spec, rows), [spec, rows]);
-  const preset = spec.graph;
-  const [pick, setPick] = useState<{ x?: string; y?: string }>({});
-  const [fitOn, setFitOn] = useState(preset ? preset.fit !== false : false);
+/** The student's choice of axes and whether the least-squares line is drawn. */
+export interface GraphView {
+  x?: string;
+  y?: string;
+  fit: boolean;
+}
 
+export const defaultView = (spec: NotebookSpec): GraphView => ({
+  fit: spec.graph ? spec.graph.fit !== false : false,
+});
+
+/**
+ * Everything the graph shows, worked out from the rows — shared by the chart
+ * and the CSV export so the two can never disagree. Null when there is not a
+ * graph to draw (fewer than two points on two varying columns).
+ */
+export function resolveGraph(
+  spec: NotebookSpec,
+  rows: NotebookRow[],
+  view: GraphView,
+) {
+  const columns = plottable(spec, rows);
+  const preset = spec.graph;
   // A chosen column can stop being plottable (a row removed); fall back quietly.
   const has = (k?: string) => columns.find((c) => c.key === k);
-  const xCol = has(pick.x) ?? has(preset?.x) ?? columns[0];
+  const xCol = has(view.x) ?? has(preset?.x) ?? columns[0];
   const yCol =
-    has(pick.y) ??
+    has(view.y) ??
     has(preset?.y) ??
     columns.find((c) => c !== xCol) ??
     columns[1];
@@ -71,15 +81,71 @@ export function NotebookGraph({
     .filter((r) => finite(r[xCol.key]) && finite(r[yCol.key]))
     .map((r) => ({ x: read(r, xCol), y: read(r, yCol) }));
   if (points.length < 2) return null;
-  const skipped = rows.length - points.length;
+  const fit = view.fit ? linearFit(points) : null;
+  const isPreset = Boolean(
+    preset && xCol.key === preset.x && yCol.key === preset.y,
+  );
+  return {
+    columns,
+    xCol,
+    yCol,
+    points,
+    skipped: rows.length - points.length,
+    fitted: fit && Number.isFinite(fit.slope) ? fit : null,
+    slopeName: isPreset ? preset?.slope : undefined,
+    slopeUnit: slopeUnit(yCol.unit, xCol.unit),
+    interceptUnit: dimensionless(yCol.unit) ? "" : yCol.unit,
+  };
+}
 
-  const fit = fitOn ? linearFit(points) : null;
-  const fitted = fit && Number.isFinite(fit.slope) ? fit : null;
+/** The fit as label/value lines, for the CSV export. */
+export function fitSummary(
+  g: NonNullable<ReturnType<typeof resolveGraph>>,
+): [string, string][] {
+  const out: [string, string][] = [
+    ["Graph", `${g.yCol.label} against ${g.xCol.label}`],
+  ];
+  if (!g.fitted) return out;
+  const unit = (u: string) => (u ? ` (${u})` : "");
+  return [
+    ...out,
+    [
+      `Slope${g.slopeName ? ` = ${g.slopeName}` : ""}${unit(g.slopeUnit)}`,
+      formatWithError(g.fitted.slope, g.fitted.slopeErr),
+    ],
+    [
+      `Intercept on y-axis${unit(g.interceptUnit)}`,
+      formatWithError(g.fitted.intercept, g.fitted.interceptErr),
+    ],
+    ["R²", g.fitted.r2.toFixed(4)],
+  ];
+}
+
+/**
+ * The graph a CBSE practical asks for, drawn from the student's own readings,
+ * with the least-squares line and its slope ± standard error. Ideas from PhET
+ * "Least-Squares Regression" and Concord Consortium "Lab" (see About).
+ */
+export function NotebookGraph({
+  spec,
+  rows,
+  view,
+  onView,
+}: {
+  spec: NotebookSpec;
+  rows: NotebookRow[];
+  view: GraphView;
+  onView: (next: GraphView) => void;
+}) {
+  const id = useId();
+  const g = useMemo(() => resolveGraph(spec, rows, view), [spec, rows, view]);
+  if (!g) return null;
+  const { columns, xCol, yCol, points, skipped, fitted } = g;
+  const fitOn = view.fit;
   const xs = points.map((p) => p.x);
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
-  const isPreset = preset && xCol.key === preset.x && yCol.key === preset.y;
-  const unit = slopeUnit(yCol.unit, xCol.unit);
+  const unit = g.slopeUnit;
 
   const graph: GraphSpec = {
     title: `${yCol.label} against ${xCol.label} · ${points.length} points${skipped ? ` (${skipped} without a reading)` : ""}`,
@@ -104,7 +170,7 @@ export function NotebookGraph({
   };
 
   return (
-    <details className="notebook-graph" open={Boolean(preset)}>
+    <details className="notebook-graph" open={Boolean(spec.graph)}>
       <summary>
         Graph of readings
         <span className="muted">
@@ -119,9 +185,7 @@ export function NotebookGraph({
             <select
               id={`${id}-${axis}`}
               value={(axis === "x" ? xCol : yCol).key}
-              onChange={(e) =>
-                setPick((p) => ({ ...p, [axis]: e.target.value }))
-              }
+              onChange={(e) => onView({ ...view, [axis]: e.target.value })}
             >
               {columns.map((c) => (
                 <option key={c.key} value={c.key}>
@@ -139,7 +203,7 @@ export function NotebookGraph({
             aria-checked={fitOn}
             aria-labelledby={`${id}-fit`}
             className={`switch-btn${fitOn ? " is-on" : ""}`}
-            onClick={() => setFitOn((v) => !v)}
+            onClick={() => onView({ ...view, fit: !fitOn })}
           >
             <span className="switch-knob" aria-hidden="true" />
             <span className="switch-text">{fitOn ? "On" : "Off"}</span>
@@ -151,9 +215,7 @@ export function NotebookGraph({
         <>
           <dl className="notebook-compare notebook-fit" aria-live="polite">
             <div>
-              <dt>
-                Slope{isPreset && preset?.slope ? ` = ${preset.slope}` : ""}
-              </dt>
+              <dt>Slope{g.slopeName ? ` = ${g.slopeName}` : ""}</dt>
               <dd className="readout">
                 {formatWithError(fitted.slope, fitted.slopeErr)} {unit}
               </dd>
@@ -162,7 +224,7 @@ export function NotebookGraph({
               <dt>Intercept on y-axis</dt>
               <dd className="readout">
                 {formatWithError(fitted.intercept, fitted.interceptErr)}{" "}
-                {dimensionless(yCol.unit) ? "" : yCol.unit}
+                {g.interceptUnit}
               </dd>
             </div>
             <div>

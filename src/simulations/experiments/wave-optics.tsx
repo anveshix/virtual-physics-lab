@@ -6,7 +6,7 @@ import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { doubleSlitIntensity, fringeWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity } from '@/utils/format';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { displayWavelength, makeDiffractionScene } from '@/lab/scenes/diffraction';
 
@@ -357,7 +357,8 @@ export default function WaveOpticsExperiment() {
           comparison: {
             label: 'wavelength',
             unit: 'nm',
-            experimental: m.lambdaMeasured * 1e9,
+            experimental: Number.NaN,
+            fromRows: meanOf('lambda'),
             theoretical: m.lambdaNm,
             precision: 2
           },

@@ -105,7 +105,14 @@ export function PhysicsExperiment({
 
   const onRecord = useCallback(() => {
     if (!notebookSpec) return;
-    book.record(notebookSpec.capture(), settingsSnapshot());
+    // Stamp the reading with the true value in force, so the comparison can
+    // leave out readings taken on a different setup (another wire, λ, f …).
+    const ref = notebookSpec.comparison?.theoretical;
+    const row = notebookSpec.capture();
+    book.record(
+      ref !== undefined && Number.isFinite(ref) ? { ...row, __ref: ref } : row,
+      settingsSnapshot(),
+    );
   }, [notebookSpec, book, settingsSnapshot]);
 
   return (
