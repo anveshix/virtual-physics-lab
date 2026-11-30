@@ -249,6 +249,7 @@ export default function ResistivityTemperatureExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — resistance against temperature',
+          graph: { x: 't', y: 'r', slope: 'αR₀' },
           columns: [
             col('sample', 'Sample', '', 0),
             col('t', 'T', '°C', 0),

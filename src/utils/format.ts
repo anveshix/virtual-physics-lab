@@ -100,6 +100,32 @@ export function formatNumber(value: number, significant = 3): string {
 }
 
 /**
+ * A measured value with its standard error, rounded the way a practical file
+ * does it: the error to two significant figures and the value to the same
+ * decimal place — `10.03 ± 0.12`, `(6.58 ± 0.21)×10⁻³⁴`. Without a usable
+ * error the value falls back to `significant` figures.
+ */
+export function formatWithError(value: number, error: number, significant = 4): string {
+  if (!Number.isFinite(value)) return '—';
+  if (!Number.isFinite(error) || error <= 0) return formatNumber(value, significant);
+  const big = Math.max(Math.abs(value), error);
+  const exp = big >= 1e-3 && big < 1e5 ? 0 : Math.floor(Math.log10(big));
+  const scale = 10 ** exp;
+  const v = value / scale;
+  const e = error / scale;
+  // Decimal places that leave two significant figures in the error, but never
+  // more than five significant figures in the value itself.
+  const twoInError = 1 - Math.floor(Math.log10(e));
+  const fiveInValue = v === 0 ? twoInError : 4 - Math.floor(Math.log10(Math.abs(v)));
+  const places = Math.min(12, Math.max(0, Math.min(twoInError, fiveInValue)));
+  const err = e.toFixed(places);
+  if (Number(err) === 0) return formatNumber(value, 5);
+  const shown = Number(v.toFixed(places)) === 0 ? 0 : v; // never "-0.00"
+  const body = `${shown.toFixed(places)} ± ${err}`;
+  return exp === 0 ? body : `(${body})×10${String(exp).replace(/[-\d]/g, (c) => SUPERSCRIPT[c])}`;
+}
+
+/**
  * A value with its unit symbol for labels and result text: the metric prefix
  * joins a single-symbol unit (`15.3 MHz`, `420 µA`); any other unit gets a
  * plain number or a power of ten (`12.3 mm`, `2.65×10⁷ m/s`).

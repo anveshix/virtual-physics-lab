@@ -295,6 +295,7 @@ export default function ReflectionRefractionExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — angles of incidence and refraction',
+          graph: { x: 'sr', y: 'si', slope: 'n' },
           columns: [
             col('i', 'i', '°', 1),
             col('r', 'r', '°', 2),

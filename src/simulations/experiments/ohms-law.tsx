@@ -408,6 +408,7 @@ export default function OhmsLawExperiment() {
         const load = num(p, 'load', 20);
         return {
           title: 'Observation table — V–I characteristic of the resistor',
+          graph: { x: 'i', y: 'v', slope: 'R' },
           columns: [
             col('rheo', 'Rheostat', 'Ω', 1),
             col('v', 'V', 'V', 3),

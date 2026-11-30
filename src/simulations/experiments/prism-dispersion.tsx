@@ -390,6 +390,7 @@ export default function PrismDispersionExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — deviation against angle of incidence',
+          graph: { x: 'i', y: 'd', fit: false },
           columns: [
             col('i', 'i', '°', 1),
             col('e', 'e', '°', 2),

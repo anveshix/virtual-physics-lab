@@ -5,6 +5,7 @@ import { formatFixed, percentError } from "@/utils/format";
 import { Icons } from "@/components/common/Icons";
 import { EmptyState } from "@/components/common/UI";
 import { downloadCsv, notebookCsv } from "./csv";
+import { NotebookGraph } from "./NotebookGraph";
 
 export interface LabNotebookProps {
   spec: NotebookSpec;
@@ -198,6 +199,8 @@ export function LabNotebook({
             </table>
           </div>
         )}
+
+        <NotebookGraph spec={spec} rows={derived} />
 
         {comparison ? (
           <dl className="notebook-compare">

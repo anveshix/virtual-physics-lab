@@ -229,4 +229,19 @@ export interface NotebookSpec {
   captureHint?: string;
   captureEnabled?: boolean;
   extraFoot?: NotebookFootNote[];
+  /**
+   * The graph the practical asks for (column keys) and what its slope means,
+   * e.g. `{ x: 'i', y: 'v', slope: 'R' }`. The student can pick other axes;
+   * without this the first two varying columns are offered, fit off.
+   */
+  graph?: NotebookGraphSpec;
+}
+
+export interface NotebookGraphSpec {
+  x: string;
+  y: string;
+  /** Draw the least-squares line by default. Default true. */
+  fit?: boolean;
+  /** The physical quantity the slope gives, shown as "slope = R". */
+  slope?: string;
 }

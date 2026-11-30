@@ -253,6 +253,7 @@ export const lensNotebook = (c: LensConfig) => {
     const img = lensImage(uCm / 100, fCm / 100, hCm / 100);
     return {
       title: `Observation table — ${c.meta.shortTitle}`,
+      graph: { x: 'u', y: 'v', fit: false },
       columns: [
         col('u', 'u', 'cm', 1),
         col('v', 'v', 'cm', 2),

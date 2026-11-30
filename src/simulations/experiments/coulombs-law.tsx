@@ -442,6 +442,7 @@ export default function CoulombsLawExperiment() {
         const meanK = ks.length ? ks.reduce((a, b) => a + b, 0) / ks.length : Number.NaN;
         return {
           title: "Observation table \u2014 verification of Coulomb's law",
+          graph: { x: 'r', y: 'f', fit: false },
           columns: [
             col('q1', 'q\u2081', '\u03bcC', 1),
             col('q2', 'q\u2082', '\u03bcC', 1),

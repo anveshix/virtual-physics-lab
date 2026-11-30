@@ -223,6 +223,7 @@ export default function RcTransientExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — voltage against time',
+          graph: { x: 't', y: 'v', fit: false },
           columns: [
             col('mode', 'Phase', '', 0),
             col('t', 't', 's', 2),

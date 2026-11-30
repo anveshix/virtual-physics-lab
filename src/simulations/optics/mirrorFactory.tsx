@@ -361,6 +361,7 @@ export const mirrorNotebook = (config: MirrorConfig) => {
     const img = mirrorImage(uCm / 100, rCm / 100, config.concave, hCm / 100);
     return {
       title: `Observation table — ${config.meta.shortTitle}`,
+      graph: { x: 'u', y: 'v', fit: false },
       columns: [
         col('u', 'u', 'cm', 1),
         col('v', 'v', 'cm', 2),

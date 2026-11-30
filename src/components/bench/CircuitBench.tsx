@@ -5,7 +5,7 @@ import { decodeWires, terminal, type CircuitSolution, type Part } from '@/physic
 import type { ConnectApi } from '@/lab/interaction/useConnect';
 import { BenchPart, polarityOf, terminalLabel, terminalPoint } from './parts';
 import { Terminal } from './Terminal';
-import { BenchWire } from './Wire';
+import { BenchWire, potentialColor } from './Wire';
 import { wireCurrent } from './geometry';
 
 export interface CircuitBenchProps {
@@ -63,6 +63,17 @@ export function CircuitBench({
 
   const wires = useMemo(() => decodeWires(wiring), [wiring]);
 
+  // Lead colour = node potential (the CircuitJS convention). Every lead on a
+  // node shares a colour, so equal colour means no potential difference — the
+  // drop is visible only across parts. Off when nothing sets up a difference.
+  const potentialOf = (t: string) => {
+    const node = solution.nodes.nodeOf.get(t);
+    return node ? (solution.nodeVoltage.get(node) ?? 0) : 0;
+  };
+  const vs = wires.map((w) => potentialOf(w.from));
+  const vLow = Math.min(...vs);
+  const vSpan = Math.max(...vs) - vLow;
+  const showPotential = live && vSpan > 1e-6;
 
   return (
     <svg viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
@@ -86,7 +97,13 @@ export function CircuitBench({
           if (!a || !b) return null;
           const i = wireCurrent(w.from, w.to, byId, solution);
           return (
-            <BenchWire key={w.id} from={a} to={b} live={live && Math.abs(i) > 1e-9} />
+            <BenchWire
+              key={w.id}
+              from={a}
+              to={b}
+              live={live && Math.abs(i) > 1e-9}
+              potential={showPotential ? (potentialOf(w.from) - vLow) / vSpan : undefined}
+            />
           );
         })}
       </g>
@@ -133,6 +150,28 @@ export function CircuitBench({
           })
         )}
       </g>
+
+      {showPotential ? (
+        <g className="bench-potential-key" transform={`translate(${VIEW_W - 246} ${VIEW_H - 26})`}>
+          <title>Lead colour shows potential: leads on one node share a colour.</title>
+          <defs>
+            <linearGradient id="bench-potential-scale">
+              <stop offset="0" stopColor={potentialColor(0)} />
+              <stop offset="1" stopColor={potentialColor(1)} />
+            </linearGradient>
+          </defs>
+          <text x={0} y={4} className="bench-subtitle" textAnchor="start">
+            Lead potential
+          </text>
+          <text x={96} y={4} className="bench-subtitle" textAnchor="start">
+            low
+          </text>
+          <rect x={122} y={-3} width={64} height={6} rx={3} fill="url(#bench-potential-scale)" />
+          <text x={192} y={4} className="bench-subtitle" textAnchor="start">
+            high
+          </text>
+        </g>
+      ) : null}
 
       {children}
       {/*

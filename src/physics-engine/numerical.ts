@@ -46,24 +46,44 @@ export function bisect(
   return (a + b) / 2;
 }
 
-/** Least-squares fit y = m·x + c, with the coefficient of determination. */
+/**
+ * Least-squares fit y = m·x + c, with the coefficient of determination and the
+ * standard errors of slope and intercept — what a practical file reports as
+ * "m = 10.0 ± 0.1 Ω". The errors need a third point (n − 2 degrees of
+ * freedom), so they are NaN for two points. Checked against simple-statistics.
+ */
 export function linearFit(points: { x: number; y: number }[]): {
   slope: number;
   intercept: number;
   r2: number;
+  slopeErr: number;
+  interceptErr: number;
 } {
+  const fail = { slope: NaN, intercept: NaN, r2: NaN, slopeErr: NaN, interceptErr: NaN };
   const n = points.length;
-  if (n < 2) return { slope: Number.NaN, intercept: Number.NaN, r2: Number.NaN };
-  const sx = points.reduce((s, p) => s + p.x, 0);
-  const sy = points.reduce((s, p) => s + p.y, 0);
-  const sxx = points.reduce((s, p) => s + p.x * p.x, 0);
-  const sxy = points.reduce((s, p) => s + p.x * p.y, 0);
-  const denom = n * sxx - sx * sx;
-  if (Math.abs(denom) < 1e-15) return { slope: Number.NaN, intercept: Number.NaN, r2: Number.NaN };
-  const slope = (n * sxy - sx * sy) / denom;
-  const intercept = (sy - slope * sx) / n;
-  const mean = sy / n;
-  const ssTot = points.reduce((s, p) => s + (p.y - mean) ** 2, 0);
-  const ssRes = points.reduce((s, p) => s + (p.y - (slope * p.x + intercept)) ** 2, 0);
-  return { slope, intercept, r2: ssTot === 0 ? 1 : 1 - ssRes / ssTot };
+  if (n < 2) return fail;
+  // Centred sums: the textbook n·Σxy − Σx·Σy form cancels catastrophically for
+  // readings like λ = 400…700 nm stored in metres.
+  const mx = points.reduce((s, p) => s + p.x, 0) / n;
+  const my = points.reduce((s, p) => s + p.y, 0) / n;
+  let sxx = 0;
+  let sxy = 0;
+  let syy = 0;
+  for (const p of points) {
+    sxx += (p.x - mx) ** 2;
+    sxy += (p.x - mx) * (p.y - my);
+    syy += (p.y - my) ** 2;
+  }
+  if (!(sxx > 0) || !Number.isFinite(sxx)) return fail;
+  const slope = sxy / sxx;
+  const intercept = my - slope * mx;
+  const ssRes = Math.max(0, syy - slope * sxy);
+  const s2 = n > 2 ? ssRes / (n - 2) : NaN;
+  return {
+    slope,
+    intercept,
+    r2: syy === 0 ? 1 : 1 - ssRes / syy,
+    slopeErr: Math.sqrt(s2 / sxx),
+    interceptErr: Math.sqrt(s2 * (1 / n + (mx * mx) / sxx))
+  };
 }

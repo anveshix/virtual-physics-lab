@@ -75,6 +75,7 @@ import {
 } from './waves-acoustics';
 import { degToRad, jToEv, radToDeg } from './units';
 import { linearFit } from './numerical';
+import { linearRegression, linearRegressionLine, rSquared } from 'simple-statistics';
 import { mag2 } from './vectors';
 import { mergeIssues, validatePositive, validateRange, validateResistance } from './validation';
 
@@ -452,6 +453,39 @@ describe('helpers', () => {
     expect(fit.slope).toBeCloseTo(2, 10);
     expect(fit.intercept).toBeCloseTo(1, 10);
     expect(fit.r2).toBeCloseTo(1, 10);
+  });
+
+  it('agrees with simple-statistics on noisy bench data', () => {
+    // Ohm's-law style readings: V against I with scatter.
+    const pts = [
+      [0.05, 0.52], [0.1, 0.98], [0.15, 1.55], [0.2, 1.97], [0.25, 2.56], [0.3, 2.99]
+    ];
+    const fit = linearFit(pts.map(([x, y]) => ({ x, y })));
+    const ref = linearRegression(pts);
+    expect(fit.slope).toBeCloseTo(ref.m, 10);
+    expect(fit.intercept).toBeCloseTo(ref.b, 10);
+    expect(fit.r2).toBeCloseTo(rSquared(pts, linearRegressionLine(ref)), 10);
+  });
+
+  it('stays exact for readings far from the origin', () => {
+    // Wavelengths in metres: the uncentred formula loses every digit here.
+    const pts = [400e-9, 500e-9, 600e-9, 700e-9].map((x) => ({ x, y: 3e8 * x + 2 }));
+    const fit = linearFit(pts);
+    expect(fit.slope / 3e8).toBeCloseTo(1, 9);
+    expect(fit.intercept).toBeCloseTo(2, 6);
+  });
+
+  it('gives the textbook standard errors of slope and intercept', () => {
+    // Hand-worked: x̄ = 3, Sxx = 10, SSres = 0.067, s² = 0.067/3.
+    const fit = linearFit([
+      { x: 1, y: 2 }, { x: 2, y: 4.1 }, { x: 3, y: 5.9 }, { x: 4, y: 8.2 }, { x: 5, y: 9.9 }
+    ]);
+    expect(fit.slope).toBeCloseTo(1.99, 10);
+    expect(fit.slopeErr).toBeCloseTo(Math.sqrt(0.067 / 3 / 10), 10);
+    expect(fit.interceptErr).toBeCloseTo(Math.sqrt((0.067 / 3) * (1 / 5 + 9 / 10)), 10);
+    // Two points fix a line but say nothing about its uncertainty.
+    expect(linearFit([{ x: 0, y: 0 }, { x: 1, y: 1 }]).slopeErr).toBeNaN();
+    expect(linearFit([{ x: 1, y: 0 }, { x: 1, y: 1 }]).slope).toBeNaN();
   });
 
   it('never lets a validation issue pass silently', () => {

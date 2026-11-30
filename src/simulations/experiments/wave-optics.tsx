@@ -336,6 +336,7 @@ export default function WaveOpticsExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — fringe width against screen distance',
+          graph: { x: 'D', y: 'beta', slope: 'λ/d' },
           columns: [
             col('d', 'd', 'mm', 3),
             col('D', 'D', 'm', 2),

@@ -231,6 +231,7 @@ export default function ResistivityViGraphExperiment() {
         const rho = resistivityFromWire(m.resistance, m.radius, m.lengthM);
         return {
           title: 'Observation table — V–I readings for the wire under test',
+          graph: { x: 'i', y: 'v', slope: 'R' },
           columns: [
             col('rheo', 'Rheostat', 'Ω', 1),
             col('v', 'V', 'V', 3),
