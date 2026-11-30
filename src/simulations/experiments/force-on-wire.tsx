@@ -6,7 +6,7 @@ import { BarMagnet, BatteryCell, Switch } from '@/components/instruments/Instrum
 import { forceOnWire } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { degToRad } from '@/physics-engine/units';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, formatNumber } from '@/utils/format';
 import { num, ro } from './_shared';
 import { StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -80,14 +80,14 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('f', 'Force on the wire', force, 'N', 5, { sub: formatSI(force, 3), tone: reverse ? 'neg' : 'normal' }),
+      ro('f', 'Force on the wire', force, 'N', 5, { tone: reverse ? 'neg' : 'normal' }),
       ro('fmax', 'Maximum force (θ = 90°)', forceOnWire(b, current, length, 90), 'N', 5),
       ro('b', 'Field', b, 'T', 3),
       ro('i', 'Current', reverse ? -current : current, 'A', 2),
       ro('l', 'Length in field', length, 'm', 3),
       ro('sin', 'sin θ', Math.abs(Math.sin(degToRad(angle))), '\u2014', 3),
       ro('vd', 'Drift speed of electrons', drift, 'm/s', 6, { sub: `${(drift * 1000).toFixed(3)} mm/s` }),
-      ro('q', 'Free electrons in the wire', carriers, '', 0, { text: formatSI(carriers, 3), sub: 'n = 8.5 × 10²⁸ m⁻³, A = 1 mm²' })
+      ro('q', 'Free electrons in the wire', carriers, '', 0, { text: formatNumber(carriers, 3), sub: 'n = 8.5 × 10²⁸ m⁻³, A = 1 mm²' })
     ],
     graph: {
       title: 'Force against the angle between wire and field',
@@ -95,8 +95,8 @@ function compute(params: ParamValues): ModelOutput {
       series: [{ key: 'f', label: 'F', color: '#45d68b', points }]
     },
     live: { x: angle, y: force * 1000 },
-    description: `A ${length * 100} cm wire carrying ${current.toFixed(1)} ampere at ${angle.toFixed(0)}° to a ${b.toFixed(2)} tesla field experiences a force of ${formatSI(force, 3)} newton${reverse ? ' in the reversed direction' : ''}.`,
-    result: `F = BIL sin \u03b8 = ${b.toFixed(2)} \u00d7 ${current.toFixed(1)} \u00d7 ${length.toFixed(3)} \u00d7 ${Math.abs(Math.sin(degToRad(angle))).toFixed(3)} = ${formatSI(force, 4)} N, directed ${reverse ? 'opposite to' : 'along'} Fleming\u2019s left-hand thumb.`
+    description: `A ${length * 100} cm wire carrying ${current.toFixed(1)} ampere at ${angle.toFixed(0)}° to a ${b.toFixed(2)} tesla field experiences a force of ${spokenQuantity(force, 'newton', 3)}${reverse ? ' in the reversed direction' : ''}.`,
+    result: `F = BIL sin \u03b8 = ${b.toFixed(2)} \u00d7 ${current.toFixed(1)} \u00d7 ${length.toFixed(3)} \u00d7 ${Math.abs(Math.sin(degToRad(angle))).toFixed(3)} = ${formatQuantity(force, 'N', 4)}, directed ${reverse ? 'opposite to' : 'along'} Fleming\u2019s left-hand thumb.`
   };
 }
 
@@ -139,7 +139,7 @@ function Stage({ params, set, control }: StageApi) {
         <g transform={`translate(400 200)`}>
           <line x1={0} y1={0} x2={0} y2={dir * arrow} stroke="#ff7a90" strokeWidth={3.4} markerEnd="url(#lab-arrow)" />
           <text x={10} y={dir * arrow} fontSize={11} fill="#ff7a90" fontFamily="ui-monospace, monospace">
-            F = {formatSI(force, 3)} N
+            F = {formatQuantity(force, 'N', 3)}
           </text>
         </g>
       ) : (

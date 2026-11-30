@@ -6,7 +6,7 @@ import { SolenoidSvg } from '@/components/instruments/Instruments';
 import { idealSolenoidField } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, quantityParts } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -167,7 +167,7 @@ function compute(params: ParamValues): ModelOutput {
     }),
     issues,
     description: `A solenoid ${m.lengthCm.toFixed(1)} centimetre long and ${m.radiusCm.toFixed(1)} centimetre in radius carries ${m.current.toFixed(2)} ampere through ${m.turns.toFixed(0)} turns. The probe sits ${m.probeCm.toFixed(1)} centimetre from the centre, ${m.inside ? 'inside' : 'outside'} the winding.`,
-    result: `With n = N/L = ${m.n.toFixed(1)} turns per metre the ideal field is µ₀nI = ${formatSI(m.ideal, 3)} T. The exact sum over the turns gives ${formatSI(m.centre, 3)} T at the centre — ${deviation.toFixed(2)}% away — and ${formatSI(m.exact, 3)} T at the probe.`
+    result: `With n = N/L = ${m.n.toFixed(1)} turns per metre the ideal field is µ₀nI = ${formatQuantity(m.ideal, 'T', 3)}. The exact sum over the turns gives ${formatQuantity(m.centre, 'T', 3)} at the centre — ${deviation.toFixed(2)}% away — and ${formatQuantity(m.exact, 'T', 3)} at the probe.`
   };
 }
 
@@ -218,7 +218,7 @@ function Stage({ params, set, control }: StageApi) {
         </text>
       </g>
       <text x={probeX} y={axisY + 26} textAnchor="middle" fontSize={10} fill="#ffc65c" fontFamily="ui-monospace, monospace">
-        x = {m.probeCm.toFixed(1)} cm · B = {formatSI(m.exact, 3)} T
+        x = {m.probeCm.toFixed(1)} cm · B = {formatQuantity(m.exact, 'T', 3)}
       </text>
 
       {/* End markers. */}
@@ -227,7 +227,7 @@ function Stage({ params, set, control }: StageApi) {
       ))}
 
       <text x={410} y={440} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        B = µ₀nI = {formatSI(m.ideal, 3)} T · exact centre {formatSI(m.centre, 3)} T · n = {m.n.toFixed(0)} m⁻¹
+        B = µ₀nI = {formatQuantity(m.ideal, 'T', 3)} · exact centre {formatQuantity(m.centre, 'T', 3)} · n = {m.n.toFixed(0)} m⁻¹
       </text>
 
       <Knob spec={control('current', 'slider')} params={params} onChange={set} x={110} y={92} radius={19} label="Current in the winding — turn the dial" />
@@ -260,7 +260,7 @@ export default function SolenoidFieldExperiment() {
         const m = model(params);
         return (
           <>
-            <ViewPill label="B" value={formatSI(m.exact, 3)} unit="T" />
+            <ViewPill label="B" {...quantityParts(m.exact, 'T', 3)} />
             <ViewPill label="n" value={m.n.toFixed(0)} unit="m⁻¹" />
           </>
         );

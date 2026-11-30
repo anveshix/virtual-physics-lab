@@ -17,6 +17,12 @@ export interface UnitInfo {
    */
   marks?: number;
   sharesMarksWith?: UnitSlug[];
+  /**
+   * The unit's defining relation in NCERT form and sign convention, shown on
+   * its tile so browsing doubles as revision. `name` is the law's name, used
+   * as the tooltip and for screen readers.
+   */
+  law: { eq: string; name: string };
 }
 
 /**
@@ -26,6 +32,7 @@ export interface UnitInfo {
 export const UNITS: UnitInfo[] = [
   {
     slug: 'electrostatics',
+    law: { eq: 'F = q₁q₂ / 4πε₀r²', name: 'Coulomb’s law' },
     accent: '#ff6b7d',
     label: 'Electrostatics',
     ncert: 'Unit I · Chapters 1–2',
@@ -36,6 +43,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'current-electricity',
+    law: { eq: 'V = IR', name: 'Ohm’s law' },
     accent: '#ffb454',
     label: 'Current Electricity',
     ncert: 'Unit II · Chapter 3',
@@ -46,6 +54,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'magnetism',
+    law: { eq: 'F = q(v × B)', name: 'Magnetic Lorentz force' },
     accent: '#9d8cff',
     label: 'Magnetic Effects of Current and Magnetism',
     ncert: 'Unit III · Chapters 4–5',
@@ -56,6 +65,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'emi-ac',
+    law: { eq: 'ε = −dΦ/dt', name: 'Faraday’s and Lenz’s law' },
     accent: '#7dd3fc',
     label: 'Electromagnetic Induction and Alternating Current',
     ncert: 'Unit IV · Chapters 6–7',
@@ -66,6 +76,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'electromagnetic-waves',
+    law: { eq: 'c = 1/√(μ₀ε₀)', name: 'Speed of electromagnetic waves' },
     accent: '#45d68b',
     label: 'Electromagnetic Waves',
     ncert: 'Unit V · Chapter 8',
@@ -76,6 +87,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'optics',
+    law: { eq: '1/v − 1/u = 1/f', name: 'Lens formula' },
     accent: '#25d0ee',
     label: 'Optics',
     ncert: 'Unit VI · Chapters 9–10',
@@ -86,6 +98,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'dual-nature',
+    law: { eq: 'eV₀ = hν − φ₀', name: 'Einstein’s photoelectric equation' },
     accent: '#ffc65c',
     label: 'Dual Nature of Radiation and Matter',
     ncert: 'Unit VII · Chapter 11',
@@ -96,6 +109,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'atoms-nuclei',
+    law: { eq: 'Eₙ = −13.6/n² eV', name: 'Bohr energy levels of hydrogen' },
     accent: '#ff8a5c',
     label: 'Atoms and Nuclei',
     ncert: 'Unit VIII · Chapters 12–13',
@@ -106,6 +120,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'electronic-devices',
+    law: { eq: 'V knee ≈ 0.7 V (Si)', name: 'Forward knee voltage of a silicon p–n junction' },
     accent: '#5aa9ff',
     label: 'Electronic Devices',
     ncert: 'Unit IX · Chapter 14',
@@ -115,6 +130,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'practical-a',
+    law: { eq: 'ρ = RA / l', name: 'Resistivity from resistance' },
     accent: '#94a8bd',
     label: 'Practicals · Section A',
     ncert: 'CBSE practical list · Section A',
@@ -123,6 +139,7 @@ export const UNITS: UnitInfo[] = [
   },
   {
     slug: 'practical-b',
+    law: { eq: 'n = sin i / sin r', name: 'Snell’s law' },
     accent: '#94a8bd',
     label: 'Practicals · Section B',
     ncert: 'CBSE practical list · Section B',

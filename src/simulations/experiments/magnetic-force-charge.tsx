@@ -8,7 +8,7 @@ import { useReducedMotion } from '@/hooks/useAnimation';
 import { lorentzForce, gyroradius } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { degToRad } from '@/physics-engine/units';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, formatNumber } from '@/utils/format';
 import { num, ro } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -90,7 +90,9 @@ function compute(params: ParamValues): ModelOutput {
   const force = lorentzForce(q, v, b, angle);
   const r = gyroradius(p.m, v * Math.sin(degToRad(angle)), p.q, b);
   const period = (2 * Math.PI * p.m) / (p.q * b);
-  const pitch = v * Math.cos(degToRad(angle)) * period;
+  // cos 90° is 6e-17 in floating point; snap that noise so a circular path reads pitch 0.
+  const cosA = Math.cos(degToRad(angle));
+  const pitch = v * (Math.abs(cosA) < 1e-12 ? 0 : cosA) * period;
   const ke = 0.5 * p.m * v * v;
   const points: { x: number; y: number }[] = [];
   for (let bb = 0.01; bb <= 2; bb += 0.01) points.push({ x: bb, y: gyroradius(p.m, v * Math.sin(degToRad(angle)), p.q, bb) * 100 });
@@ -98,12 +100,12 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       ro('r', 'Radius of the path', r, 'm', 6, { sub: `${(r * 100).toFixed(3)} cm` }),
-      ro('f', 'Magnetic force', force, 'N', 22, { sub: formatSI(force, 3) }),
-      ro('t', 'Period of revolution', period, 's', 10, { sub: formatSI(period, 3) }),
-      ro('freq', 'Cyclotron frequency', 1 / period, 'Hz', 4, { sub: formatSI(1 / period, 3) }),
+      ro('f', 'Magnetic force', force, 'N', 22),
+      ro('t', 'Period of revolution', period, 's', 10),
+      ro('freq', 'Cyclotron frequency', 1 / period, 'Hz', 4),
       ro('pitch', 'Pitch of the helix', pitch, 'm', 6, { sub: angle >= 89.5 ? 'circular path' : `${(pitch * 100).toFixed(3)} cm` }),
       ro('ke', 'Kinetic energy', ke, 'J', 20, { sub: `${(ke / CONSTANTS.EV).toFixed(2)} eV` }),
-      ro('qm', 'Specific charge q/m', p.q / p.m, 'C/kg', 6, { sub: formatSI(p.q / p.m, 4) })
+      ro('qm', 'Specific charge q/m', p.q / p.m, 'C/kg', 6)
     ],
     graph: {
       title: 'Radius against magnetic field strength',
@@ -111,8 +113,8 @@ function compute(params: ParamValues): ModelOutput {
       series: [{ key: 'r', label: 'r', color: '#45d68b', points }]
     },
     live: { x: b, y: r * 100 },
-    description: `A ${p.label} moving at ${formatSI(v, 3)} m/s at ${angle.toFixed(0)}° to a ${b.toFixed(2)} tesla field follows ${angle >= 89.5 ? 'a circle' : 'a helix'} of radius ${(r * 100).toFixed(3)} cm with a period of ${formatSI(period, 3)} second.`,
-    result: `r = mv/qB = ${formatSI(p.m, 3)} \u00d7 ${formatSI(v, 3)}/(${formatSI(p.q, 3)} \u00d7 ${b.toFixed(2)}) = ${formatSI(r, 4)} m; T = 2\u03c0m/qB = ${formatSI(period, 4)} s${angle < 89.5 ? `; pitch = ${formatSI(pitch, 4)} m` : ''}.`
+    description: `A ${p.label} moving at ${formatQuantity(v, 'm/s', 3)} at ${angle.toFixed(0)}° to a ${b.toFixed(2)} tesla field follows ${angle >= 89.5 ? 'a circle' : 'a helix'} of radius ${(r * 100).toFixed(3)} cm with a period of ${spokenQuantity(period, 'second', 3)}.`,
+    result: `r = mv/qB = ${formatNumber(p.m, 3)} \u00d7 ${formatNumber(v, 3)}/(${formatNumber(p.q, 3)} \u00d7 ${b.toFixed(2)}) = ${formatQuantity(r, 'm', 4)}; T = 2\u03c0m/qB = ${formatQuantity(period, 's', 4)}${angle < 89.5 ? `; pitch = ${formatQuantity(pitch, 'm', 4)}` : ''}.`
   };
 }
 
@@ -198,10 +200,10 @@ function Stage({ params, set, control }: StageApi) {
       <path ref={pathRef} d={d} fill="none" stroke="#45d68b" strokeWidth={2} opacity={0.85} />
       <circle ref={dotRef} cx={cx} cy={cy + sense * pxR} r={6} fill={sign < 0 ? '#ff7a90' : '#25d0ee'} stroke="#0b121c" strokeWidth={1.5} />
       <text x={400} y={372} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        {p.label}, {sign < 0 ? 'negative' : 'positive'} · r = {(r * 100).toFixed(3)} cm · T = {formatSI(period, 3)} s · {angle >= 89.5 ? 'circular path' : `helix, pitch ${formatSI(v * Math.cos(degToRad(angle)) * period, 3)} m`}
+        {p.label}, {sign < 0 ? 'negative' : 'positive'} · r = {(r * 100).toFixed(3)} cm · T = {formatQuantity(period, 's', 3)} · {angle >= 89.5 ? 'circular path' : `helix, pitch ${formatQuantity(v * Math.cos(degToRad(angle)) * period, 'm', 3)}`}
       </text>
       <text x={400} y={400} textAnchor="middle" fontSize={11} fill="#eaf1f8" fontWeight={600}>
-        Lorentz force F = qvB sin θ = {formatSI(lorentzForce(p.q, v, b, angle), 3)} N, always perpendicular to v
+        Lorentz force F = qvB sin θ = {formatQuantity(lorentzForce(p.q, v, b, angle), 'N', 3)}, always perpendicular to v
       </text>
       {/* The accelerator and the entry angle are set on the apparatus. */}
       <Knob

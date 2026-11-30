@@ -8,7 +8,7 @@ import { loopCurrent, resistanceAtTemperature } from '@/physics-engine/circuits'
 import { CONSTANTS } from '@/physics-engine/constants';
 import { celsiusToKelvin } from '@/physics-engine/units';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { spokenQuantity } from '@/utils/format';
 import { col, num, ro, str, singleSeriesGraph } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
@@ -172,7 +172,7 @@ function compute(params: ParamValues): ModelOutput {
       markers: [{ x: REF_C, y: m.r0, label: '20 °C', color: '#45d68b' }]
     }),
     issues,
-    description: `A ${m.sample.label.toLowerCase()} of resistance ${m.r0.toFixed(1)} ohm at 20 degrees Celsius sits in a bath at ${m.tempC.toFixed(0)} degrees. Its resistance is now ${m.resistance.toFixed(3)} ohm and it carries ${formatSI(m.current, 3)} ampere.`,
+    description: `A ${m.sample.label.toLowerCase()} of resistance ${m.r0.toFixed(1)} ohm at 20 degrees Celsius sits in a bath at ${m.tempC.toFixed(0)} degrees. Its resistance is now ${m.resistance.toFixed(3)} ohm and it carries ${spokenQuantity(m.current, 'ampere', 3)}.`,
     result: m.tempC === REF_C
       ? `At the reference temperature of ${REF_C} °C the sample is at its quoted resistance of ${m.r0.toFixed(2)} Ω. The temperature coefficient needs two different temperatures, so heat the bath to measure it.`
       : m.sample.kind === 'metal'

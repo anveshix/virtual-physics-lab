@@ -15,6 +15,7 @@ import { DragX, Knob, StageSwitch, type StageApi } from '@/components/controls/S
 import { makeStandingWaveScene } from '@/lab/scenes/standing-wave';
 
 import { meta } from './sonometer.meta';
+import { formatNumber } from '@/utils/format';
 
 export { meta };
 
@@ -165,7 +166,7 @@ function compute(params: ParamValues): ModelOutput {
     }),
     issues,
     description: `A steel wire ${m.diaMm.toFixed(2)} millimetre in diameter is stretched by a ${m.mass.toFixed(1)} kilogram load, giving a tension of ${m.tension.toFixed(2)} newton. The bridges are ${m.lengthCm.toFixed(1)} centimetre apart and the electromagnet is ${m.magnet ? 'energised' : 'switched off'}.`,
-    result: `At resonance the wire vibrates at f = ${m.wireFrequency.toFixed(1)} Hz for l = ${m.lengthCm.toFixed(1)} cm, T = ${m.tension.toFixed(2)} N and µ = ${m.mu.toExponential(3)} kg/m. Since the electromagnet pulls twice per cycle, the mains frequency is ν = f/2 = ${m.mains.toFixed(2)} Hz.`
+    result: `At resonance the wire vibrates at f = ${m.wireFrequency.toFixed(1)} Hz for l = ${m.lengthCm.toFixed(1)} cm, T = ${m.tension.toFixed(2)} N and µ = ${formatNumber(m.mu, 4)} kg/m. Since the electromagnet pulls twice per cycle, the mains frequency is ν = f/2 = ${m.mains.toFixed(2)} Hz.`
   };
 }
 

@@ -3,7 +3,7 @@ import type { ExperimentMeta } from '@/experiments/registry';
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { myopiaCorrection, hypermetropiaCorrection, lensPower } from '@/physics-engine/optics';
-import { formatSI } from '@/utils/format';
+import { formatNumber } from '@/utils/format';
 import { col, num, ro } from '../experiments/_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
@@ -169,7 +169,7 @@ export function makeDefectStage(c: DefectConfig) {
           {myopic ? 'Myopia — image forms in front of the retina' : 'Hypermetropia — image would form behind the retina'}
         </text>
         <text x={400} y={392} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-          {myopic ? `far point ${(farPoint * 100).toFixed(0)} cm · correction ${formatSI(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)` : `near point ${(nearPoint * 100).toFixed(0)} cm · correction ${formatSI(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)`}
+          {myopic ? `far point ${(farPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)` : `near point ${(nearPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)`}
         </text>
         <text x={400} y={352} textAnchor="middle" fontSize={11} fill={sharp ? '#45d68b' : '#ff7a90'}>
           {sharp ? 'image falls on the retina — clear vision' : 'image misses the retina — blurred vision'}

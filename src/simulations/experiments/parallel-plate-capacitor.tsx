@@ -6,7 +6,7 @@ import { BatteryCell } from '@/components/instruments/Instruments';
 import { parallelPlateCapacitor } from '@/physics-engine/electrostatics';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, formatNumber } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -110,7 +110,7 @@ function compute(params: ParamValues): ModelOutput {
     issues.push({
       field: 'voltage',
       severity: 'warning',
-      message: `Field exceeds the breakdown strength of the dielectric (${formatSI(breakdown, 2)} V/m). A real capacitor would spark.`
+      message: `Field exceeds the breakdown strength of the dielectric (${formatQuantity(breakdown, 'V/m', 2)}). A real capacitor would spark.`
     });
   }
 
@@ -139,7 +139,7 @@ function compute(params: ParamValues): ModelOutput {
       yFormat: connected ? (v) => v.toFixed(1) : (v) => v.toFixed(1)
     }),
     description: `A parallel plate capacitor of area ${areaCm2} square centimetres and separation ${sepMm} millimetres with a dielectric of relative permittivity ${kappa}. At ${voltage} volts it stores ${(r.charge * 1e9).toFixed(2)} nanocoulomb and a capacitance of ${(r.capacitance * 1e12).toFixed(2)} picofarad.`,
-    result: `C = ${(r.capacitance * 1e12).toFixed(3)} pF, Q = ${(r.charge * 1e9).toFixed(3)} nC, E = ${formatSI(r.field, 3)} V/m and U = ${formatSI(r.energy, 3)} J for A = ${areaCm2} cm², d = ${sepMm} mm and κ = ${kappa}.`
+    result: `C = ${(r.capacitance * 1e12).toFixed(3)} pF, Q = ${(r.charge * 1e9).toFixed(3)} nC, E = ${formatQuantity(r.field, 'V/m', 3)} and U = ${formatQuantity(r.energy, 'J', 3)} for A = ${areaCm2} cm², d = ${sepMm} mm and κ = ${kappa}.`
   };
 }
 
@@ -196,13 +196,13 @@ function Stage({ params, set, control }: StageApi) {
         κ = {kappa} · {DIELECTRICS.find((d) => d.kappa === kappa)?.label.split(' (')[0]}
       </text>
       <text x={400} y={74} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        C = {(r.capacitance * 1e12).toFixed(2)} pF · Q = {(r.charge * 1e9).toFixed(2)} nC · E = {formatSI(r.field, 3)} V/m
+        C = {(r.capacitance * 1e12).toFixed(2)} pF · Q = {(r.charge * 1e9).toFixed(2)} nC · E = {formatQuantity(r.field, 'V/m', 3)}
       </text>
       <text x={400} y={446} textAnchor="middle" fontSize={10} fill="#5e7189">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
       <text x={cx} y={cy + 4} textAnchor="middle" fontSize={10} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        ε₀ = {CONSTANTS.EPSILON_0.toExponential(3)} F/m
+        ε₀ = {formatNumber(CONSTANTS.EPSILON_0, 4)} F/m
       </text>
       {/* The plate separation dial and the battery link sit with the capacitor. */}
       <Knob

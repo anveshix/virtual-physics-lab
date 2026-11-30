@@ -5,9 +5,7 @@ import { PreferencesProvider } from "@/app/providers/PreferencesProvider";
 import { AppRoutes } from "@/app/routes/AppRoutes";
 import "@/styles/lab.css";
 import "@/styles/lab-scene.css";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/space-grotesk";
-import "@fontsource-variable/jetbrains-mono";
+import "@/styles/fonts.css";
 import "@/styles/glass.css";
 
 // The portable single-file build runs from file://, where only a hash router

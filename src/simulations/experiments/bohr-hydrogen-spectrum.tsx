@@ -3,7 +3,7 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { bohrEnergyEv, bohrRadius, hydrogenLineNm } from '@/physics-engine/quantum';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -110,7 +110,7 @@ function compute(params: ParamValues): ModelOutput {
       ? `The electron falls from orbit n = ${n} (Eₙ = ${En.toFixed(2)} eV) to n_f = ${nf} (E = ${Enf.toFixed(2)} eV), releasing a photon of energy ${deltaEv.toFixed(3)} eV in the ${s.label.split(' (')[0]} series.`
       : `Orbit n = ${n} is not above n_f = ${nf}, so there is nothing to fall from — no photon is emitted for this pair.`,
     result: emits
-      ? `Transition n = ${n} → n_f = ${nf}: ΔE = ${deltaEv.toFixed(3)} eV, λ = ${formatSI(wavelengthNm * 1e-9, 3)}m (${wavelengthNm.toFixed(1)} nm), in the ${s.label.split(' (')[0]} series.`
+      ? `Transition n = ${n} → n_f = ${nf}: ΔE = ${deltaEv.toFixed(3)} eV, λ = ${formatQuantity(wavelengthNm * 1e-9, 'm', 3)} (${wavelengthNm.toFixed(1)} nm), in the ${s.label.split(' (')[0]} series.`
       : `Pick n > n_f to see an emission — the electron must start in a higher orbit than the one it falls to.`
   };
 }

@@ -6,7 +6,7 @@ import { BenchBoard } from '@/components/instruments/BenchBoard';
 import { BatteryCell, MeterFace, Resistor, SolenoidSvg, Switch } from '@/components/instruments/Instruments';
 import { rlDecay, rlGrowth } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { spokenQuantity, quantityParts } from '@/utils/format';
 import { col, num, ro, str } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
@@ -148,7 +148,7 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: m.tMs, y: m.current }
     },
     issues,
-    description: `A ${formatSI(m.l, 3)} henry coil is in series with ${m.r.toFixed(0)} ohm across ${m.v0.toFixed(1)} volt. ${m.growing ? 'The key has just been closed' : 'The source has just been removed'} and after ${m.tMs.toFixed(1)} millisecond the current is ${m.current.toFixed(4)} ampere.`,
+    description: `A ${spokenQuantity(m.l, 'henry', 3)} coil is in series with ${m.r.toFixed(0)} ohm across ${m.v0.toFixed(1)} volt. ${m.growing ? 'The key has just been closed' : 'The source has just been removed'} and after ${m.tMs.toFixed(1)} millisecond the current is ${m.current.toFixed(4)} ampere.`,
     result: `The time constant is τ = L/R = ${(m.tau * 1000).toFixed(3)} ms and the steady current is I₀ = V₀/R = ${m.i0.toFixed(4)} A. At t = ${m.tMs.toFixed(1)} ms the current is ${m.current.toFixed(4)} A, or ${m.i0 > 0 ? ((m.current / m.i0) * 100).toFixed(1) : '0'}% of I₀, and the back emf is ${m.backEmf.toFixed(3)} V.`
   };
 }
@@ -209,7 +209,7 @@ export default function RlTransientExperiment() {
         const m = model(params);
         return (
           <>
-            <ViewPill label="I" value={formatSI(m.current, 3)} unit="A" />
+            <ViewPill label="I" {...quantityParts(m.current, 'A', 3)} />
             <ViewPill label="τ" value={(m.tau * 1000).toFixed(2)} unit="ms" />
           </>
         );

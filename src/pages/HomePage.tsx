@@ -96,7 +96,16 @@ export default function HomePage() {
           <div className="hero-visual glass" data-reveal>
             <FieldHero
               fallback={<HeroApparatus />}
-              legend={
+              heading={() => (
+                <div className="hero-visual-head">
+                  <span className="hv-title">{t("home.fieldTitle")}</span>
+                  <span className="hv-law">
+                    E = λ / 2πε₀r
+                    <span className="hv-law-note"> · {t("home.fieldLaw")}</span>
+                  </span>
+                </div>
+              )}
+              legend={(signs) => (
                 <div className="hero-visual-bar">
                   <span className="field-hint">{t("home.fieldHint")}</span>
                   <ul className="field-legend">
@@ -109,8 +118,9 @@ export default function HomePage() {
                       {t("home.lgEqui")}
                     </li>
                   </ul>
+                  <NetCharge signs={signs} />
                 </div>
-              }
+              )}
             />
           </div>
         </div>
@@ -173,6 +183,27 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * Gauss's law, live: field lines start on + and end on −, so the sign of the
+ * total charge decides whether the net flux through a loop around all three
+ * charges points out or in.
+ */
+function NetCharge({ signs }: { signs: readonly number[] }) {
+  const t = useT();
+  const total = signs.reduce((a, b) => a + b, 0);
+  const flux =
+    total > 0 ? "home.fluxOut" : total < 0 ? "home.fluxIn" : "home.fluxZero";
+  return (
+    <output className="hv-net" aria-live="polite">
+      <b>
+        Σλ = {total > 0 ? "+" : total < 0 ? "−" : ""}
+        {Math.abs(total)}λ
+      </b>{" "}
+      {t(flux)}
+    </output>
   );
 }
 

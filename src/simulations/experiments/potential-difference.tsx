@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { ChargeGlyph } from '@/components/instruments/Instruments';
 import { potentialPointCharge, electricFieldPointCharge, potentialEnergyPair } from '@/physics-engine/electrostatics';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { num, ro } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -83,13 +83,13 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('va', 'Potential at A', vA, 'V', 1, { sub: formatSI(vA, 4) }),
-      ro('vb', 'Potential at B', vB, 'V', 1, { sub: formatSI(vB, 4) }),
-      ro('dv', 'Potential difference A − B', dv, 'V', 1, { sub: formatSI(dv, 4), tone: dv < 0 ? 'neg' : 'normal' }),
-      ro('w', 'Work on the test charge', work, 'J', 4, { sub: `${formatSI(work, 3)} J`, tone: work < 0 ? 'neg' : 'normal' }),
-      ro('ea', 'Field at A', eA, 'N/C', 1, { sub: formatSI(eA, 3) }),
-      ro('eb', 'Field at B', eB, 'N/C', 1, { sub: formatSI(eB, 3) }),
-      ro('pe', 'Potential energy at A', pe, 'J', 4, { sub: `${formatSI(pe, 3)} J` })
+      ro('va', 'Potential at A', vA, 'V', 1),
+      ro('vb', 'Potential at B', vB, 'V', 1),
+      ro('dv', 'Potential difference A − B', dv, 'V', 1, { tone: dv < 0 ? 'neg' : 'normal' }),
+      ro('w', 'Work on the test charge', work, 'J', 4, { tone: work < 0 ? 'neg' : 'normal' }),
+      ro('ea', 'Field at A', eA, 'N/C', 1),
+      ro('eb', 'Field at B', eB, 'N/C', 1),
+      ro('pe', 'Potential energy at A', pe, 'J', 4)
     ],
     graph: {
       title: 'Potential against distance from the charge',
@@ -97,8 +97,8 @@ function compute(params: ParamValues): ModelOutput {
       series: [{ key: 'v', label: 'V', color: '#9d8cff', points }]
     },
     live: { x: rA * 100, y: vA },
-    description: `A source charge of ${(q * 1e6).toFixed(1)} microcoulomb gives a potential of ${formatSI(vA, 3)} volt at ${(rA * 100).toFixed(1)} cm and ${formatSI(vB, 3)} volt at ${(rB * 100).toFixed(1)} cm, so the potential difference is ${formatSI(dv, 3)} volt.`,
-    result: `V_A \u2212 V_B = ${formatSI(vA, 4)} \u2212 ${formatSI(vB, 4)} = ${formatSI(dv, 4)} V. Moving q = ${formatSI(test, 3)} C from A to B does W = q(V_A \u2212 V_B) = ${formatSI(work, 4)} J of work.`
+    description: `A source charge of ${(q * 1e6).toFixed(1)} microcoulomb gives a potential of ${spokenQuantity(vA, 'volt', 3)} at ${(rA * 100).toFixed(1)} cm and ${spokenQuantity(vB, 'volt', 3)} at ${(rB * 100).toFixed(1)} cm, so the potential difference is ${spokenQuantity(dv, 'volt', 3)}.`,
+    result: `V_A \u2212 V_B = ${formatQuantity(vA, 'V', 4)} \u2212 ${formatQuantity(vB, 'V', 4)} = ${formatQuantity(dv, 'V', 4)}. Moving q = ${formatQuantity(test, 'C', 3)} from A to B does W = q(V_A \u2212 V_B) = ${formatQuantity(work, 'J', 4)} of work.`
   };
 }
 
@@ -147,14 +147,14 @@ function Stage({ params, set, control }: StageApi) {
         <circle r={6} fill="#ffc65c" stroke="#0b121c" strokeWidth={1.5} />
         <text y={-14} textAnchor="middle" fontSize={11} fill="#ffc65c">A</text>
         <text y={24} textAnchor="middle" fontSize={9.5} fill="#8497ad" fontFamily="ui-monospace, monospace">
-          {formatSI(potentialPointCharge(q, rA), 3)} V
+          {formatQuantity(potentialPointCharge(q, rA), 'V', 3)}
         </text>
       </g>
       <g transform={`translate(${cx - px(rB)} ${cy})`}>
         <circle r={6} fill="#25d0ee" stroke="#0b121c" strokeWidth={1.5} />
         <text y={-14} textAnchor="middle" fontSize={11} fill="#25d0ee">B</text>
         <text y={24} textAnchor="middle" fontSize={9.5} fill="#8497ad" fontFamily="ui-monospace, monospace">
-          {formatSI(potentialPointCharge(q, rB), 3)} V
+          {formatQuantity(potentialPointCharge(q, rB), 'V', 3)}
         </text>
       </g>
       <g transform={`translate(${cx + px(rA) / 2} ${cy - 60})`}>
@@ -165,7 +165,7 @@ function Stage({ params, set, control }: StageApi) {
         Equipotential surfaces cut the field lines at right angles
       </text>
       <text x={400} y={356} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        r_A = {(rA * 100).toFixed(1)} cm · r_B = {(rB * 100).toFixed(1)} cm · V_A − V_B = {formatSI(potentialPointCharge(q, rA) - potentialPointCharge(q, rB), 3)} V
+        r_A = {(rA * 100).toFixed(1)} cm · r_B = {(rB * 100).toFixed(1)} cm · V_A − V_B = {formatQuantity(potentialPointCharge(q, rA) - potentialPointCharge(q, rB), 'V', 3)}
       </text>
       {/* Points A and B are placed by dragging; the source charge has its own dial. */}
       <DragX

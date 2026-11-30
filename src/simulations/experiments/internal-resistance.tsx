@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { BatteryCell, MeterFace, MetreBridgeWire, Resistor, Switch } from '@/components/instruments/Instruments';
 import { internalResistanceFromPotentiometer, terminalVoltage } from '@/physics-engine/circuits';
-import { formatSI } from '@/utils/format';
+import { spokenQuantity } from '@/utils/format';
 import { num, ro } from './_shared';
 import { DragX, Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -106,7 +106,7 @@ function compute(params: ParamValues): ModelOutput {
     },
     live: { x: shunt, y: measured },
     description: shunted
-      ? `With the shunt closed the cell delivers ${formatSI(current, 3)} ampere and its terminal voltage drops to ${terminal.toFixed(3)} volt. The balance lengths give r = ${shunt.toFixed(0)}(${l1.toFixed(1)}/${l2.toFixed(1)} − 1) = ${measured.toFixed(3)} ohm.`
+      ? `With the shunt closed the cell delivers ${spokenQuantity(current, 'ampere', 3)} and its terminal voltage drops to ${terminal.toFixed(3)} volt. The balance lengths give r = ${shunt.toFixed(0)}(${l1.toFixed(1)}/${l2.toFixed(1)} − 1) = ${measured.toFixed(3)} ohm.`
       : `With the shunt open no current flows, so the balance length corresponds to the emf itself (${emf.toFixed(2)} volt) and no internal resistance can be deduced from a single reading.`,
     result: shunted
       ? `r = R(l₁/l₂ − 1) = ${shunt.toFixed(0)}(${l1.toFixed(1)}/${l2.toFixed(1)} − 1) = ${measured.toFixed(3)} \u03a9. The expected balance length for a ${rInt.toFixed(1)} ohm cell with a ${shunt.toFixed(0)} ohm shunt is ${expectedShuntedL2.toFixed(1)} cm; the reading used was ${l2.toFixed(1)} cm.`

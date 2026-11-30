@@ -46,3 +46,101 @@ export function percentError(experimental: number, theoretical: number): number 
 /** Clamps a value into [min, max], tolerating reversed bounds. */
 export const clamp = (v: number, min: number, max: number): number =>
   Math.min(Math.max(v, Math.min(min, max)), Math.max(min, max));
+
+/**
+ * Units an SI prefix may be fused onto: a single unprefixed, unpowered symbol
+ * (`Hz` → `THz`, `A` → `µA`). Prefixing `cm` or `m²` would change the meaning,
+ * and compound units (`C/kg`, `m/s`) read as the textbook writes them: ×10ⁿ.
+ */
+const PREFIXABLE_UNIT = /^(?:A|V|Ω|Hz|J|W|N|C|T|Wb|F|eV|m|s)$/;
+const SUPERSCRIPT: Record<string, string> = {
+  '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+  '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+};
+
+/**
+ * A readout value and its unit, formatted so the reading cannot be misread:
+ * the SI prefix travels with the unit (`551 THz`, `12 µA`), and units that
+ * cannot take a prefix get scientific notation instead (`1.20×10⁵ cm`).
+ * `precision` counts decimals for fixed-point values; prefixed and scientific
+ * values keep 3–4 significant figures, enough for any bench reading.
+ */
+export function formatReading(
+  value: number,
+  precision = 3,
+  unit = ''
+): { text: string; unit: string } {
+  if (!Number.isFinite(value)) return { text: '—', unit };
+  const abs = Math.abs(value);
+  if (abs === 0 || (abs >= 1e-3 && abs < 1e5)) return { text: formatFixed(value, precision), unit };
+  const significant = Math.min(Math.max(precision, 3), 4);
+  if (abs >= 1e-15 && abs < 1e15 && PREFIXABLE_UNIT.test(unit)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return { text: num, unit: prefix + unit };
+  }
+  return { text: powerOfTen(value, significant), unit };
+}
+
+/** `2.65×10⁷`: scientific notation as a textbook prints it. */
+function powerOfTen(value: number, significant: number): string {
+  const [mantissa, exp] = value.toExponential(significant - 1).split('e');
+  return `${mantissa}×10${exp.replace('+', '').replace(/[-\d]/g, (c) => SUPERSCRIPT[c])}`;
+}
+
+/**
+ * A bare number to `significant` figures with no metric prefix, for equation
+ * terms whose unit is implied: `0.05`, `1.5`, `9.11×10⁻³¹` (never `50m`).
+ */
+export function formatNumber(value: number, significant = 3): string {
+  if (!Number.isFinite(value)) return '—';
+  const abs = Math.abs(value);
+  if (abs === 0) return '0';
+  if (abs >= 1e-3 && abs < 1e5) return String(Number(value.toPrecision(significant)));
+  return powerOfTen(value, significant);
+}
+
+/**
+ * A value with its unit symbol for labels and result text: the metric prefix
+ * joins a single-symbol unit (`15.3 MHz`, `420 µA`); any other unit gets a
+ * plain number or a power of ten (`12.3 mm`, `2.65×10⁷ m/s`).
+ */
+export function formatQuantity(value: number, unit: string, significant = 3): string {
+  const q = quantityParts(value, unit, significant);
+  return `${q.value} ${q.unit}`;
+}
+
+/** `formatQuantity` split for widgets that style the unit apart (`ViewPill`). */
+export function quantityParts(
+  value: number,
+  unit: string,
+  significant = 3
+): { value: string; unit: string } {
+  if (!Number.isFinite(value)) return { value: '—', unit };
+  const abs = Math.abs(value);
+  if (abs !== 0 && abs >= 1e-15 && abs < 1e15 && PREFIXABLE_UNIT.test(unit)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return { value: num, unit: prefix + unit };
+  }
+  return { value: formatNumber(value, significant), unit };
+}
+
+const PREFIX_WORD: Record<string, string> = {
+  T: 'tera', G: 'giga', M: 'mega', k: 'kilo', m: 'milli', µ: 'micro', n: 'nano', p: 'pico', f: 'femto'
+};
+const PREFIXABLE_WORD = /^(?:newton|volt|ampere|ohm|hertz|tesla|farad|henry|second|metre|joule|coulomb|watt|weber)$/;
+
+/**
+ * The same quantity as words, for captions a screen reader speaks:
+ * `1.23 millinewton`, `2.65 times ten to the power 7 metres per second`.
+ */
+export function spokenQuantity(value: number, unitWords: string, significant = 3): string {
+  if (!Number.isFinite(value)) return `undefined ${unitWords}`;
+  const abs = Math.abs(value);
+  if (abs !== 0 && abs >= 1e-15 && abs < 1e15 && PREFIXABLE_WORD.test(unitWords)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return `${num} ${prefix ? PREFIX_WORD[prefix] : ''}${unitWords}`;
+  }
+  if (abs === 0 || (abs >= 1e-3 && abs < 1e5)) return `${formatNumber(value, significant)} ${unitWords}`;
+  const [mantissa, exp] = value.toExponential(significant - 1).split('e');
+  return `${mantissa} times ten to the power ${exp.replace('+', '').replace('-', 'minus ')} ${unitWords}`;
+}

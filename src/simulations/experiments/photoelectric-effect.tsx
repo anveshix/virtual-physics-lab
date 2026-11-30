@@ -7,7 +7,7 @@ import { MeterFace } from '@/components/instruments/Instruments';
 import { photoelectricEffect } from '@/physics-engine/quantum';
 import { CONSTANTS, HC_EV_NM } from '@/physics-engine/constants';
 import { wavelengthToRgb } from '@/physics-engine/optics';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -110,8 +110,8 @@ function compute(params: ParamValues): ModelOutput {
       ? `Light of wavelength ${lambdaNm} nanometre and photon energy ${r.photonEnergyEv.toFixed(2)} electron-volt ejects electrons from ${METALS.find((m) => m.phi === phi)?.label.split(' (')[0]} with maximum kinetic energy ${r.maxKineticEnergyEv.toFixed(2)} electron-volt.`
       : `The photon energy of ${r.photonEnergyEv.toFixed(2)} electron-volt is below the work function of ${phi} electron-volt, so no electrons are emitted at this wavelength.`,
     result: r.emits
-      ? `At λ = ${lambdaNm} nm (ν = ${formatSI(freq, 3)} Hz) emission occurs. K max = ${r.maxKineticEnergyEv.toFixed(3)} eV, so the stopping potential is ${r.stoppingPotential.toFixed(3)} V. The saturation current at this intensity is ${formatSI(r.saturationCurrent, 3)} A.`
-      : `No emission: hν = ${r.photonEnergyEv.toFixed(3)} eV is less than φ = ${phi} eV. Increase the frequency below ν₀ = ${formatSI(r.thresholdFrequency, 3)} Hz (λ₀ = ${r.thresholdWavelengthNm.toFixed(0)} nm) to start emission.`
+      ? `At λ = ${lambdaNm} nm (ν = ${formatQuantity(freq, 'Hz', 3)}) emission occurs. K max = ${r.maxKineticEnergyEv.toFixed(3)} eV, so the stopping potential is ${r.stoppingPotential.toFixed(3)} V. The saturation current at this intensity is ${formatQuantity(r.saturationCurrent, 'A', 3)}.`
+      : `No emission: hν = ${r.photonEnergyEv.toFixed(3)} eV is less than φ = ${phi} eV. Increase the frequency below ν₀ = ${formatQuantity(r.thresholdFrequency, 'Hz', 3)} (λ₀ = ${r.thresholdWavelengthNm.toFixed(0)} nm) to start emission.`
   };
 }
 
@@ -178,7 +178,7 @@ function Stage({ params, set, control }: StageApi) {
       <path d="M188 290 V336 H400" className="lead" stroke="#8497ad" />
       <path d="M627 300 V336 H470" className="lead" stroke="#8497ad" />
       <BatteryCellInline x={435} y={336} v={v} />
-      <MeterFace x={435} y={412} scale={0.62} deflection={deflection} symbol="A" value={`${formatSI(r.netCurrent, 3)} A`} />
+      <MeterFace x={435} y={412} scale={0.62} deflection={deflection} symbol="A" value={`${formatQuantity(r.netCurrent, 'A', 3)}`} />
       <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
         {r.emits ? `Photoemission · K max = ${r.maxKineticEnergyEv.toFixed(2)} eV` : 'No photoemission — photon energy below the work function'}
       </text>

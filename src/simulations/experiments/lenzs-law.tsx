@@ -6,7 +6,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { BarMagnet, MeterFace, CoilLoop } from '@/components/instruments/Instruments';
 import { useReducedMotion } from '@/hooks/useAnimation';
 import { magneticFlux, inducedEmf } from '@/physics-engine/magnetism';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { num, ro } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -91,7 +91,7 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('emf', 'Induced emf', emf, 'V', 5, { sub: formatSI(emf, 3), tone: emf < 0 ? 'neg' : 'normal' }),
+      ro('emf', 'Induced emf', emf, 'V', 5, { tone: emf < 0 ? 'neg' : 'normal' }),
       ro('i', 'Induced current', current, 'A', 6, { sub: `${(current * 1000).toFixed(3)} mA`, tone: current < 0 ? 'neg' : 'normal' }),
       ro('flux', 'Flux linkage', flux, 'Wb', 6, { sub: `${(flux * 1000).toFixed(3)} mWb` }),
       ro('dflux', 'Rate of change of flux', fluxRate, 'Wb/s', 5),
@@ -106,8 +106,8 @@ function compute(params: ParamValues): ModelOutput {
     live: { x: num(params, 'speed', 30), y: Math.abs(emf) * 1000 },
     description: motion === 'still'
       ? 'With the magnet held still the flux through the coil does not change, so the induced emf and the galvanometer deflection are both zero.'
-      : `Moving the ${pole > 0 ? 'north' : 'south'} pole ${motion === 'in' ? 'into' : 'out of'} the coil at ${speed * 100} cm/s changes the flux at ${formatSI(fluxRate, 3)} weber per second, inducing ${formatSI(emf, 3)} volt and a current of ${formatSI(current, 3)} ampere.`,
-    result: `\u03b5 = \u2212N d\u03a6/dt = ${formatSI(emf, 4)} V for N = ${turns.toFixed(0)} turns at ${speed * 100} cm/s. The induced current of ${formatSI(current, 4)} A flows so as to ${motion === 'in' ? 'repel the approaching magnet' : 'attract the receding magnet'}, in agreement with Lenz\u2019s law.`
+      : `Moving the ${pole > 0 ? 'north' : 'south'} pole ${motion === 'in' ? 'into' : 'out of'} the coil at ${speed * 100} cm/s changes the flux at ${spokenQuantity(fluxRate, 'weber per second', 3)}, inducing ${spokenQuantity(emf, 'volt', 3)} and a current of ${spokenQuantity(current, 'ampere', 3)}.`,
+    result: `\u03b5 = \u2212N d\u03a6/dt = ${formatQuantity(emf, 'V', 4)} for N = ${turns.toFixed(0)} turns at ${speed * 100} cm/s. The induced current of ${formatQuantity(current, 'A', 4)} flows so as to ${motion === 'in' ? 'repel the approaching magnet' : 'attract the receding magnet'}, in agreement with Lenz\u2019s law.`
   };
 }
 
@@ -168,7 +168,7 @@ function Stage({ params, set, control }: StageApi) {
         </text>
       </g>
       <text x={400} y={420} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        N = {turns.toFixed(0)} turns · R = {(radius * 100).toFixed(1)} cm · circuit {resistance.toFixed(0)} Ω · ε = {formatSI(emf, 3)} V
+        N = {turns.toFixed(0)} turns · R = {(radius * 100).toFixed(1)} cm · circuit {resistance.toFixed(0)} Ω · ε = {formatQuantity(emf, 'V', 3)}
       </text>
       {/* The magnet is driven at a set speed through the coil. */}
       <Knob

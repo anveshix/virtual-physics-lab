@@ -5,7 +5,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { doubleSlitIntensity, fringeWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { displayWavelength, makeDiffractionScene } from '@/lab/scenes/diffraction';
@@ -175,7 +175,7 @@ function compute(params: ParamValues): ModelOutput {
     issues,
     description: `Light of wavelength ${m.lambdaNm} nanometre falls on two slits ${m.sepMm.toFixed(2)} millimetre apart, each ${m.widthUm.toFixed(0)} micrometre wide, with the screen ${m.distance.toFixed(2)} metre away. The probe at ${m.probeMm.toFixed(2)} millimetre reads ${(m.intensity * 100).toFixed(1)} per cent of the peak intensity.`,
     result: m.coherent
-      ? `The fringe width is β = λD/d = ${(m.beta * 1000).toFixed(4)} mm, so λ = βd/D = ${formatSI(m.lambdaMeasured, 4)} m, or ${(m.lambdaMeasured * 1e9).toFixed(1)} nm. About ${m.fringesVisible.toFixed(0)} fringes fit inside the central diffraction maximum.`
+      ? `The fringe width is β = λD/d = ${(m.beta * 1000).toFixed(4)} mm, so λ = βd/D = ${formatQuantity(m.lambdaMeasured, 'm', 4)}, or ${(m.lambdaMeasured * 1e9).toFixed(1)} nm. About ${m.fringesVisible.toFixed(0)} fringes fit inside the central diffraction maximum.`
       : `With incoherent sources the fringes vanish and the screen shows only the single-slit diffraction envelope of each slit; no fringe width can be measured.`
   };
 }

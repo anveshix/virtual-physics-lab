@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { MetreBridgeWire, MeterFace, Resistor, BatteryCell, Switch } from '@/components/instruments/Instruments';
 import { resistivityFromMetreBridge, metreBridgeBalanceLength, seriesResistance } from '@/physics-engine/circuits';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { num, ro } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -86,11 +86,11 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       ro('r', 'Resistance from the bridge', measuredR, '\u03a9', 4),
-      ro('rt', 'True resistance of the wire', trueR, '\u03a9', 4, { sub: formatSI(trueR, 3) }),
+      ro('rt', 'True resistance of the wire', trueR, '\u03a9', 4),
       ro('l', 'Balance length', balance, 'cm', 2),
       ro('le', 'Expected balance length', idealBalance, 'cm', 2, { tone: Math.abs(balance - idealBalance) > 1 ? 'alert' : 'normal' }),
-      ro('rho', 'Resistivity measured', rhoMeasured, '\u03a9 m', 10, { sub: formatSI(rhoMeasured, 3) }),
-      ro('rhot', 'Resistivity of the material', rhoTrue, '\u03a9 m', 10, { sub: formatSI(rhoTrue, 3) }),
+      ro('rho', 'Resistivity measured', rhoMeasured, '\u03a9 m', 10),
+      ro('rhot', 'Resistivity of the material', rhoTrue, '\u03a9 m', 10),
       ro('a', 'Cross-sectional area', area * 1e6, 'mm²', 4, { sub: `\u03c0d²/4, d = ${(dia * 1000).toFixed(2)} mm` }),
       ro('i', 'Bridge current', current, 'A', 5)
     ],
@@ -100,8 +100,8 @@ function compute(params: ParamValues): ModelOutput {
       series: [{ key: 'r', label: 'R', color: '#25d0ee', points }]
     },
     live: { x: balance, y: measuredR },
-    description: `A balance length of ${balance.toFixed(1)} cm against a known ${known.toFixed(1)} ohm gives R = ${measuredR.toFixed(3)} ohm. For a wire ${(length * 100).toFixed(0)} cm long and ${(dia * 1000).toFixed(2)} mm in diameter this corresponds to a resistivity of ${formatSI(rhoMeasured, 3)} ohm metre.`,
-    result: `R = S\u00b7l/(100\u2212l) = ${known.toFixed(1)} \u00d7 ${balance.toFixed(1)}/${(100 - balance).toFixed(1)} = ${measuredR.toFixed(4)} \u03a9. \u03c1 = \u03c0d²R/4L = ${formatSI(rhoMeasured, 4)} \u03a9 m (material value ${formatSI(rhoTrue, 4)} \u03a9 m).`,
+    description: `A balance length of ${balance.toFixed(1)} cm against a known ${known.toFixed(1)} ohm gives R = ${measuredR.toFixed(3)} ohm. For a wire ${(length * 100).toFixed(0)} cm long and ${(dia * 1000).toFixed(2)} mm in diameter this corresponds to a resistivity of ${spokenQuantity(rhoMeasured, 'ohm metre', 3)}.`,
+    result: `R = S\u00b7l/(100\u2212l) = ${known.toFixed(1)} \u00d7 ${balance.toFixed(1)}/${(100 - balance).toFixed(1)} = ${measuredR.toFixed(4)} \u03a9. \u03c1 = \u03c0d²R/4L = ${formatQuantity(rhoMeasured, '\u03a9 m', 4)} (material value ${formatQuantity(rhoTrue, '\u03a9 m', 4)}).`,
     issues: Math.abs(balance - idealBalance) > 1
       ? [{ field: 'balance', severity: 'warning', message: `For this wire the null point should be at ${idealBalance.toFixed(1)} cm, not ${balance.toFixed(1)} cm.` }]
       : []

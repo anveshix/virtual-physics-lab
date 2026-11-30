@@ -6,7 +6,7 @@ import { BenchBoard } from '@/components/instruments/BenchBoard';
 import { BatteryCell, MeterFace, Resistor, Switch } from '@/components/instruments/Instruments';
 import { rcCharge, rcDischarge } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { spokenQuantity, formatQuantity } from '@/utils/format';
 import { col, num, ro, str } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
@@ -150,7 +150,7 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: m.t, y: m.voltage }
     },
     issues,
-    description: `A ${formatSI(m.c, 3)} farad capacitor is ${m.charging ? 'charging through' : 'discharging through'} a ${formatSI(m.r, 3)} ohm resistor from a ${m.v0.toFixed(1)} volt supply. After ${m.t.toFixed(1)} second the capacitor holds ${m.voltage.toFixed(3)} volt.`,
+    description: `A ${spokenQuantity(m.c, 'farad', 3)} capacitor is ${m.charging ? 'charging through' : 'discharging through'} a ${spokenQuantity(m.r, 'ohm', 3)} resistor from a ${m.v0.toFixed(1)} volt supply. After ${m.t.toFixed(1)} second the capacitor holds ${m.voltage.toFixed(3)} volt.`,
     result: `The time constant is τ = RC = ${m.tau.toFixed(3)} s. At t = ${m.t.toFixed(1)} s the capacitor is at ${m.voltage.toFixed(3)} V, which is ${(m.fraction * 100).toFixed(1)}% of the supply — consistent with V = V₀(1 − e^(−t/RC)) for charging.`
   };
 }
@@ -172,7 +172,7 @@ function Stage({ params, set, control }: StageApi) {
       <BatteryCell x={230} y={210} emf={m.v0} live label="V₀" />
       <Switch x={370} y={210} closed live label={m.charging ? 'K → charge' : 'K → discharge'} />
       <g transform="translate(520 210)">
-        <Resistor value={formatSI(m.r, 3) + ' Ω'} label="R" live />
+        <Resistor value={formatQuantity(m.r, 'Ω', 3)} label="R" live />
       </g>
 
       {/* Capacitor with a fill bar showing how charged it actually is. */}
