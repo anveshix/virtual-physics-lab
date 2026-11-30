@@ -5,7 +5,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { centralMaximumHalfWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 import { displayWavelength, makeDiffractionScene } from '@/lab/scenes/diffraction';
@@ -154,7 +154,7 @@ function compute(params: ParamValues): ModelOutput {
     }),
     issues,
     description: `Light of wavelength ${m.lambdaNm} nanometre passes through a slit ${m.widthUm.toFixed(0)} micrometre wide onto a screen ${m.distance.toFixed(2)} metre away. The probe at ${m.probeMm.toFixed(2)} millimetre reads ${(m.intensity * 100).toFixed(2)} per cent of the central intensity.`,
-    result: `The first minima lie at sin θ = λ/a, giving θ₁ = ${m.halfWidthDeg.toFixed(3)}° and a central maximum ${(m.centralWidth * 1000).toFixed(3)} mm wide on the screen. Rearranged, a = 2λD/w = ${formatSI(m.a, 3)} m, which recovers the slit width.`
+    result: `The first minima lie at sin θ = λ/a, giving θ₁ = ${m.halfWidthDeg.toFixed(3)}° and a central maximum ${(m.centralWidth * 1000).toFixed(3)} mm wide on the screen. Rearranged, a = 2λD/w = ${formatQuantity(m.a, 'm', 3)}, which recovers the slit width.`
   };
 }
 

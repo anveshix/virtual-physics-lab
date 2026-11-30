@@ -16,7 +16,7 @@ import {
 import { useConnect } from '@/lab/interaction/useConnect';
 import { useSound } from '@/lab/audio';
 import { nextHint, type FeedbackState } from '@/lab/feedback/rules';
-import { formatSI } from '@/utils/format';
+import { quantityParts } from '@/utils/format';
 import { col, num, bool, ro, singleSeriesGraph, str } from './_shared';
 import { makeCircuitScene } from '@/lab/scenes/circuit';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
@@ -398,7 +398,7 @@ export default function OhmsLawExperiment() {
         const r = readBench(params);
         return (
           <>
-            <ViewPill label="I" value={formatSI(r.ammeter, 3)} unit="A" />
+            <ViewPill label="I" {...quantityParts(r.ammeter, 'A', 3)} />
             <ViewPill label="V" value={safe(r.voltmeter, 3)} unit="V" />
           </>
         );

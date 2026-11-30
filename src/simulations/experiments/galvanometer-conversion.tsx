@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { MeterFace, Resistor, BatteryCell, Switch } from '@/components/instruments/Instruments';
 import { ammeterShunt, voltmeterMultiplier } from '@/physics-engine/circuits';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, formatNumber } from '@/utils/format';
 import { num, ro } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -112,11 +112,11 @@ function compute(params: ParamValues): ModelOutput {
     },
     live: { x: Math.min(measured, span), y: Math.min(deflection, 1) * ig * 1e6 },
     description: mode === 'ammeter'
-      ? `A shunt of ${formatSI(shunt, 4)} ohm across the ${g.toFixed(0)} ohm coil converts it into an ammeter of range ${range.toFixed(1)} ampere with a total resistance of only ${formatSI(ammeterR, 3)} ohm. At ${measured.toFixed(2)} ampere the coil carries ${(galCurrent * 1e6).toFixed(1)} microampere.`
-      : `A multiplier of ${formatSI(multiplier, 3)} ohm in series with the ${g.toFixed(0)} ohm coil converts it into a voltmeter of range ${vrange.toFixed(1)} volt with a total resistance of ${formatSI(voltmeterR, 3)} ohm. At ${measured.toFixed(2)} volt the coil carries ${(galCurrent * 1e6).toFixed(1)} microampere.`,
+      ? `A shunt of ${spokenQuantity(shunt, 'ohm', 4)} across the ${g.toFixed(0)} ohm coil converts it into an ammeter of range ${range.toFixed(1)} ampere with a total resistance of only ${spokenQuantity(ammeterR, 'ohm', 3)}. At ${measured.toFixed(2)} ampere the coil carries ${(galCurrent * 1e6).toFixed(1)} microampere.`
+      : `A multiplier of ${spokenQuantity(multiplier, 'ohm', 3)} in series with the ${g.toFixed(0)} ohm coil converts it into a voltmeter of range ${vrange.toFixed(1)} volt with a total resistance of ${spokenQuantity(voltmeterR, 'ohm', 3)}. At ${measured.toFixed(2)} volt the coil carries ${(galCurrent * 1e6).toFixed(1)} microampere.`,
     result: mode === 'ammeter'
-      ? `S = I_gG/(I \u2212 I_g) = ${(ig * 1e6).toFixed(0)} \u00b5A \u00d7 ${g.toFixed(0)} \u03a9 / (${range.toFixed(1)} \u2212 ${ig.toExponential(2)} A) = ${formatSI(shunt, 4)} \u03a9. Ammeter resistance ${formatSI(ammeterR, 3)} \u03a9.`
-      : `R = V/I_g \u2212 G = ${vrange.toFixed(1)} V / ${ig.toExponential(2)} A \u2212 ${g.toFixed(0)} \u03a9 = ${formatSI(multiplier, 4)} \u03a9. Voltmeter resistance ${formatSI(voltmeterR, 3)} \u03a9.`,
+      ? `S = I_gG/(I \u2212 I_g) = ${(ig * 1e6).toFixed(0)} \u00b5A \u00d7 ${g.toFixed(0)} \u03a9 / (${range.toFixed(1)} \u2212 ${formatNumber(ig, 3)} A) = ${formatQuantity(shunt, '\u03a9', 4)}. Ammeter resistance ${formatQuantity(ammeterR, '\u03a9', 3)}.`
+      : `R = V/I_g \u2212 G = ${vrange.toFixed(1)} V / ${formatNumber(ig, 3)} A \u2212 ${g.toFixed(0)} \u03a9 = ${formatQuantity(multiplier, '\u03a9', 4)}. Voltmeter resistance ${formatQuantity(voltmeterR, '\u03a9', 3)}.`,
     issues: deflection > 1
       ? [{ field: 'measured', severity: 'error', message: `The meter is overloaded: ${measured.toFixed(2)} exceeds its ${span.toFixed(2)} range.` }]
       : []
@@ -145,7 +145,7 @@ function Stage({ params, set, control }: StageApi) {
         <>
           <Resistor x={400} y={180} value="load" label="R_L" live />
           <g transform="translate(430 290)">
-            <Resistor x={0} y={0} value={`${formatSI(shunt, 3)} Ω`} label="S" live />
+            <Resistor x={0} y={0} value={`${formatQuantity(shunt, 'Ω', 3)}`} label="S" live />
           </g>
           <g transform="translate(560 290)">
             <MeterFace scale={0.66} deflection={Math.min(deflection, 1)} symbol="A" zeroCentre value={`${measured.toFixed(2)} A`} />
@@ -157,7 +157,7 @@ function Stage({ params, set, control }: StageApi) {
         <>
           <Resistor x={400} y={180} value="source divider" label="R" live />
           <g transform="translate(430 290)">
-            <Resistor x={0} y={0} value={`${formatSI(multiplier, 3)} Ω`} label="R_V" live />
+            <Resistor x={0} y={0} value={`${formatQuantity(multiplier, 'Ω', 3)}`} label="R_V" live />
           </g>
           <g transform="translate(560 290)">
             <MeterFace scale={0.66} deflection={Math.min(deflection, 1)} symbol="V" zeroCentre value={`${measured.toFixed(2)} V`} />
@@ -168,8 +168,8 @@ function Stage({ params, set, control }: StageApi) {
       )}
       <text x={410} y={118} textAnchor="middle" fontSize={12.5} fill="#eaf1f8" fontWeight={600}>
         {mode === 'ammeter'
-          ? `Ammeter · S = ${formatSI(shunt, 4)} Ω · range ${range.toFixed(1)} A`
-          : `Voltmeter · R = ${formatSI(multiplier, 3)} Ω · range ${vrange.toFixed(1)} V`}
+          ? `Ammeter · S = ${formatQuantity(shunt, 'Ω', 4)} · range ${range.toFixed(1)} A`
+          : `Voltmeter · R = ${formatQuantity(multiplier, 'Ω', 3)} · range ${vrange.toFixed(1)} V`}
       </text>
       <text x={410} y={436} textAnchor="middle" fontSize={10.5} fill="#5e7189">
         coil current {((Math.min(deflection, 1)) * ig * 1e6).toFixed(1)} µA of {(ig * 1e6).toFixed(0)} µA full scale

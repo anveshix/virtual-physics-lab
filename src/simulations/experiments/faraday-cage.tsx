@@ -4,7 +4,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { cageShielding, skinDepth } from '@/physics-engine/electrostatics';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -112,14 +112,14 @@ function compute(params: ParamValues): ModelOutput {
     issues.push({
       field: 'hole',
       severity: 'warning' as const,
-      message: `The field is above the mesh cut-off f_c = c/2a = ${formatSI(cutOff, 3)} Hz, so the apertures radiate rather than evanesce. Fine the mesh to restore shielding.`
+      message: `The field is above the mesh cut-off f_c = c/2a = ${formatQuantity(cutOff, 'Hz', 3)}, so the apertures radiate rather than evanesce. Fine the mesh to restore shielding.`
     });
   }
   if (Number.isFinite(delta) && thickness < delta) {
     issues.push({
       field: 'thickness',
       severity: 'warning' as const,
-      message: `The shell is thinner than one skin depth (δ = ${formatSI(delta, 3)} m at ${formatSI(freq, 3)} Hz), so most of the field passes straight through the metal.`
+      message: `The shell is thinner than one skin depth (δ = ${formatQuantity(delta, 'm', 3)} at ${formatQuantity(freq, 'Hz', 3)}), so most of the field passes straight through the metal.`
     });
   }
 
@@ -137,10 +137,10 @@ function compute(params: ParamValues): ModelOutput {
       seriesLabel: 'Shielding', color: '#9d8cff', points, live: { x: freq, y: attenuation }
     }),
     live: { x: freq, y: attenuation },
-    description: `A copper mesh shell ${(thickness * 1000).toFixed(2)} mm thick with ${(hole * 1000).toFixed(1)} mm holes sits in a ${formatSI(eExt, 3)} V/m field oscillating at ${formatSI(freq, 3)} Hz. The skin depth is ${Number.isFinite(delta) ? formatSI(delta, 3) : 'undefined'} m and the field inside is ${formatSI(eIn, 3)} V/m.`,
+    description: `A copper mesh shell ${(thickness * 1000).toFixed(2)} mm thick with ${(hole * 1000).toFixed(1)} mm holes sits in a ${formatQuantity(eExt, 'V/m', 3)} field oscillating at ${formatQuantity(freq, 'Hz', 3)}. The skin depth is ${Number.isFinite(delta) ? formatQuantity(delta, 'm', 3) : 'undefined'} and the field inside is ${formatQuantity(eIn, 'V/m', 3)}.`,
     result: freq > cutOff
-      ? `At ${formatSI(freq, 3)} Hz the field is above the mesh cut-off of ${formatSI(cutOff, 3)} Hz, so the apertures pass the field: ${formatSI(eIn, 3)} V/m inside, only ${attenuation.toFixed(1)} dB of shielding.`
-      : `The mesh is below cut-off and the shell is ${(thickness / (Number.isFinite(delta) ? delta : 1)).toFixed(1)} skin depths thick, so the interior field is ${formatSI(eIn, 3)} V/m — ${attenuation.toFixed(1)} dB of shielding against the ${formatSI(eExt, 3)} V/m applied.`,
+      ? `At ${formatQuantity(freq, 'Hz', 3)} the field is above the mesh cut-off of ${formatQuantity(cutOff, 'Hz', 3)}, so the apertures pass the field: ${formatQuantity(eIn, 'V/m', 3)} inside, only ${attenuation.toFixed(1)} dB of shielding.`
+      : `The mesh is below cut-off and the shell is ${(thickness / (Number.isFinite(delta) ? delta : 1)).toFixed(1)} skin depths thick, so the interior field is ${formatQuantity(eIn, 'V/m', 3)} — ${attenuation.toFixed(1)} dB of shielding against the ${formatQuantity(eExt, 'V/m', 3)} applied.`,
     issues
   };
 }
@@ -178,10 +178,10 @@ function Stage({ params, set, control }: StageApi) {
         E inside
       </text>
       <text x={400} y={250} textAnchor="middle" fontSize={14} fill="#25d0ee" fontFamily="ui-monospace, monospace">
-        {formatSI(eIn, 3)} V/m
+        {formatQuantity(eIn, 'V/m', 3)}
       </text>
       <text x={400} y={270} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        {formatSI(freq, 3)} Hz
+        {formatQuantity(freq, 'Hz', 3)}
       </text>
       <text x={400} y={54} textAnchor="middle" fontSize={12} fill="#8497ad">
         External field E₀ = {eExt.toFixed(0)} kV/m

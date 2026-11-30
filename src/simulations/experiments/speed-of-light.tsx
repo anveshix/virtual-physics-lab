@@ -7,7 +7,7 @@ import { Ray } from '@/components/instruments/Instruments';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { useReducedMotion } from '@/hooks/useAnimation';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, quantityParts } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -111,7 +111,7 @@ function compute(params: ParamValues): ModelOutput {
     issues.push({
       field: 'rpm',
       severity: 'warning',
-      message: `The spot moves by only ${formatSI(m.shift, 3)} m — below what the scale can resolve. Spin faster or lengthen the baseline.`
+      message: `The spot moves by only ${formatQuantity(m.shift, 'm', 3)} — below what the scale can resolve. Spin faster or lengthen the baseline.`
     });
   }
   if (!m.spinning) {
@@ -143,9 +143,9 @@ function compute(params: ParamValues): ModelOutput {
       markers: m.spinning ? [{ x: m.f, y: m.shift * 1000, label: `${(m.shift * 1000).toFixed(3)} mm`, color: '#ffc65c' }] : []
     }),
     issues,
-    description: `A mirror spinning at ${m.f.toFixed(0)} revolutions per second sends light to a fixed mirror ${m.distance.toFixed(0)} metre away and back. The optical lever to the scale is ${m.lever.toFixed(1)} metre and the returning spot is displaced by ${formatSI(m.shift, 3)} metre.`,
+    description: `A mirror spinning at ${m.f.toFixed(0)} revolutions per second sends light to a fixed mirror ${m.distance.toFixed(0)} metre away and back. The optical lever to the scale is ${m.lever.toFixed(1)} metre and the returning spot is displaced by ${spokenQuantity(m.shift, 'metre', 3)}.`,
     result: m.spinning
-      ? `The round trip takes t = 2D/c = ${formatSI(m.roundTrip, 3)} s, during which the mirror turns through ${((m.theta * 180) / Math.PI).toFixed(5)}°. The spot therefore moves ${(m.shift * 1000).toFixed(4)} mm, and c = 8πfDL/s = ${formatSI(m.cMeasured, 4)} m/s against the accepted 2.998 × 10⁸ m/s.`
+      ? `The round trip takes t = 2D/c = ${formatQuantity(m.roundTrip, 's', 3)}, during which the mirror turns through ${((m.theta * 180) / Math.PI).toFixed(5)}°. The spot therefore moves ${(m.shift * 1000).toFixed(4)} mm, and c = 8πfDL/s = ${formatQuantity(m.cMeasured, 'm/s', 4)} against the accepted 2.998 × 10⁸ m/s.`
       : `With the mirror at rest the beam retraces its own path and the spot sits at the zero of the scale. Spin the mirror to displace it.`
   };
 }
@@ -219,7 +219,7 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        c = 8πfDL/s = {formatSI(m.cMeasured, 4)} m/s · t = 2D/c = {formatSI(m.roundTrip, 3)} s
+        c = 8πfDL/s = {formatQuantity(m.cMeasured, 'm/s', 4)} · t = 2D/c = {formatQuantity(m.roundTrip, 's', 3)}
       </text>
 
       <Knob spec={control('rpm', 'slider')} params={params} onChange={set} x={330} y={388} radius={20} label="Rotation rate of the mirror — turn the dial" />
@@ -242,7 +242,7 @@ export default function SpeedOfLightExperiment() {
         return (
           <>
             <ViewPill label="s" value={(m.shift * 1000).toFixed(4)} unit="mm" />
-            <ViewPill label="c" value={formatSI(m.cMeasured, 4)} unit="m/s" />
+            <ViewPill label="c" {...quantityParts(m.cMeasured, 'm/s', 4)} />
           </>
         );
       }}

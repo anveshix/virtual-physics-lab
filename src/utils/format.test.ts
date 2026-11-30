@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatReading } from './format';
+import { formatNumber, formatQuantity, formatReading, spokenQuantity } from './format';
 
 describe('formatReading', () => {
   it('leaves everyday magnitudes as fixed-point', () => {
@@ -34,5 +34,42 @@ describe('formatReading', () => {
 
   it('never shows NaN', () => {
     expect(formatReading(Number.NaN, 3, 'V')).toEqual({ text: '—', unit: 'V' });
+  });
+});
+
+describe('formatQuantity', () => {
+  it('joins the prefix to single-symbol units', () => {
+    expect(formatQuantity(15.25e6, 'Hz', 4)).toBe('15.25 MHz');
+    expect(formatQuantity(4.2e-4, 'A')).toBe('420 µA');
+    expect(formatQuantity(2.25, 'eV')).toBe('2.25 eV');
+    expect(formatQuantity(0, 'V')).toBe('0 V');
+  });
+  it('never prefixes compound or prefixed units', () => {
+    expect(formatQuantity(2.652e7, 'm/s')).toBe('2.65×10⁷ m/s');
+    expect(formatQuantity(8.988e9, 'N m² C⁻²', 4)).toBe('8.988×10⁹ N m² C⁻²');
+    expect(formatQuantity(12.34, 'mm')).toBe('12.3 mm');
+    expect(formatQuantity(4.41e-5, '\u03a9 m')).toBe('4.41×10⁻⁵ Ω m');
+  });
+});
+
+describe('formatNumber', () => {
+  it('writes implied-unit terms without a prefix', () => {
+    expect(formatNumber(0.05)).toBe('0.05');
+    expect(formatNumber(1.5)).toBe('1.5');
+    expect(formatNumber(12345)).toBe('12300');
+    expect(formatNumber(9.109e-31)).toBe('9.11×10⁻³¹');
+  });
+});
+
+describe('spokenQuantity', () => {
+  it('spells the prefix for a screen reader', () => {
+    expect(spokenQuantity(1.234e-3, 'newton')).toBe('1.23 millinewton');
+    expect(spokenQuantity(15.25e6, 'hertz', 4)).toBe('15.25 megahertz');
+    expect(spokenQuantity(3.2, 'volt')).toBe('3.2 volt');
+  });
+  it('reads compound units with a spoken power of ten', () => {
+    expect(spokenQuantity(2.652e7, 'metres per second')).toBe('2.65 times ten to the power 7 metres per second');
+    expect(spokenQuantity(4.41e-5, 'ohm metre')).toBe('4.41 times ten to the power minus 5 ohm metre');
+    expect(spokenQuantity(0.25, 'tesla per metre')).toBe('0.25 tesla per metre');
   });
 });

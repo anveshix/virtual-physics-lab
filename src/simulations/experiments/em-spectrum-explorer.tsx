@@ -5,7 +5,7 @@ import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { CONSTANTS, HC_EV_NM } from '@/physics-engine/constants';
 import { wavelengthToRgb } from '@/physics-engine/optics';
-import { formatSI } from '@/utils/format';
+import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -115,8 +115,8 @@ function compute(params: ParamValues): ModelOutput {
       title: 'Photon energy across the spectrum', xLabel: 'log₁₀ λ (m)', yLabel: 'E (eV)',
       seriesLabel: 'E', color: band.color, points, live: { x: logLambda, y: energyEv }
     }),
-    description: `A wavelength of ${formatSI(lambdaM, 3)}m falls in the ${band.name} band (${band.use}), with frequency ${formatSI(freq, 3)}Hz and photon energy ${formatSI(energyEv, 3)}eV.`,
-    result: `λ = ${formatSI(lambdaM, 3)}m, ν = ${formatSI(freq, 3)}Hz, E = ${formatSI(energyEv, 3)}eV — the ${band.name} band. c = νλ = ${formatSI(freq * lambdaM, 4)} m/s, matching the speed of light.`
+    description: `A wavelength of ${formatQuantity(lambdaM, 'm', 3)} falls in the ${band.name} band (${band.use}), with frequency ${formatQuantity(freq, 'Hz', 3)} and photon energy ${formatQuantity(energyEv, 'eV', 3)}.`,
+    result: `λ = ${formatQuantity(lambdaM, 'm', 3)}, ν = ${formatQuantity(freq, 'Hz', 3)}, E = ${formatQuantity(energyEv, 'eV', 3)} — the ${band.name} band. c = νλ = ${formatQuantity(freq * lambdaM, 'm/s', 4)}, matching the speed of light.`
   };
 }
 
@@ -169,7 +169,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 740 360" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <text x={370} y={28} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
-        {band.name} — λ = {formatSI(lambdaM, 3)}m
+        {band.name} — λ = {formatQuantity(lambdaM, 'm', 3)}
       </text>
       <text x={370} y={46} textAnchor="middle" fontSize={10} fill="#8497ad">
         used for {band.use}

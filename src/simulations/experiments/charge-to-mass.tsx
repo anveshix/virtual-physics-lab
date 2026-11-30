@@ -6,7 +6,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { velocityAfterAcceleration } from '@/physics-engine/electrostatics';
 import { gyroradius } from '@/physics-engine/magnetism';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { num, ro, singleSeriesGraph } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 import { useRafLoop } from '@/hooks/useAnimation';
@@ -167,10 +167,10 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: bField * 1000, y: yScreen * 1000 },
       guides: [{ axis: 'y', value: 0, label: 'balance', color: '#45d68b' }]
     }),
-    description: `Electrons accelerated through ${vAcc} volts travel at ${formatSI(v, 3)} metres per second. The electric and magnetic deflections are ${formatSI(fE, 3)} and ${formatSI(fB, 3)} newton, so the beam lands ${formatSI(yScreen * 1000, 3)} millimetre from the undeflected line.`,
+    description: `Electrons accelerated through ${vAcc} volts travel at ${spokenQuantity(v, 'metres per second', 3)}. The electric and magnetic deflections are ${spokenQuantity(fE, 'newton', 3)} and ${spokenQuantity(fB, 'newton', 3)}, so the beam lands ${spokenQuantity(yScreen * 1000, 'millimetre', 3)} from the undeflected line.`,
     result: Math.abs(yScreen) < 2e-4
-      ? `The beam is undeflected, so eE = evB and e/m = E²/(4VB²) = ${formatSI(qmMeasured, 4)} C/kg, within ${(((qmMeasured - qmTrue) / qmTrue) * 100).toFixed(2)}% of the accepted ${formatSI(qmTrue, 4)} C/kg.`
-      : `The beam is deflected by ${formatSI(yScreen * 1000, 3)} mm. Adjust the magnetic field until the deflection is zero, then read e/m from the measurement panel.`
+      ? `The beam is undeflected, so eE = evB and e/m = E²/(4VB²) = ${formatQuantity(qmMeasured, 'C/kg', 4)}, within ${(((qmMeasured - qmTrue) / qmTrue) * 100).toFixed(2)}% of the accepted ${formatQuantity(qmTrue, 'C/kg', 4)}.`
+      : `The beam is deflected by ${formatQuantity(yScreen * 1000, 'mm', 3)}. Adjust the magnetic field until the deflection is zero, then read e/m from the measurement panel.`
   };
 }
 

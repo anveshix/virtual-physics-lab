@@ -17,7 +17,7 @@ import { diodeCurrent, saturationCurrentAtTemperature } from '@/physics-engine/c
 import { CONSTANTS } from '@/physics-engine/constants';
 import { useConnect } from '@/lab/interaction/useConnect';
 import { useSound } from '@/lab/audio';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, quantityParts } from '@/utils/format';
 import { num, ro, str } from './_shared';
 import { makeCircuitScene } from '@/lab/scenes/circuit';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
@@ -354,7 +354,7 @@ function compute(params: ParamValues): ModelOutput {
     issues.push({
       field: 'series',
       severity: 'warning',
-      message: `The forward current ${formatSI(i, 3)} A exceeds a typical 50 mA rating. Raise the series resistance — nothing inside the diode limits it.`
+      message: `The forward current ${formatQuantity(i, 'A', 3)} exceeds a typical 50 mA rating. Raise the series resistance — nothing inside the diode limits it.`
     });
   }
 
@@ -389,31 +389,31 @@ function compute(params: ParamValues): ModelOutput {
 
   return {
     readouts: [
-      ro('i', 'Ammeter reads I', reading.ammeter, 'A', 6, { sub: formatSI(reading.ammeter, 3) + 'A' }),
+      ro('i', 'Ammeter reads I', reading.ammeter, 'A', 6, { sub: formatQuantity(reading.ammeter, 'A', 3) }),
       ro('v', 'Voltmeter reads V', reading.voltmeter, 'V', 3),
       ro('vd', 'Across the device', v, 'V', 3, { sub: bias }),
       ro('rd', reading.isDiode ? 'Dynamic resistance' : 'Device resistance', Number.isFinite(dynamicR) ? dynamicR : 0, 'Ω', 1, {
         sub: reading.isDiode ? (Number.isFinite(dynamicR) ? 'ηkT/qI at this point' : 'not conducting') : 'constant',
         tone: Number.isFinite(dynamicR) ? 'normal' : 'dim'
       }),
-      ro('p', 'Power in the device', Math.abs(i * v), 'W', 6, { sub: formatSI(Math.abs(i * v), 3) + 'W' }),
+      ro('p', 'Power in the device', Math.abs(i * v), 'W', 6, { sub: formatQuantity(Math.abs(i * v), 'W', 3) }),
       ro('vt', 'Thermal voltage kT/q', thermal * 1000, 'mV', 2, { sub: `${tempC.toFixed(0)} °C` }),
       ro('r', 'Series resistance', reading.loopResistance, 'Ω', 1, { sub: 'rheostat + meter + cell' }),
       ro('iv', 'Voltmeter’s own current', Math.abs(reading.voltmeterCurrent), 'A', 9, {
-        sub: `${formatSI(Math.abs(reading.voltmeterCurrent), 3)}A — subtract it in reverse bias`,
+        sub: `${formatQuantity(Math.abs(reading.voltmeterCurrent), 'A', 3)} — subtract it in reverse bias`,
         tone: 'dim'
       })
     ],
     graph,
     issues,
     description: reading.isDiode
-      ? `A ${DEVICES[str(params, 'device', 'silicon') as keyof typeof DEVICES].label.toLowerCase()} in the mount at ${tempC.toFixed(0)} °C, driven by a ${num(params, 'supply', 3).toFixed(2)} volt supply through ${safe(reading.loopResistance, 0)} ohm. The device carries ${formatSI(i, 3)} ampere with ${safe(v, 3)} volt across it — ${bias}.`
-      : `A ${num(params, 'rDevice', 220).toFixed(0)} ohm resistor driven by a ${num(params, 'supply', 3).toFixed(2)} volt supply carries ${formatSI(i, 3)} ampere with ${safe(v, 3)} volt across it; the current is exactly proportional to the voltage.`,
+      ? `A ${DEVICES[str(params, 'device', 'silicon') as keyof typeof DEVICES].label.toLowerCase()} in the mount at ${tempC.toFixed(0)} °C, driven by a ${num(params, 'supply', 3).toFixed(2)} volt supply through ${safe(reading.loopResistance, 0)} ohm. The device carries ${spokenQuantity(i, 'ampere', 3)} with ${safe(v, 3)} volt across it — ${bias}.`
+      : `A ${num(params, 'rDevice', 220).toFixed(0)} ohm resistor driven by a ${num(params, 'supply', 3).toFixed(2)} volt supply carries ${spokenQuantity(i, 'ampere', 3)} with ${safe(v, 3)} volt across it; the current is exactly proportional to the voltage.`,
     result: reading.faults.some((f) => f.severity === 'error')
       ? `No valid reading can be taken while the circuit is mis-wired: ${reading.faults[0].message}`
       : reading.isDiode
-        ? `At a supply of ${num(params, 'supply', 3).toFixed(2)} V the operating point is V = ${safe(v, 3)} V, I = ${formatSI(i, 4)} A, where the load line crosses the characteristic. The dynamic resistance there is ${formatSI(dynamicR, 4)} Ω.`
-        : `I = V/R = ${safe(v, 3)}/${num(params, 'rDevice', 220).toFixed(0)} = ${formatSI(i, 4)} A, so V/I = ${safe(Math.abs(i) > 1e-12 ? v / i : Number.NaN, 1)} Ω is constant, confirming Ohm’s law.`
+        ? `At a supply of ${num(params, 'supply', 3).toFixed(2)} V the operating point is V = ${safe(v, 3)} V, I = ${formatQuantity(i, 'A', 4)}, where the load line crosses the characteristic. The dynamic resistance there is ${formatQuantity(dynamicR, 'Ω', 4)}.`
+        : `I = V/R = ${safe(v, 3)}/${num(params, 'rDevice', 220).toFixed(0)} = ${formatQuantity(i, 'A', 4)}, so V/I = ${safe(Math.abs(i) > 1e-12 ? v / i : Number.NaN, 1)} Ω is constant, confirming Ohm’s law.`
   };
 }
 
@@ -445,7 +445,7 @@ function Stage({ params, set, control }: StageApi) {
       subtitle={
         worst
           ? worst.message.slice(0, 96)
-          : `V = ${safe(v, 3)} V · I = ${formatSI(i, 3)} A · through ${safe(num(params, 'series', 220), 0)} Ω`
+          : `V = ${safe(v, 3)} V · I = ${formatQuantity(i, 'A', 3)} · through ${safe(num(params, 'series', 220), 0)} Ω`
       }
     >
       <Knob spec={control('supply', 'slider')} params={params} onChange={set} x={120} y={62} radius={20} label="Supply voltage E — turn the dial" />
@@ -481,7 +481,7 @@ export default function IvCharacteristicExperiment() {
         return (
           <>
             <ViewPill label="V" value={safe(r.deviceVoltage, 3)} unit="V" />
-            <ViewPill label="I" value={formatSI(r.deviceCurrent, 3)} unit="A" />
+            <ViewPill label="I" {...quantityParts(r.deviceCurrent, 'A', 3)} />
           </>
         );
       }}

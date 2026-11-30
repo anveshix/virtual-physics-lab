@@ -6,7 +6,7 @@ import { SolenoidSvg, CoilLoop, Rheostat, BatteryCell, Switch } from '@/componen
 import { idealSolenoidField } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import type { ObservationRow } from '@/types/lab';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { col, num, ro } from '../experiments/_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 import { makeAxialFieldScene } from '@/lab/scenes/axial-field';
@@ -131,12 +131,12 @@ export function makeCoilCompute(c: CoilConfig) {
       live: { x: x * 100, y: at * 1e4 },
       description:
         c.mode === 'anti-helmholtz'
-          ? `Two identical coils carrying current in opposite directions produce a field that passes through zero at the mid-point with a constant gradient of ${formatSI(gradient, 3)} tesla per metre — the field used to trap neutral atoms.`
-          : `With ${TURNS} turns, ${current.toFixed(1)} ampere and a ${radius * 100} cm radius the field at x = ${(x * 100).toFixed(1)} cm is ${formatSI(at, 3)} tesla (${(at * 1e4).toFixed(2)} gauss), against ${formatSI(centre, 3)} tesla at the centre.`,
+          ? `Two identical coils carrying current in opposite directions produce a field that passes through zero at the mid-point with a constant gradient of ${spokenQuantity(gradient, 'tesla per metre', 3)} — the field used to trap neutral atoms.`
+          : `With ${TURNS} turns, ${current.toFixed(1)} ampere and a ${radius * 100} cm radius the field at x = ${(x * 100).toFixed(1)} cm is ${spokenQuantity(at, 'tesla', 3)} (${(at * 1e4).toFixed(2)} gauss), against ${spokenQuantity(centre, 'tesla', 3)} at the centre.`,
       result:
         c.mode === 'solenoid'
-          ? `B(centre) = ${formatSI(centre, 4)} T, close to the ideal \u03bc\u2080nI = ${formatSI(ideal, 4)} T for n = ${(TURNS / length).toFixed(0)} turns/m. At x = ${(x * 100).toFixed(1)} cm the field is ${formatSI(at, 4)} T.`
-          : `B(0) = ${formatSI(centre, 4)} T and B(x = ${(x * 100).toFixed(1)} cm) = ${formatSI(at, 4)} T. ${c.mode === 'helmholtz' ? 'The profile is flat within about 1% over the central region.' : `The field crosses zero at the mid-point with a gradient of ${formatSI(gradient, 3)} T/m.`}`
+          ? `B(centre) = ${formatQuantity(centre, 'T', 4)}, close to the ideal \u03bc\u2080nI = ${formatQuantity(ideal, 'T', 4)} for n = ${(TURNS / length).toFixed(0)} turns/m. At x = ${(x * 100).toFixed(1)} cm the field is ${formatQuantity(at, 'T', 4)}.`
+          : `B(0) = ${formatQuantity(centre, 'T', 4)} and B(x = ${(x * 100).toFixed(1)} cm) = ${formatQuantity(at, 'T', 4)}. ${c.mode === 'helmholtz' ? 'The profile is flat within about 1% over the central region.' : `The field crosses zero at the mid-point with a gradient of ${formatQuantity(gradient, 'T/m', 3)}.`}`
     };
   };
 }

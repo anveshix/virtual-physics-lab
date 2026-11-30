@@ -12,7 +12,7 @@ import {
   powerSupplied,
   terminalVoltage
 } from '@/physics-engine/circuits';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, formatNumber } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph, str } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
@@ -123,7 +123,7 @@ function compute(params: ParamValues): ModelOutput {
     issues.push({
       field: 'R',
       severity: 'warning',
-      message: `The load is smaller than the internal resistance of the combination (${formatSI(bank.internalResistance, 3)} Ω), so most of the power is wasted inside the cells. ${parallel ? 'This is where the parallel arrangement wins.' : 'Try the parallel arrangement here.'}`
+      message: `The load is smaller than the internal resistance of the combination (${formatQuantity(bank.internalResistance, 'Ω', 3)}), so most of the power is wasted inside the cells. ${parallel ? 'This is where the parallel arrangement wins.' : 'Try the parallel arrangement here.'}`
     });
   }
   if (parallel && Math.abs(emf - 1.5) > 1e-9 && n > 1) {
@@ -139,7 +139,7 @@ function compute(params: ParamValues): ModelOutput {
       ro('E', 'Total EMF', bank.emf, 'V', 3, { sub: parallel ? `unchanged at ${emf.toFixed(2)} V` : `${n} × ${emf.toFixed(2)} V` }),
       ro('r', 'Internal resistance', bank.internalResistance, 'Ω', 3, { sub: parallel ? `${r.toFixed(2)}/${n}` : `${n} × ${r.toFixed(2)}` }),
       ro('I', 'Current', I, 'A', 4),
-      ro('V', 'Terminal voltage', V, 'V', 3, { sub: `loss ${formatSI(bank.emf - V, 3)} V` }),
+      ro('V', 'Terminal voltage', V, 'V', 3, { sub: `loss ${formatQuantity(bank.emf - V, 'V', 3)}` }),
       ro('P', 'Power in the load', pLoad, 'W', 4),
       ro('eff', 'Efficiency', pTotal > 0 ? (pLoad / pTotal) * 100 : 0, '%', 1, { tone: R >= bank.internalResistance ? 'normal' : 'alert', sub: `R/r = ${(R / bank.internalResistance).toFixed(2)}` })
     ],
@@ -150,8 +150,8 @@ function compute(params: ParamValues): ModelOutput {
       markers: [{ x: bank.internalResistance, y: loopCurrent(bank, bank.internalResistance), label: 'R = r', color: '#ffc65c' }]
     }),
     live: { x: R, y: I },
-    description: `${n} cells of ${emf.toFixed(2)} V and ${r.toFixed(2)} Ω internal resistance are connected in ${parallel ? 'parallel' : 'series'} across ${R.toFixed(1)} Ω. The combination has an emf of ${formatSI(bank.emf, 3)} V and an internal resistance of ${formatSI(bank.internalResistance, 3)} Ω, and drives ${formatSI(I, 3)} A.`,
-    result: `${parallel ? 'Parallel' : 'Series'} connection of ${n} cells gives E = ${formatSI(bank.emf, 3)} V and r = ${formatSI(bank.internalResistance, 3)} Ω, so I = E/(R + r) = ${formatSI(I, 3)} A through ${R.toFixed(1)} Ω, with a terminal voltage of ${formatSI(V, 3)} V and ${formatSI(pLoad, 3)} W in the load (${((pLoad / Math.max(pTotal, 1e-12)) * 100).toFixed(1)}% of the power supplied).`,
+    description: `${n} cells of ${emf.toFixed(2)} V and ${r.toFixed(2)} Ω internal resistance are connected in ${parallel ? 'parallel' : 'series'} across ${R.toFixed(1)} Ω. The combination has an emf of ${formatQuantity(bank.emf, 'V', 3)} and an internal resistance of ${formatQuantity(bank.internalResistance, 'Ω', 3)}, and drives ${formatQuantity(I, 'A', 3)}.`,
+    result: `${parallel ? 'Parallel' : 'Series'} connection of ${n} cells gives E = ${formatQuantity(bank.emf, 'V', 3)} and r = ${formatQuantity(bank.internalResistance, 'Ω', 3)}, so I = E/(R + r) = ${formatQuantity(I, 'A', 3)} through ${R.toFixed(1)} Ω, with a terminal voltage of ${formatQuantity(V, 'V', 3)} and ${formatQuantity(pLoad, 'W', 3)} in the load (${((pLoad / Math.max(pTotal, 1e-12)) * 100).toFixed(1)}% of the power supplied).`,
     issues
   };
 }
@@ -170,7 +170,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 440" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
-        {n} cells in {parallel ? 'parallel' : 'series'} · E = {formatSI(bank.emf, 3)} V · r = {formatSI(bank.internalResistance, 3)} Ω
+        {n} cells in {parallel ? 'parallel' : 'series'} · E = {formatQuantity(bank.emf, 'V', 3)} · r = {formatQuantity(bank.internalResistance, 'Ω', 3)}
       </text>
       {parallel ? (
         <g>
@@ -201,9 +201,9 @@ function Stage({ params, set, control }: StageApi) {
       {parallel ? <path d="M400 170 H650" className="lead" stroke="#8497ad" /> : null}
       <Switch x={440} y={330} closed label="key" />
       <Resistor x={540} y={330} label="R" value={`${R.toFixed(1)} Ω`} live />
-      <MeterFace x={650} y={250} symbol="A" label="ammeter" deflection={Math.min(1, I / 2)} value={`${formatSI(I, 3)} A`} />
+      <MeterFace x={650} y={250} symbol="A" label="ammeter" deflection={Math.min(1, I / 2)} value={`${formatQuantity(I, 'A', 3)}`} />
       <text x={410} y={400} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        I = E/(R + r) = {formatSI(bank.emf, 3)}/({R.toFixed(1)} + {formatSI(bank.internalResistance, 3)}) = {formatSI(I, 3)} A
+        I = E/(R + r) = {formatNumber(bank.emf, 3)}/({R.toFixed(1)} + {formatNumber(bank.internalResistance, 3)}) = {formatQuantity(I, 'A', 3)}
       </text>
       <Knob
         spec={control('R', 'slider')}

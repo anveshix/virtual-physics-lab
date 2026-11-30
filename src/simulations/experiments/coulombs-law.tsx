@@ -7,7 +7,7 @@ import { ViewPill } from '@/components/shell/Viewport';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { coulombForce, potentialEnergyPair, electricFieldPointCharge } from '@/physics-engine/electrostatics';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity, quantityParts } from '@/utils/format';
 import { col, num, ro, bool, singleSeriesGraph } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 import { makeFieldScene } from '@/lab/scenes/field';
@@ -216,10 +216,10 @@ function compute(params: ParamValues): ModelOutput {
       seriesLabel: '|F|',
       points,
       live: { x: rM, y: mag },
-      markers: mag > 0 ? [{ x: rM, y: mag, label: `${formatSI(mag, 3)} N`, color: '#ffc65c' }] : []
+      markers: mag > 0 ? [{ x: rM, y: mag, label: `${formatQuantity(mag, 'N', 3)}`, color: '#ffc65c' }] : []
     }),
-    description: `Two point charges, ${q1uC.toFixed(1)} microcoulomb and ${q2uC.toFixed(1)} microcoulomb, separated by ${rCm.toFixed(1)} centimetres in a medium of relative permittivity ${kappa.toFixed(1)}. The force between them is ${formatSI(mag, 3)} newton and is ${force < 0 ? 'attractive' : 'repulsive'}.`,
-    result: `With q₁ = ${q1uC.toFixed(1)} μC, q₂ = ${q2uC.toFixed(1)} μC and r = ${rCm.toFixed(1)} cm in a medium of κ = ${kappa.toFixed(1)}, the electrostatic force is ${formatSI(mag, 3)} N and is ${force < 0 ? 'attractive' : force > 0 ? 'repulsive' : 'zero'}. The potential energy of the pair is ${formatSI(energy, 3)} J.`
+    description: `Two point charges, ${q1uC.toFixed(1)} microcoulomb and ${q2uC.toFixed(1)} microcoulomb, separated by ${rCm.toFixed(1)} centimetres in a medium of relative permittivity ${kappa.toFixed(1)}. The force between them is ${spokenQuantity(mag, 'newton', 3)} and is ${force < 0 ? 'attractive' : 'repulsive'}.`,
+    result: `With q₁ = ${q1uC.toFixed(1)} μC, q₂ = ${q2uC.toFixed(1)} μC and r = ${rCm.toFixed(1)} cm in a medium of κ = ${kappa.toFixed(1)}, the electrostatic force is ${formatQuantity(mag, 'N', 3)} and is ${force < 0 ? 'attractive' : force > 0 ? 'repulsive' : 'zero'}. The potential energy of the pair is ${formatQuantity(energy, 'J', 3)}.`
   };
 }
 
@@ -312,7 +312,7 @@ function Stage({ params, set, control }: StageApi) {
             className="measure-text"
             fill="#ff97a4"
           >
-            F = {formatSI(mag, 3)} N
+            F = {formatQuantity(mag, 'N', 3)}
           </text>
           <text
             x={x2 + dir * (radius + 6 + arrowLen / 2)}
@@ -321,7 +321,7 @@ function Stage({ params, set, control }: StageApi) {
             className="measure-text"
             fill="#ff97a4"
           >
-            F = {formatSI(mag, 3)} N
+            F = {formatQuantity(mag, 'N', 3)}
           </text>
         </>
       ) : null}
@@ -334,7 +334,7 @@ function Stage({ params, set, control }: StageApi) {
           : 'Repulsion — like charges'}
       </text>
       <text x={400} y={84} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        κ = {kappa.toFixed(1)} · k/κ = {formatSI(CONSTANTS.K_E / kappa, 3)} N m² C⁻²
+        κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
       </text>
       {/* The separation is set by dragging q₂ itself: the handle sits under it. */}
       <DragX
@@ -419,7 +419,7 @@ export default function CoulombsLawExperiment() {
         const f = coulombForce(q1, q2, num(params, 'r', 30) / 100) / num(params, 'kappa', 1);
         return (
           <>
-            <ViewPill label="F" value={formatSI(Math.abs(f), 3)} unit="N" />
+            <ViewPill label="F" {...quantityParts(Math.abs(f), 'N', 3)} />
             <ViewPill label="nature" value={f < 0 ? 'attractive' : f > 0 ? 'repulsive' : 'zero'} />
           </>
         );

@@ -5,7 +5,7 @@ import { ViewPill } from '@/components/shell/Viewport';
 import { SeriesLoop, ResistanceBox, VoltmeterBranch } from '@/components/instruments/CircuitBoard';
 import { loopCurrent, resistivityFromWire, wireResistance } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, quantityParts } from '@/utils/format';
 import { col, num, bool, ro, str, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -176,7 +176,7 @@ function compute(params: ParamValues): ModelOutput {
     }),
     issues,
     description: `A ${m.wire.label.toLowerCase()} wire ${(m.lengthM * 100).toFixed(0)} centimetre long and ${(m.diaM * 1000).toFixed(2)} millimetre in diameter carries ${m.current.toFixed(4)} ampere with ${m.voltage.toFixed(3)} volt across it. The key is ${m.closed ? 'closed' : 'open'}.`,
-    result: `The slope of the V–I line gives R = ${m.resistance.toFixed(3)} Ω for a length of ${(m.lengthM * 100).toFixed(0)} cm and a diameter of ${(m.diaM * 1000).toFixed(2)} mm, so ρ = RA/L = ${formatSI(rho, 3)} Ω m — the accepted value for ${m.wire.label.toLowerCase()} is ${formatSI(m.wire.rho, 3)} Ω m.`
+    result: `The slope of the V–I line gives R = ${m.resistance.toFixed(3)} Ω for a length of ${(m.lengthM * 100).toFixed(0)} cm and a diameter of ${(m.diaM * 1000).toFixed(2)} mm, so ρ = RA/L = ${formatQuantity(rho, 'Ω m', 3)} — the accepted value for ${m.wire.label.toLowerCase()} is ${formatQuantity(m.wire.rho, 'Ω m', 3)}.`
   };
 }
 
@@ -220,7 +220,7 @@ export default function ResistivityViGraphExperiment() {
         const m = model(params);
         return (
           <>
-            <ViewPill label="I" value={formatSI(m.current, 3)} unit="A" />
+            <ViewPill label="I" {...quantityParts(m.current, 'A', 3)} />
             <ViewPill label="V" value={m.voltage.toFixed(3)} unit="V" />
             <ViewPill label="R" value={m.resistance.toFixed(2)} unit="Ω" />
           </>

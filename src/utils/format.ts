@@ -78,7 +78,69 @@ export function formatReading(
     const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
     return { text: num, unit: prefix + unit };
   }
+  return { text: powerOfTen(value, significant), unit };
+}
+
+/** `2.65×10⁷`: scientific notation as a textbook prints it. */
+function powerOfTen(value: number, significant: number): string {
   const [mantissa, exp] = value.toExponential(significant - 1).split('e');
-  const power = exp.replace('+', '').replace(/[-\d]/g, (c) => SUPERSCRIPT[c]);
-  return { text: `${mantissa}×10${power}`, unit };
+  return `${mantissa}×10${exp.replace('+', '').replace(/[-\d]/g, (c) => SUPERSCRIPT[c])}`;
+}
+
+/**
+ * A bare number to `significant` figures with no metric prefix, for equation
+ * terms whose unit is implied: `0.05`, `1.5`, `9.11×10⁻³¹` (never `50m`).
+ */
+export function formatNumber(value: number, significant = 3): string {
+  if (!Number.isFinite(value)) return '—';
+  const abs = Math.abs(value);
+  if (abs === 0) return '0';
+  if (abs >= 1e-3 && abs < 1e5) return String(Number(value.toPrecision(significant)));
+  return powerOfTen(value, significant);
+}
+
+/**
+ * A value with its unit symbol for labels and result text: the metric prefix
+ * joins a single-symbol unit (`15.3 MHz`, `420 µA`); any other unit gets a
+ * plain number or a power of ten (`12.3 mm`, `2.65×10⁷ m/s`).
+ */
+export function formatQuantity(value: number, unit: string, significant = 3): string {
+  const q = quantityParts(value, unit, significant);
+  return `${q.value} ${q.unit}`;
+}
+
+/** `formatQuantity` split for widgets that style the unit apart (`ViewPill`). */
+export function quantityParts(
+  value: number,
+  unit: string,
+  significant = 3
+): { value: string; unit: string } {
+  if (!Number.isFinite(value)) return { value: '—', unit };
+  const abs = Math.abs(value);
+  if (abs !== 0 && abs >= 1e-15 && abs < 1e15 && PREFIXABLE_UNIT.test(unit)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return { value: num, unit: prefix + unit };
+  }
+  return { value: formatNumber(value, significant), unit };
+}
+
+const PREFIX_WORD: Record<string, string> = {
+  T: 'tera', G: 'giga', M: 'mega', k: 'kilo', m: 'milli', µ: 'micro', n: 'nano', p: 'pico', f: 'femto'
+};
+const PREFIXABLE_WORD = /^(?:newton|volt|ampere|ohm|hertz|tesla|farad|henry|second|metre|joule|coulomb|watt|weber)$/;
+
+/**
+ * The same quantity as words, for captions a screen reader speaks:
+ * `1.23 millinewton`, `2.65 times ten to the power 7 metres per second`.
+ */
+export function spokenQuantity(value: number, unitWords: string, significant = 3): string {
+  if (!Number.isFinite(value)) return `undefined ${unitWords}`;
+  const abs = Math.abs(value);
+  if (abs !== 0 && abs >= 1e-15 && abs < 1e15 && PREFIXABLE_WORD.test(unitWords)) {
+    const [, num, prefix] = /^(.*?)([TGMkmµnpf]?)$/.exec(formatSI(value, significant))!;
+    return `${num} ${prefix ? PREFIX_WORD[prefix] : ''}${unitWords}`;
+  }
+  if (abs === 0 || (abs >= 1e-3 && abs < 1e5)) return `${formatNumber(value, significant)} ${unitWords}`;
+  const [mantissa, exp] = value.toExponential(significant - 1).split('e');
+  return `${mantissa} times ten to the power ${exp.replace('+', '').replace('-', 'minus ')} ${unitWords}`;
 }

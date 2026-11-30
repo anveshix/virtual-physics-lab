@@ -7,7 +7,7 @@ import { ChargeGlyph } from '@/components/instruments/Instruments';
 import { makeFieldScene } from '@/lab/scenes/field';
 import { electricFieldSuperposition, potentialPointCharge } from '@/physics-engine/electrostatics';
 import { mag2 } from '@/physics-engine/vectors';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { col, num, ro, bool } from './_shared';
 import { DragX, type StageApi } from '@/components/controls/StageKit';
 
@@ -118,13 +118,13 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: '|E| (N/C)',
       series: [{ key: 'e', label: '|E|', color: '#7dd3fc', points }],
       markers: Number.isFinite(emag)
-        ? [{ x: probe * 100, y: emag, label: `${formatSI(emag, 3)} N/C`, color: '#ffc65c' }]
+        ? [{ x: probe * 100, y: emag, label: `${formatQuantity(emag, 'N/C', 3)}`, color: '#ffc65c' }]
         : [],
       live: Number.isFinite(emag) ? { x: probe * 100, y: emag } : undefined
     },
     live: Number.isFinite(emag) ? { x: probe * 100, y: emag } : undefined,
-    description: `Two point charges of ${q1 * 1e6} and ${q2 * 1e6} microcoulomb separated by ${(sep * 100).toFixed(0)} centimetres. At the probe position the field magnitude is ${formatSI(emag, 3)} newton per coulomb and the potential is ${formatSI(v, 3)} volt.`,
-    result: `At x = ${(probe * 100).toFixed(1)} cm the resultant field is ${formatSI(emag, 3)} N/C directed ${e.x >= 0 ? 'to the right' : 'to the left'}, and the potential is ${formatSI(v, 3)} V.`
+    description: `Two point charges of ${q1 * 1e6} and ${q2 * 1e6} microcoulomb separated by ${(sep * 100).toFixed(0)} centimetres. At the probe position the field magnitude is ${spokenQuantity(emag, 'newton per coulomb', 3)} and the potential is ${spokenQuantity(v, 'volt', 3)}.`,
+    result: `At x = ${(probe * 100).toFixed(1)} cm the resultant field is ${formatQuantity(emag, 'N/C', 3)} directed ${e.x >= 0 ? 'to the right' : 'to the left'}, and the potential is ${formatQuantity(v, 'V', 3)}.`
   };
 }
 

@@ -7,7 +7,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { cyclotronFrequency, cyclotronMaxEnergy, gyroradius } from '@/physics-engine/magnetism';
 import { jToEv } from '@/physics-engine/units';
-import { formatSI } from '@/utils/format';
+import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -115,8 +115,8 @@ function compute(params: ParamValues): ModelOutput {
       title: 'Cyclotron frequency against magnetic field', xLabel: 'B (T)', yLabel: 'f (MHz)',
       seriesLabel: 'f', color: '#9d8cff', points, live: { x: b, y: f / 1e6 }
     }),
-    description: `A ${p.label.toLowerCase()} in a ${b.toFixed(2)} tesla field circles at ${formatSI(f, 4)} hertz. With dee radius ${(rDee * 100).toFixed(0)} centimetre it leaves with ${(jToEv(eMax) / 1e6).toFixed(3)} megaelectronvolt of kinetic energy.`,
-    result: `For a ${p.label.toLowerCase()} in B = ${b.toFixed(2)} T the cyclotron frequency is ${formatSI(f, 4)} Hz, independent of speed. With R = ${(rDee * 100).toFixed(0)} cm the maximum energy is ${(jToEv(eMax) / 1e6).toFixed(3)} MeV at v = ${formatSI(vMax, 3)} m/s (${(beta * 100).toFixed(1)}% of c).`
+    description: `A ${p.label.toLowerCase()} in a ${b.toFixed(2)} tesla field circles at ${spokenQuantity(f, 'hertz', 4)}. With dee radius ${(rDee * 100).toFixed(0)} centimetre it leaves with ${(jToEv(eMax) / 1e6).toFixed(3)} megaelectronvolt of kinetic energy.`,
+    result: `For a ${p.label.toLowerCase()} in B = ${b.toFixed(2)} T the cyclotron frequency is ${formatQuantity(f, 'Hz', 4)}, independent of speed. With R = ${(rDee * 100).toFixed(0)} cm the maximum energy is ${(jToEv(eMax) / 1e6).toFixed(3)} MeV at v = ${formatQuantity(vMax, 'm/s', 3)} (${(beta * 100).toFixed(1)}% of c).`
   };
 }
 
@@ -342,7 +342,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={612} y={226} fontSize={10} fill="#8497ad">
         <tspan x={612}>{realCrossings} gap crossings to reach R</tspan>
         <tspan x={612} dy={14}>{realCrossings > MAX_HALVES ? `drawn as ${MAX_HALVES}, radii ∝ √crossings` : 'every crossing drawn'}</tspan>
-        <tspan x={612} dy={14}>each half-turn takes T/2 = {formatSI(0.5 / f, 3)}s</tspan>
+        <tspan x={612} dy={14}>each half-turn takes T/2 = {formatQuantity(0.5 / f, 's', 3)}</tspan>
       </text>
 
       <Knob spec={control('b', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={150} radius={19} label="Magnetic field B — turn the magnet supply" />
