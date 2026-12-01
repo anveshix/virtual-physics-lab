@@ -3,7 +3,8 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
-import { BatteryCell, MeterFace, Resistor, SolenoidSvg, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Lead, MeterFace, Resistor, SolenoidSvg, TwoWayKey } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { rlDecay, rlGrowth } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
 import { spokenQuantity, quantityParts } from '@/utils/format';
@@ -11,6 +12,7 @@ import { col, num, ro, str, timeConstantFromRows } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './rl-transient.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -157,6 +159,36 @@ function Stage({ params, set, control }: StageApi) {
   const m = model(params);
   const frac = m.i0 > 0 ? Math.max(0, Math.min(1, m.current / m.i0)) : 0;
 
+  const TOP = 210;
+  const BOT = 380;
+  const LEFT = 150;
+  const RIGHT = 660;
+  const RES_X = 450;
+  const BYPASS_X = 270;
+  const COIL_L = 340;
+  const COIL_R = 560;
+  const METER_Y = 295;
+  const METER_R = 32;
+  const KEY_O = { x: 300, y: BOT };
+  const KEY_A = { x: 240, y: BOT };
+  const KEY_B = { x: BYPASS_X, y: 340 };
+  const I = m.current;
+  const live = Math.abs(I) > 1e-9;
+  // Growth: the key node is at V₀ and R drops IR to the coil. Decay: the key
+  // node is the return (0 V) and R drops IR below it.
+  const keyV = m.growing ? m.v0 : 0;
+  const farR = keyV - I * m.r;
+  const leads: { d: string; v: number; flow?: number }[] = [
+    { d: `M202 ${TOP} H${LEFT} V${BOT} H${KEY_A.x}`, v: m.v0, flow: m.growing ? I : 0 },
+    { d: `M${KEY_O.x} ${BOT} H${RES_X - 24}`, v: keyV, flow: I },
+    { d: `M${RES_X + 24} ${BOT} H${RIGHT} V${METER_Y + METER_R}`, v: farR, flow: I },
+    { d: `M${RIGHT} ${METER_Y - METER_R} V${TOP} H${COIL_R}`, v: farR, flow: I },
+    { d: `M${COIL_L} ${TOP} H${BYPASS_X}`, v: 0, flow: I },
+    { d: `M${BYPASS_X} ${TOP} H210`, v: 0, flow: m.growing ? I : 0 },
+    { d: `M${BYPASS_X} ${TOP} V${KEY_B.y}`, v: 0, flow: m.growing ? 0 : I }
+  ];
+  const P = potentialScale([m.v0, keyV, farR, 0]);
+
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
@@ -165,28 +197,29 @@ function Stage({ params, set, control }: StageApi) {
         LR circuit · {m.growing ? 'current building up' : 'current decaying'} · τ = {(m.tau * 1000).toFixed(2)} ms
       </text>
 
-      <path d="M 150 380 L 150 210 L 660 210 L 660 380 L 150 380" className="lead lead-live" fill="none" strokeWidth={2.2} />
-
-      <BatteryCell x={230} y={210} emf={m.v0} live label="V₀" />
-      <Switch x={360} y={210} closed live label={m.growing ? 'K closed' : 'K → decay'} />
-      <g transform="translate(500 210)">
-        <Resistor value={`${m.r.toFixed(0)} Ω`} label="R" live />
+      <BatteryCell x={210} y={TOP} emf={m.v0} live={m.growing} label="V₀" />
+      <TwoWayKey o={KEY_O} a={KEY_A} b={KEY_B} toA={m.growing} label={m.growing ? 'K closed' : 'K → decay'} labelAt={{ x: 272, y: 404 }} />
+      <g transform={`translate(${RES_X} ${BOT})`}>
+        <Resistor value={`${m.r.toFixed(0)} Ω`} label="R" live={live} />
       </g>
-
       {/* The coil itself, drawn with the number of turns held fixed. */}
-      <g transform="translate(430 358)">
-        <SolenoidSvg x={-110} y={0} length={220} radius={18} turns={16} live={Math.abs(m.current) > 1e-6} />
-        <text x={0} y={38} textAnchor="middle" fontSize={10.5} fill="#8497ad">
-          L = {num(params, 'l', 250).toFixed(0)} mH · back emf {m.backEmf.toFixed(2)} V
-        </text>
-      </g>
-
-      <g transform="translate(230 320)">
-        <MeterFace deflection={frac} symbol="A" scale={0.62} value={`${m.current.toFixed(3)} A`} label="ammeter" />
-      </g>
-
+      <SolenoidSvg x={COIL_L} y={TOP} length={COIL_R - COIL_L} radius={16} turns={16} live={live} />
+      <text x={(COIL_L + COIL_R) / 2} y={TOP + 36} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        L = {num(params, 'l', 250).toFixed(0)} mH · back emf {m.backEmf.toFixed(2)} V
+      </text>
+      <text x={RIGHT + 42} y={METER_Y + 4} fontSize={10.5} fill="#8497ad">
+        ammeter
+      </text>
+      <MeterFace x={RIGHT} y={METER_Y} deflection={frac} symbol="A" scale={0.62} value={`${m.current.toFixed(3)} A`} />
+      {/* One lead per node, coloured by potential. On decay the key swaps the
+          cell for the bypass; the coil keeps the current going the same way,
+          which pushes the far end of R below the return lead. */}
+      {leads.map((l, i) => (
+        <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <PotentialKey x={36} y={402} id="rl-potential" />
       <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        I = I₀(1 − e^(−tR/L)) → {m.current.toFixed(4)} A at t = {m.tMs.toFixed(1)} ms = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
+        {m.growing ? 'I = I₀(1 − e^(−tR/L))' : 'I = I₀e^(−tR/L)'} → {m.current.toFixed(4)} A at t = {m.tMs.toFixed(1)} ms = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
 
       <Knob spec={control('emf', 'slider')} params={params} onChange={set} x={120} y={62} radius={19} label="Supply voltage — turn the dial" />
@@ -194,6 +227,8 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('l', 'slider')} params={params} onChange={set} x={380} y={62} radius={19} label="Inductance of the coil — turn the dial" />
       <Knob spec={control('t', 'slider')} params={params} onChange={set} x={510} y={62} radius={19} label="Stopwatch — turn the dial to step through time" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={set} x={670} y={62} segmentWidth={64} label="Key position" />
+    
+      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

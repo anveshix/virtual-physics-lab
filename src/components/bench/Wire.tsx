@@ -1,4 +1,7 @@
 import { wireControl } from './geometry';
+import { potentialColor } from '@/components/instruments/potential';
+
+export { potentialColor };
 
 export interface BenchWireProps {
   from: { x: number; y: number };
@@ -16,16 +19,6 @@ export interface BenchWireProps {
    * changes only across a component — where the potential actually drops.
    */
   potential?: number;
-}
-
-const LOW = [107, 127, 153]; // slate: the lowest node, like CircuitJS's grey 0 V
-const HIGH = [255, 107, 125]; // the + terminal's red
-
-/** The lead colour for a potential fraction (exported for the legend). */
-export function potentialColor(f: number): string {
-  const t = Math.min(1, Math.max(0, f));
-  const c = LOW.map((lo, i) => Math.round(lo + (HIGH[i] - lo) * t));
-  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 }
 
 /**

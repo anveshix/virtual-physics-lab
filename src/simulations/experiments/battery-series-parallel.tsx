@@ -2,7 +2,8 @@ import type { EducationPack, ExperimentDefinition, ParamValues, ValidationIssue 
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { BatteryCell, Resistor, MeterFace, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Lead, Resistor, MeterFace, Switch } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import type { Battery } from '@/physics-engine/circuits';
 import {
   cellsInParallel,
@@ -17,6 +18,7 @@ import { col, num, ro, singleSeriesGraph, str } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './battery-series-parallel.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -166,42 +168,62 @@ function Stage({ params, set, control }: StageApi) {
   const drawn = Math.min(n, CELLS_MAX);
   const slots = Array.from({ length: drawn }, (_, i) => i);
 
+  // Geometry: the loop runs + bus → key → R → ammeter → − bus.
+  const TOP = parallel ? 110 : 170;
+  const BOT = 330;
+  const RIGHT = 650;
+  const METER_Y = 250;
+  const METER_R = 51;
+  const KEY_X = 300;
+  const RES_X = 470;
+  const step = 180 / Math.max(drawn - 1, 1);
+  const cellX = (i: number) => (parallel ? 300 : 200 + 60 * i);
+  const cellY = (i: number) => (parallel ? 110 + i * step : TOP);
+  const plus = (i: number) => cellX(i) - 8; // long plate
+  const minus = (i: number) => cellX(i); // short plate
+  const lastY = cellY(drawn - 1);
+
+  // Node potentials from the model: the + bus sits at the terminal voltage,
+  // and in series each cell sits E − Ir below the one to its left.
+  const vt = terminalVoltage(bank, I);
+  const perCell = parallel ? vt : vt / n;
+  const leads: { d: string; v: number; flow?: boolean }[] = parallel
+    ? [
+        { d: `${slots.map((i) => `M${plus(i)} ${cellY(i)} H230`).join(' ')} M230 ${TOP} V${BOT} H${KEY_X - 10}`, v: vt, flow: true },
+        { d: `M${RIGHT} ${METER_Y - METER_R} V${TOP} H370 V${lastY} ${slots.map((i) => `M370 ${cellY(i)} H${minus(i)}`).join(' ')}`, v: 0, flow: true }
+      ]
+    : [
+        { d: `M${plus(0)} ${TOP} H120 V${BOT} H${KEY_X - 10}`, v: vt, flow: true },
+        ...slots.slice(0, -1).map((i) => ({ d: `M${minus(i)} ${TOP} H${plus(i + 1)}`, v: vt - (i + 1) * perCell })),
+        { d: `M${RIGHT} ${METER_Y - METER_R} V${TOP} H${minus(drawn - 1)}`, v: 0, flow: true }
+      ];
+  leads.push(
+    { d: `M${KEY_X + 10} ${BOT} H${RES_X - 24}`, v: vt, flow: true },
+    { d: `M${RES_X + 24} ${BOT} H${RIGHT} V${METER_Y + METER_R}`, v: 0, flow: true }
+  );
+  const P = potentialScale([vt, 0]);
+
   return (
     <svg viewBox="0 0 820 440" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
         {n} cells in {parallel ? 'parallel' : 'series'} · E = {formatQuantity(bank.emf, 'V', 3)} · r = {formatQuantity(bank.internalResistance, 'Ω', 3)}
       </text>
-      {parallel ? (
-        <g>
-          {slots.map((i) => {
-            const y = 110 + i * ((240 - 60) / Math.max(drawn - 1, 1));
-            return (
-              <g key={i}>
-                <path d={`M170 ${y} H250`} className="lead" stroke="#8497ad" />
-                <BatteryCell x={250} y={y} emf={emf} live />
-                <path d={`M320 ${y} H400`} className="lead" stroke="#8497ad" />
-              </g>
-            );
-          })}
-          <path d={`M170 110 V${110 + (drawn - 1) * ((240 - 60) / Math.max(drawn - 1, 1))}`} className="lead" stroke="#8497ad" />
-          <path d={`M400 110 V${110 + (drawn - 1) * ((240 - 60) / Math.max(drawn - 1, 1))}`} className="lead" stroke="#8497ad" />
-        </g>
-      ) : (
-        <g>
-          {slots.map((i) => (
-            <g key={i}>
-              <BatteryCell x={170 + i * 62} y={170} emf={emf} live />
-              {i < drawn - 1 ? <path d={`M${232 + i * 62} 170 H${240 + i * 62}`} className="lead" stroke="#8497ad" /> : null}
-            </g>
-          ))}
-        </g>
-      )}
-      <path d="M170 170 V330 H650 V170" className="lead" stroke="#8497ad" fill="none" />
-      {parallel ? <path d="M400 170 H650" className="lead" stroke="#8497ad" /> : null}
-      <Switch x={440} y={330} closed label="key" />
-      <Resistor x={540} y={330} label="R" value={`${R.toFixed(1)} Ω`} live />
-      <MeterFace x={650} y={250} symbol="A" label="ammeter" deflection={Math.min(1, I / 2)} value={`${formatQuantity(I, 'A', 3)}`} />
+      {slots.map((i) => (
+        <BatteryCell key={i} x={cellX(i)} y={cellY(i)} emf={emf} live />
+      ))}
+      <Switch x={KEY_X} y={BOT} closed live label="key" />
+      <Resistor x={RES_X} y={BOT} label="R" value={`${R.toFixed(1)} Ω`} live />
+      <text x={RIGHT + 62} y={METER_Y + 4} fontSize={10.5} fill="#8497ad">
+        ammeter
+      </text>
+      <MeterFace x={RIGHT} y={METER_Y} symbol="A" deflection={Math.min(1, I / 2)} value={`${formatQuantity(I, 'A', 3)}`} />
+      {/* One lead per node, coloured by its potential: the + bus at the
+          terminal voltage, each series link one cell lower, the return at 0. */}
+      {leads.map((l, i) => (
+        <Lead key={i} d={l.d} live={I > 0} flow={l.flow ? I : undefined} potential={P(l.v)} width={2.2} />
+      ))}
+      <PotentialKey x={24} y={428} id="bsp-potential" />
       <text x={410} y={400} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
         I = E/(R + r) = {formatNumber(bank.emf, 3)}/({R.toFixed(1)} + {formatNumber(bank.internalResistance, 3)}) = {formatQuantity(I, 'A', 3)}
       </text>
@@ -223,7 +245,9 @@ function Stage({ params, set, control }: StageApi) {
         radius={18}
         label="Number of cells n"
       />
-        </svg>
+        
+      <text x={16} y={428} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+    </svg>
   );
 }
 

@@ -2,11 +2,15 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { DiodeSvg, Resistor } from '@/components/instruments/Instruments';
+import { useState } from 'react';
+import type { SegmentedControl } from '@/types/lab';
+import { DiodeSvg, Lead, Resistor } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { col, num, ro, singleSeriesGraph, str } from './_shared';
-import { Knob, type StageApi } from '@/components/controls/StageKit';
+import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './pn-junction-rectifier.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -124,79 +128,141 @@ function compute(params: ParamValues): ModelOutput {
   };
 }
 
+const INSTANT: SegmentedControl = {
+  kind: 'segmented',
+  key: 'instant',
+  label: 'Show the leads at',
+  initial: 'pos',
+  options: [
+    { value: 'pos', label: 'Positive peak' },
+    { value: 'neg', label: 'Negative peak' }
+  ]
+};
+
+/** x for a phase in degrees inside a scope that starts at x0. */
+const scopeX = (x0: number, deg: number) => x0 + (deg / 360) * 270;
+
 function Stage({ params, set, control }: StageApi) {
   const v0 = num(params, 'v0', 10);
   const mode = str(params, 'mode', 'half');
   const half = mode === 'half';
   const m = computeMetrics(v0, mode);
+  // Which instant the lead colours describe — a view choice, not a parameter.
+  const [instant, setInstant] = useState('pos');
+  const pos = instant === 'pos';
+  const deg = pos ? 90 : 270;
 
   const inputPath = Array.from({ length: 121 }, (_, i) => {
-    const deg = i * 3;
-    const x = 40 + (deg / 360) * 260;
-    const y = 60 - (v0 / 20) * 34 * Math.sin((deg * Math.PI) / 180);
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    const d = i * 3;
+    const y = 85 - (v0 / 20) * 38 * Math.sin((d * Math.PI) / 180);
+    return `${i === 0 ? 'M' : 'L'}${scopeX(30, d).toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+  const outputPath = Array.from({ length: 121 }, (_, i) => {
+    const d = i * 3;
+    const y = 120 - (outputAt(v0, mode, (d * Math.PI) / 180) / 20) * 70;
+    return `${i === 0 ? 'M' : 'L'}${scopeX(340, d).toFixed(1)} ${y.toFixed(1)}`;
   }).join(' ');
 
-  const outputPath = Array.from({ length: 121 }, (_, i) => {
-    const deg = i * 3;
-    const x = 40 + (deg / 360) * 260;
-    const out = outputAt(v0, mode, (deg * Math.PI) / 180);
-    const y = 190 - (out / 20) * 34;
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
-  }).join(' ');
+  // Node potentials at the chosen peak, measured from the return node (the
+  // bottom of the secondary, or its centre tap for full-wave).
+  const top = pos ? v0 : -v0;
+  const bottom = half ? 0 : -top;
+  const out = outputAt(v0, mode, (deg * Math.PI) / 180);
+  const d1On = top > DIODE_DROP;
+  const d2On = !half && bottom > DIODE_DROP;
+  const on = out > 0;
+  const P = potentialScale([v0, -v0]);
+  const T = 165; // top rail
+  const B = 250; // bottom end of the secondary
+  const leads: { d: string; v: number; flow: number }[] = [
+    { d: `M90 ${T} H160`, v: top, flow: d1On ? 1 : 0 },
+    { d: `M220 ${T} H400`, v: out, flow: on ? 1 : 0 },
+    half
+      ? { d: `M472 ${T} H540 V${B} H90`, v: 0, flow: on ? 1 : 0 }
+      : { d: `M472 ${T} H540 V285 H60 V207 H90`, v: 0, flow: on ? 1 : 0 }
+  ];
+  if (!half) {
+    leads.push(
+      { d: `M90 ${B} H160`, v: bottom, flow: d2On ? 1 : 0 },
+      { d: `M220 ${B} H330 V${T}`, v: out, flow: d2On ? 1 : 0 }
+    );
+  }
+  const coil = `M90 ${T} ${Array.from({ length: 6 }, () => 'a7 7.1 0 0 1 0 14.17').join(' ')}`;
 
   return (
-    <svg viewBox="0 0 640 320" className="svg-lab" preserveAspectRatio="xMidYMid meet">
+    <svg viewBox="0 0 640 340" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={320} y={26} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={320} y={24} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
         {half ? 'Half-wave rectifier' : 'Full-wave (centre-tap) rectifier'} — V_dc = {m.vdc.toFixed(2)} V
       </text>
 
-      {/* Input trace. */}
-      <rect x={30} y={20} width={280} height={90} fill="#0d1621" stroke="#26374a" rx={6} />
-      <line x1={40} y1={60} x2={300} y2={60} stroke="#293a4e" strokeWidth={1} />
+      {/* Scopes: the input across the secondary and the output across R. */}
+      <rect x={20} y={38} width={290} height={94} fill="#0d1621" stroke="#26374a" rx={6} />
+      <line x1={30} y1={85} x2={300} y2={85} stroke="#293a4e" strokeWidth={1} />
       <path d={inputPath} fill="none" stroke="#ffc65c" strokeWidth={2} />
-      <text x={40} y={106} fontSize={9} fill="#5e7189">
-        input V_in, peak {v0.toFixed(1)} V
+      <text x={28} y={52} fontSize={9} fill="#5e7189">input V_in · peak {v0.toFixed(1)} V</text>
+      <rect x={330} y={38} width={290} height={94} fill="#0d1621" stroke="#26374a" rx={6} />
+      <line x1={340} y1={120} x2={610} y2={120} stroke="#293a4e" strokeWidth={1} />
+      <path d={outputPath} fill="none" stroke="#5aa9ff" strokeWidth={2} />
+      <text x={338} y={52} fontSize={9} fill="#5e7189">output V_out across R</text>
+      {[30, 340].map((x0) => (
+        <line key={x0} x1={scopeX(x0, deg)} y1={58} x2={scopeX(x0, deg)} y2={128} stroke="#eaf1f8" strokeDasharray="2 3" opacity={0.6} />
+      ))}
+
+      {/* Circuit: secondary → diode(s) → load → back to the secondary. */}
+      <path d={coil} fill="none" stroke="#c9a46a" strokeWidth={2} />
+      <text x={78} y={(T + B) / 2 + 4} textAnchor="end" fontSize={9.5} fill="#8497ad">
+        {half ? 'secondary' : ''}
+      </text>
+      <g transform={`translate(190 ${T})`}>
+        <DiodeSvg forward live={d1On} />
+      </g>
+      <text x={190} y={T - 18} textAnchor="middle" fontSize={9.5} fill="#8497ad">D₁</text>
+      {half ? null : (
+        <>
+          <g transform={`translate(190 ${B})`}>
+            <DiodeSvg forward live={d2On} />
+          </g>
+          <text x={190} y={B + 26} textAnchor="middle" fontSize={9.5} fill="#8497ad">D₂</text>
+          <text x={56} y={203} textAnchor="end" fontSize={9.5} fill="#8497ad">tap</text>
+        </>
+      )}
+      <Resistor x={436} y={T} value={1000} label="load R" live={on} />
+      {leads.map((l, k) => (
+        <Lead key={k} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <text x={436} y={T + 46} textAnchor="middle" fontSize={10} fill={on ? '#5aa9ff' : '#5e7189'}>
+        V_out = {out.toFixed(2)} V {on ? '' : '· diode blocks'}
       </text>
 
-      {/* Circuit: source, diode(s), load. */}
-      <line x1={40} y1={150} x2={140} y2={150} className="lead" stroke="#8497ad" />
-      <circle cx={40} cy={150} r={16} fill="none" stroke="#8497ad" strokeWidth={1.4} />
-      <path d="M 33 150 q 3.5 -8 7 0 q 3.5 8 7 0" fill="none" stroke="#8497ad" strokeWidth={1.4} />
-      <g transform="translate(160 150)">
-        <DiodeSvg forward live={outputAt(v0, mode, Math.PI / 2) > 0} />
-      </g>
-      {half ? null : (
-        <g transform="translate(160 190)">
-          <DiodeSvg forward live={outputAt(v0, mode, (3 * Math.PI) / 2) > 0} />
-        </g>
-      )}
-      <line x1={190} y1={150} x2={280} y2={150} className="lead" stroke="#8497ad" />
-      {half ? null : <line x1={190} y1={190} x2={280} y2={190} className="lead" stroke="#8497ad" />}
-      <Resistor x={330} y={half ? 150 : 170} value={1000} label="load R" live />
-      <line x1={380} y1={half ? 150 : 170} x2={420} y2={half ? 150 : 170} className="lead" stroke="#8497ad" />
-
-      {/* Output trace. */}
-      <rect x={30} y={145} width={280} height={95} fill="none" opacity={0} />
-      <rect x={30} y={150} width={280} height={90} fill="#0d1621" stroke="#26374a" rx={6} transform="translate(340 -10)" />
-      <g transform="translate(340 -10)">
-        <line x1={40} y1={190} x2={300} y2={190} stroke="#293a4e" strokeWidth={1} />
-        <path d={outputPath} fill="none" stroke="#5aa9ff" strokeWidth={2} />
-        <text x={40} y={244} fontSize={9} fill="#5e7189">
-          rectified output V_out
-        </text>
-      </g>
-
+      <PotentialKey x={20} y={322} id="rect-potential" />
+      <StageSegmented
+        spec={INSTANT}
+        params={{ instant }}
+        onChange={(_, value) => setInstant(String(value))}
+        x={440}
+        y={318}
+        segmentWidth={96}
+      />
       <Knob
         spec={control('v0', 'slider')}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={80}
-        y={280}
+        x={595}
+        y={215}
         radius={20}
         label="Input peak amplitude"
       />
+    
+      <text x={210} y={200} fontSize={8.5} fill="#4a5b6e">
+        {FLOW_DISCLOSURE.slice(0, 38)}
+      </text>
+      <text x={210} y={212} fontSize={8.5} fill="#4a5b6e">
+        {FLOW_DISCLOSURE.slice(38, 69)}
+      </text>
+      <text x={210} y={224} fontSize={8.5} fill="#4a5b6e">
+        {FLOW_DISCLOSURE.slice(69)}
+      </text>
     </svg>
   );
 }

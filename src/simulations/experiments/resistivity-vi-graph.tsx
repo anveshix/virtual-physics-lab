@@ -182,19 +182,22 @@ function compute(params: ParamValues): ModelOutput {
 
 function Stage({ params, set, control }: StageApi) {
   const m = model(params);
+  const terminalV = m.emf - m.current * 0.4;
+  const top = m.closed ? terminalV : m.emf; // the + node, as SeriesLoop colours it
   return (
     <SeriesLoop
       emf={m.emf}
       current={m.current}
-      terminalV={m.emf - m.current * 0.4}
+      terminalV={terminalV}
+      loadV={m.voltage}
       rheostatFraction={Math.min(m.rheostat / 40, 1)}
       closed={m.closed}
       extraLead={
         <>
-          <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} label="wire under test" live={m.current > 0} />
-          <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} />
+          <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} live={m.current > 0} />
+          <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} potentials={[top / m.emf, (top - m.voltage) / m.emf]} />
           <text x={400} y={392} textAnchor="middle" fontSize={10} fill="#8497ad">
-            {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
+            Wire under test: {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
           </text>
 
           {/* Every control lives on the apparatus, in the clear top margin. */}

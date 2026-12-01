@@ -2,7 +2,8 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { MeterFace, Resistor, BatteryCell, Switch } from '@/components/instruments/Instruments';
+import { Lead, MeterFace, Resistor, BatteryCell, Switch } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { ammeterShunt, voltmeterMultiplier } from '@/physics-engine/circuits';
 import { formatQuantity, spokenQuantity, formatNumber } from '@/utils/format';
 import { num, ro } from './_shared';
@@ -10,6 +11,7 @@ import { Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './galvanometer-conversion.meta';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -133,39 +135,80 @@ function Stage({ params, set, control }: StageApi) {
   const shunt = ammeterShunt(g, ig, range);
   const multiplier = voltmeterMultiplier(g, ig, vrange);
   const deflection = mode === 'ammeter' ? measured / range : measured / vrange;
-  const loop = mode === 'ammeter' ? 'M170 180 H660 V360 H170 Z' : 'M170 180 H660 V360 H170 Z';
 
+  // A schematic, not a picture: cell → key → (load or rheostat) on top, and
+  // on the bottom lead the converted meter — G ∥ S, or G + R_V across R.
+  const TOP = 180;
+  const BOT = 350;
+  const LEFT = 170;
+  const RIGHT = 660;
+  const Y = 330; // left node of the bottom element
+  const X = 590; // right node
+  const ammeter = mode === 'ammeter';
+  const E = ammeter ? range * 2 : vrange;
+  const G = g;
+  // Ammeter: I splits between G and S. Voltmeter: V across R drives Ig.
+  const I = ammeter ? measured : measured / 1000; // R is 1 kΩ in voltmeter mode
+  const rp = (G * shunt) / (G + shunt);
+  const iG = ammeter ? (measured * shunt) / (G + shunt) : measured / (G + multiplier);
+  const vY = E; // the + node runs straight to the meter end of the loop
+  const vX = ammeter ? E - measured * rp : E - measured;
+  const mid = ammeter ? vX : vY - iG * G; // between G and R_V
+  const P = potentialScale([E, 0]);
+  const meterAt = ammeter ? { x: 460, y: 285 } : { x: 400, y: 280 };
+  const meterR = 51 * 0.6;
+  const leads: { d: string; v: number; flow: number }[] = [
+    { d: `M242 ${TOP} H${LEFT} V${BOT} H${Y}`, v: vY, flow: I },
+    { d: `M${X} ${BOT} H${RIGHT} V${TOP} H524`, v: vX, flow: I },
+    { d: `M476 ${TOP} H380`, v: 0, flow: I },
+    { d: `M360 ${TOP} H250`, v: 0, flow: I }
+  ];
+  if (ammeter) {
+    leads.push(
+      { d: `M${Y} ${BOT} V${meterAt.y} H${meterAt.x - meterR}`, v: vY, flow: iG },
+      { d: `M${meterAt.x + meterR} ${meterAt.y} H${X} V${BOT}`, v: vX, flow: iG },
+      { d: `M${Y} ${BOT} V362 H436`, v: vY, flow: I - iG },
+      { d: `M484 362 H${X} V${BOT}`, v: vX, flow: I - iG }
+    );
+  } else {
+    leads.push(
+      { d: `M${Y} ${BOT} H436`, v: vY, flow: I - iG },
+      { d: `M484 ${BOT} H${X}`, v: vX, flow: I - iG },
+      { d: `M${Y} ${BOT} V${meterAt.y} H${meterAt.x - meterR}`, v: vY, flow: iG },
+      { d: `M${meterAt.x + meterR} ${meterAt.y} H496`, v: mid, flow: iG },
+      { d: `M544 ${meterAt.y} H${X} V${BOT}`, v: vX, flow: iG }
+    );
+  }
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={90} width={780} height={320} rx={14} />
-      <path d={loop} fill="none" className="lead lead-live" strokeWidth={2.4} />
-      <BatteryCell x={170} y={270} emf={mode === 'ammeter' ? range * 2 : vrange} live label="E" />
-      {mode === 'ammeter' ? (
+      <BatteryCell x={250} y={TOP} emf={E} live label="E" />
+      <Switch x={370} y={TOP} closed live label="K" />
+      {ammeter ? (
         <>
-          <Resistor x={400} y={180} value="load" label="R_L" live />
-          <g transform="translate(430 290)">
-            <Resistor x={0} y={0} value={`${formatQuantity(shunt, 'Ω', 3)}`} label="S" live />
-          </g>
-          <g transform="translate(560 290)">
-            <MeterFace scale={0.66} deflection={Math.min(deflection, 1)} symbol="A" zeroCentre value={`${measured.toFixed(2)} A`} />
-            <text y={64} textAnchor="middle" fontSize={9.5} fill="#8497ad">shunt in parallel · G = {g.toFixed(0)} Ω</text>
-          </g>
-          <Switch x={250} y={360} closed live label="K" />
+          <Resistor x={500} y={TOP} value="load" label="R_L" live />
+          {/* The converted ammeter: galvanometer and shunt side by side. */}
+          <rect x={Y - 18} y={meterAt.y - 44} width={X - Y + 36} height={128} rx={8} fill="none" stroke="#25d0ee" strokeDasharray="4 5" opacity={0.55} />
+          <MeterFace x={meterAt.x} y={meterAt.y} scale={0.6} deflection={Math.min(deflection, 1)} symbol="G" zeroCentre value={`${measured.toFixed(2)} A`} />
+          <Resistor x={460} y={362} value={formatQuantity(shunt, 'Ω', 3)} label="S" live />
+          <text x={X} y={meterAt.y - 52} textAnchor="end" fontSize={10} fill="#8497ad">ammeter = G ∥ S · G = {g.toFixed(0)} Ω</text>
         </>
       ) : (
         <>
-          <Resistor x={400} y={180} value="source divider" label="R" live />
-          <g transform="translate(430 290)">
-            <Resistor x={0} y={0} value={`${formatQuantity(multiplier, 'Ω', 3)}`} label="R_V" live />
-          </g>
-          <g transform="translate(560 290)">
-            <MeterFace scale={0.66} deflection={Math.min(deflection, 1)} symbol="V" zeroCentre value={`${measured.toFixed(2)} V`} />
-            <text y={64} textAnchor="middle" fontSize={9.5} fill="#8497ad">multiplier in series · G = {g.toFixed(0)} Ω</text>
-          </g>
-          <Switch x={250} y={360} closed live label="K" />
+          <Resistor x={500} y={TOP} value="rheostat" label="Rh" live />
+          <Resistor x={460} y={BOT} value="1 kΩ" label="R" live />
+          {/* The converted voltmeter: galvanometer and multiplier in series, across R. */}
+          <rect x={Y + 12} y={meterAt.y - 40} width={X - Y - 24} height={80} rx={8} fill="none" stroke="#25d0ee" strokeDasharray="4 5" opacity={0.55} />
+          <MeterFace x={meterAt.x} y={meterAt.y} scale={0.6} deflection={Math.min(deflection, 1)} symbol="G" zeroCentre value={`${measured.toFixed(2)} V`} />
+          <Resistor x={520} y={meterAt.y} value={formatQuantity(multiplier, 'Ω', 3)} label="R_V" live />
+          <text x={X} y={meterAt.y - 52} textAnchor="end" fontSize={10} fill="#8497ad">voltmeter = G + R_V · G = {g.toFixed(0)} Ω</text>
         </>
       )}
+      {leads.map((l, k) => (
+        <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-12} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <PotentialKey x={36} y={112} id="gc-potential" />
       <text x={410} y={118} textAnchor="middle" fontSize={12.5} fill="#eaf1f8" fontWeight={600}>
         {mode === 'ammeter'
           ? `Ammeter · S = ${formatQuantity(shunt, 'Ω', 4)} · range ${range.toFixed(1)} A`
@@ -183,7 +226,9 @@ function Stage({ params, set, control }: StageApi) {
         radius={18}
         label="Desired range — turn the selector"
       />
-        </svg>
+        
+      <text x={804} y={458} textAnchor="end" fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+    </svg>
   );
 }
 
