@@ -175,7 +175,8 @@ function Stage({ params, set, control }: StageApi) {
   const m = model(params);
   const scale = 640 / 90; // pixels per centimetre across the ±45 cm sweep
   const centreX = 410;
-  const axisY = 250;
+  const axisY = 236;
+  const TABLE = 322;
   const halfPx = (m.lengthCm / 2) * scale;
   const probeX = centreX + m.probeCm * scale;
   const radiusPx = Math.max(m.radiusCm * scale, 6);
@@ -184,12 +185,33 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <rect x={0} y={0} width={820} height={470} fill="#0a1019" />
+      <rect x={0} y={TABLE} width={820} height={160} fill="url(#lab-bench)" />
+      <rect x={0} y={TABLE} width={820} height={3} fill="#7d93aa" opacity={0.6} />
+      {/* Wooden cradles carrying the former. */}
+      {[-1, 1].map((sd) => (
+        <g key={`st${sd}`}>
+          <ellipse cx={centreX + sd * (halfPx - 20)} cy={TABLE + 8} rx={30} ry={5} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+          <path d={`M${centreX + sd * (halfPx - 20) - 26} ${TABLE + 3} L${centreX + sd * (halfPx - 20) - 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 26} ${TABLE + 3} Z`} fill="url(#lab-wood)" stroke="#2b1a0c" />
+        </g>
+      ))}
       <text x={410} y={38} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
         Solenoid · N = {m.turns.toFixed(0)} · L = {m.lengthCm.toFixed(1)} cm · I = {m.current.toFixed(2)} A
       </text>
 
       <line x1={40} y1={axisY} x2={780} y2={axisY} className="dim-line" />
       <SolenoidSvg x={centreX - halfPx} y={axisY} length={halfPx * 2} radius={radiusPx} turns={Math.round(m.lengthCm / 1.6)} live={live} />
+
+      {/* Return lines: the field closes outside the winding and is much weaker there. */}
+      {live
+        ? [1, 2].flatMap((k) => [-1, 1].map((sd) => (
+            <path
+              key={`ret${k}${sd}`}
+              d={`M${centreX + halfPx + 8} ${axisY + sd * 4} C${centreX + halfPx + 70 * k} ${axisY + sd * 62 * k} ${centreX - halfPx - 70 * k} ${axisY + sd * 62 * k} ${centreX - halfPx - 8} ${axisY + sd * 4}`}
+              fill="none" stroke="#7dd3fc" strokeWidth={1.2} strokeDasharray="4 4" opacity={0.4 / k + 0.15}
+            />
+          )))
+        : null}
 
       {/* Field lines inside the winding, spaced by the strength of the field. */}
       {live
@@ -213,11 +235,11 @@ function Stage({ params, set, control }: StageApi) {
         <line x1={0} y1={-radiusPx - 46} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
         <rect x={-11} y={-radiusPx - 62} width={22} height={18} rx={3} fill="#1d2836" stroke="#ffc65c" strokeWidth={1.2} />
         <circle r={3.4} fill="#ffc65c" className="stage-pin" />
-        <text y={-radiusPx - 68} textAnchor="middle" fontSize={9.5} fill="#ffc65c">
+        <text y={-radiusPx - 68} textAnchor="middle" fontSize={12} fill="#ffc65c">
           Hall probe
         </text>
       </g>
-      <text x={probeX} y={axisY + 26} textAnchor="middle" fontSize={10} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+      <text x={probeX} y={TABLE + 34} textAnchor="middle" fontSize={13} fill="#ffc65c" fontFamily="ui-monospace, monospace">
         x = {m.probeCm.toFixed(1)} cm · B = {formatQuantity(m.exact, 'T', 3)}
       </text>
 
@@ -226,7 +248,7 @@ function Stage({ params, set, control }: StageApi) {
         <line key={s} x1={centreX + s * halfPx} y1={axisY - radiusPx - 12} x2={centreX + s * halfPx} y2={axisY + radiusPx + 12} stroke="#5e7189" strokeWidth={1} strokeDasharray="3 3" />
       ))}
 
-      <text x={410} y={440} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={452} textAnchor="middle" fontSize={13} fill="#5e7189">
         B = µ₀nI = {formatQuantity(m.ideal, 'T', 3)} · exact centre {formatQuantity(m.centre, 'T', 3)} · n = {m.n.toFixed(0)} m⁻¹
       </text>
 
@@ -240,7 +262,7 @@ function Stage({ params, set, control }: StageApi) {
         params={params}
         onChange={set}
         x={centreX - 45 * scale}
-        y={axisY + 62}
+        y={TABLE + 62}
         length={90 * scale}
         mapping={{ toValue: (dx) => dx / scale, invert: (x) => centreX + x * scale }}
         label="Hall probe — drag it along the axis of the solenoid"
