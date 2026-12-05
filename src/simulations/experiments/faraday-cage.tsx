@@ -150,30 +150,56 @@ function Stage({ params, set, control }: StageApi) {
   const freq = num(params, 'freq', 1e6);
   const thickness = num(params, 'thickness', 0.5);
   const hole = num(params, 'hole', 5);
-  const eIn = eExt * 1000 * cageLeak(params);
+  const leak = cageLeak(params);
+  const eIn = eExt * 1000 * leak;
   const r = 120;
   // Hole size sets the mesh pitch on the drawing, so the aperture term is visible.
   const pitch = 6 + hole * 1.4;
   const cells = Math.max(12, Math.round((2 * Math.PI * r) / pitch));
-  const gapFrac = Math.min(0.72, hole / (hole + 3));
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      {Array.from({ length: 14 }, (_, i) => (
-        <line key={i} x1={40 + i * 54} y1={40} x2={40 + i * 54} y2={440} stroke="#7dd3fc" strokeWidth={1.4} markerEnd="url(#lab-arrow-blue)" opacity={0.4} />
-      ))}
+      <text x={400} y={16} textAnchor="middle" fontSize={11} fill="#8497ad" letterSpacing={1}>
+        CROSS-SECTION THROUGH THE CENTRE OF THE CAGE
+      </text>
+      <circle cx={400} cy={240} r={r - 14} fill="#0b121c" opacity={0.45} />
+      {/* External field, uniform and downward. Outside the shell the lines end on the
+          induced negative charge at the top and restart from the positive charge at the bottom. */}
+      {Array.from({ length: 9 }, (_, i) => {
+        const dx = -240 + i * 60;
+        const x = 400 + dx;
+        const h = Math.abs(dx) < r ? Math.sqrt(r * r - dx * dx) : 0;
+        const stroke = { stroke: '#7dd3fc', strokeWidth: 1.4, markerEnd: 'url(#lab-arrow-blue)' } as const;
+        return h === 0 ? (
+          <line key={i} x1={x} y1={46} x2={x} y2={436} opacity={0.4} {...stroke} />
+        ) : (
+          <g key={i}>
+            <line x1={x} y1={46} x2={x} y2={240 - h - 14} opacity={0.5} {...stroke} />
+            <line x1={x} y1={240 + h + 14} x2={x} y2={436} opacity={0.5} {...stroke} />
+            {/* Whatever reaches the cavity: faint when the shell works, bright when it leaks. */}
+            {Math.abs(dx) < r - 24 && leak > 1e-3 ? (
+              <line x1={x} y1={240 - h + 20} x2={x} y2={240 + h - 20} strokeDasharray="4 4" opacity={Math.min(0.9, 0.15 + 0.75 * leak)} {...stroke} />
+            ) : null}
+          </g>
+        );
+      })}
+      {/* Induced surface charge: negative where the field enters, positive where it leaves. */}
+      {[-60, -40, -20, 0, 20, 40, 60].map((deg) => {
+        const t = (deg * Math.PI) / 180;
+        return (
+          <g key={deg} fontSize={30} fontWeight={700} textAnchor="middle">
+            <text x={400 + (r + 20) * Math.sin(t)} y={240 - (r + 20) * Math.cos(t) + 5} fill="#ff6b7d">−</text>
+            <text x={400 + (r + 20) * Math.sin(t)} y={240 + (r + 20) * Math.cos(t) + 5} fill="#7dd3fc">+</text>
+          </g>
+        );
+      })}
+      {/* The shell cut open: each dot is a wire of the mesh sectioned, its size set by the thickness. */}
       <g>
         {Array.from({ length: cells }, (_, i) => {
-          const a0 = (i / cells) * Math.PI * 2;
-          const a1 = a0 + ((Math.PI * 2) / cells) * (1 - gapFrac);
-          const x0 = 400 + r * Math.cos(a0);
-          const y0 = 240 + r * Math.sin(a0);
-          const x1 = 400 + r * Math.cos(a1);
-          const y1 = 240 + r * Math.sin(a1);
-          return <path key={i} d={`M${x0} ${y0} L${x1} ${y1}`} stroke="url(#lab-metal)" strokeWidth={Math.max(thickness * 4, 3)} strokeLinecap="round" />;
+          const a0 = ((i + 0.5) / cells) * Math.PI * 2;
+          return <circle key={i} cx={400 + r * Math.cos(a0)} cy={240 + r * Math.sin(a0)} r={Math.min(Math.max(2.5 + thickness * 2.2, 3), pitch / 2 - 0.5)} fill="url(#lab-metal)" stroke="#2a3446" strokeWidth={0.6} />;
         })}
       </g>
-      <circle cx={400} cy={240} r={r - 26} fill="#0b121c" opacity={0.55} />
       <text x={400} y={228} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
         E inside
       </text>
@@ -183,7 +209,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={270} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
         {formatQuantity(freq, 'Hz', 3)}
       </text>
-      <text x={400} y={54} textAnchor="middle" fontSize={12} fill="#8497ad">
+      <text x={400} y={34} textAnchor="middle" fontSize={12} fill="#8497ad">
         External field E₀ = {eExt.toFixed(0)} kV/m
       </text>
       <text x={400} y={440} textAnchor="middle" fontSize={11} fill="#8497ad">
