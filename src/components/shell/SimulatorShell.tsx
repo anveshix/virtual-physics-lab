@@ -134,6 +134,30 @@ export function SimulatorShell({
   onClearNotebook,
 }: SimulatorShellProps) {
   const [tab, setTab] = useState<Tab>("theory");
+  // Smart-board use: the side panel can be folded away, and Show mode fills the
+  // whole screen with the apparatus (full screen where the browser allows it).
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [show, setShow] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el) return;
+    if (show) {
+      // The stage is sized to the drawing's own aspect ratio, so nothing is cropped.
+      const vb = el.querySelector<SVGSVGElement>(".viewport-stage > svg")?.viewBox.baseVal;
+      if (vb && vb.height > 0) el.style.setProperty("--stage-aspect", String(vb.width / vb.height));
+      el.requestFullscreen?.().catch(() => undefined);
+    } else if (document.fullscreenElement) {
+      void document.exitFullscreen?.();
+    }
+  }, [show]);
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setShow(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
   const { unitLabel } = useLocalized();
   const info = unitInfo(definition.unit);
 
@@ -166,7 +190,8 @@ export function SimulatorShell({
 
   return (
     <article
-      className="simulator"
+      ref={articleRef}
+      className={`simulator${show ? " is-show" : ""}`}
       style={{ "--accent": info?.accent ?? "#25d0ee" } as CSSProperties}
     >
       <header className="sim-head page">
@@ -194,6 +219,22 @@ export function SimulatorShell({
             <Chip tone="ghost">{definition.difficulty}</Chip>
             <button
               type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => setShow(true)}
+              aria-label="Show mode: fill the screen with the apparatus"
+            >
+              Show mode
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-ghost"
+              onClick={() => setPanelOpen((o) => !o)}
+              aria-expanded={panelOpen}
+            >
+              {panelOpen ? "Hide panel" : "Show panel"}
+            </button>
+            <button
+              type="button"
               className="btn btn-sm btn-ghost"
               onClick={lab.reset}
               disabled={!lab.dirty}
@@ -204,7 +245,21 @@ export function SimulatorShell({
         </div>
       </header>
 
-      <div className="page sim-grid">
+      {show ? (
+        <div className="show-bar">
+          <strong>{definition.title}</strong>
+          <span>
+            <button type="button" className="btn btn-sm btn-ghost" onClick={() => setPanelOpen((o) => !o)} aria-expanded={panelOpen}>
+              {panelOpen ? "Hide readings" : "Show readings"}
+            </button>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => setShow(false)}>
+              Exit show mode
+            </button>
+          </span>
+        </div>
+      ) : null}
+
+      <div className={`page sim-grid${panelOpen ? "" : " panel-closed"}`}>
         <div className="sim-main">
           <Viewport
             overlay={overlay}
