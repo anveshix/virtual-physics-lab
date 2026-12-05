@@ -216,7 +216,7 @@ function Stage({ params, set, control }: StageApi) {
         <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-9} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <text x={447} y={154} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">B</text>
-      <PotentialKey x={36} y={410} id="rsp-potential" />
+      <PotentialKey x={62} y={412} id="rsp-potential" />
 
       <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         R/S = l/(100−l) → {m.measuredR.toFixed(3)}/{m.known.toFixed(1)} · R₁ = {m.r1.toFixed(1)} Ω · R₂ = {m.r2.toFixed(1)} Ω

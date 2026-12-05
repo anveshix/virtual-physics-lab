@@ -588,14 +588,24 @@ export function MetreBridgeWire({
   const f = Math.max(0, Math.min(100, jockeyCm)) / 100;
   return (
     <g className="metre-bridge">
-      <line x1={x} y1={y} x2={x + length} y2={y} stroke="#c79a4d" strokeWidth={3.2} />
+      {/* Boxwood board with a metre rule, copper end strips and binding posts. */}
+      <rect x={x - 22} y={y - 17} width={length + 44} height={50} rx={5} fill="url(#lab-wood)" stroke="#2b1a0c" />
+      <rect x={x - 6} y={y + 2} width={length + 12} height={16} rx={2} fill="#f0e2bd" opacity={0.92} />
+      {[0, 1].map((k) => (
+        <g key={k}>
+          <rect x={k === 0 ? x - 20 : x + length + 4} y={y - 12} width={16} height={36} rx={2} fill="url(#lab-copper)" stroke="#5a3210" />
+          <circle cx={k === 0 ? x - 12 : x + length + 12} cy={y - 4} r={4.5} fill="url(#lab-brass)" stroke="#6f5320" />
+        </g>
+      ))}
+      <line x1={x} y1={y} x2={x + length} y2={y} stroke="#b8b8b8" strokeWidth={3.2} />
+      <line x1={x} y1={y - 1} x2={x + length} y2={y - 1} stroke="#fff" strokeWidth={0.8} opacity={0.6} />
       {showScale
         ? Array.from({ length: 21 }, (_, i) => {
             const px = x + (i / 20) * length;
             const major = i % 5 === 0;
             return (
               <g key={i}>
-                <line x1={px} y1={y + 4} x2={px} y2={y + (major ? 14 : 9)} stroke="#5e7189" strokeWidth={major ? 1.4 : 0.8} />
+                <line x1={px} y1={y + 4} x2={px} y2={y + (major ? 14 : 9)} stroke="#2b1a0c" strokeWidth={major ? 1.4 : 0.8} />
                 {major ? (
                   <text x={px} y={y + 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
                     {i * 5}
@@ -606,8 +616,9 @@ export function MetreBridgeWire({
           })
         : null}
       <g transform={`translate(${x + f * length} ${y})`}>
-        <line x1={0} y1={-26} x2={0} y2={0} stroke={live ? '#25d0ee' : '#8497ad'} strokeWidth={2} />
-        <path d="M -6 -26 L 6 -26 L 0 -14 Z" fill={live ? '#25d0ee' : '#8497ad'} />
+        <rect x={-6} y={-30} width={12} height={20} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
+        <path d="M -3 -10 L 3 -10 L 0 0 Z" fill="#d9dee5" stroke="#6f7886" strokeWidth={0.6} />
+        <circle cx={0} cy={-34} r={3.5} fill={live ? '#25d0ee' : '#8497ad'} />
       </g>
     </g>
   );

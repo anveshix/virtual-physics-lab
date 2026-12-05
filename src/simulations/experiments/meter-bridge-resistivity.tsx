@@ -119,6 +119,9 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 900 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <rect x={0} y={0} width={900} height={460} fill="#0a1019" />
+      <rect x={0} y={318} width={900} height={142} fill="url(#lab-bench)" />
+      <rect x={0} y={318} width={900} height={3} fill="#7d93aa" opacity={0.6} />
       <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eaf1f8" fontWeight={600}>
         Metre bridge · resistance and resistivity of a wire
       </text>
