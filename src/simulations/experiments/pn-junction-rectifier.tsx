@@ -235,7 +235,7 @@ function Stage({ params, set, control }: StageApi) {
         V_out = {out.toFixed(2)} V {on ? '' : '· diode blocks'}
       </text>
 
-      <PotentialKey x={20} y={322} id="rect-potential" />
+      <PotentialKey x={60} y={314} id="rect-potential" />
       <StageSegmented
         spec={INSTANT}
         params={{ instant }}
@@ -254,15 +254,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Input peak amplitude"
       />
     
-      <text x={210} y={200} style={{ fontSize: 12.5 }} fill="#4a5b6e">
-        {FLOW_DISCLOSURE.slice(0, 38)}
-      </text>
-      <text x={210} y={212} style={{ fontSize: 12.5 }} fill="#4a5b6e">
-        {FLOW_DISCLOSURE.slice(38, 69)}
-      </text>
-      <text x={210} y={224} style={{ fontSize: 12.5 }} fill="#4a5b6e">
-        {FLOW_DISCLOSURE.slice(69)}
-      </text>
+      <text x={14} y={335} style={{ fontSize: 10.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

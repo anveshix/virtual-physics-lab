@@ -198,8 +198,13 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       {/* Bath, with its colour driven by the temperature. */}
-      <rect x={300} y={250} width={220} height={130} rx={6} fill="#0b1119" stroke="#3a5069" strokeWidth={1.4} />
-      <rect x={306} y={262} width={208} height={112} rx={4} fill={bathColour} opacity={0.45} />
+      {/* Hot plate under a glass beaker of oil; the oil colour follows the temperature. */}
+      <rect x={284} y={372} width={252} height={16} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={296} y={376} width={228} height={4} rx={2} fill={`rgb(${Math.round(70 + hot * 185)}, ${Math.round(60 + hot * 20)}, 50)`} style={{ filter: hot > 0.15 ? `drop-shadow(0 0 ${4 + hot * 8}px #ff7a3d)` : undefined }} />
+      <rect x={300} y={250} width={220} height={124} rx={8} fill="url(#lab-glass)" opacity={0.4} stroke="#bfe6f7" strokeOpacity={0.7} strokeWidth={1.6} />
+      <rect x={304} y={268} width={212} height={102} rx={5} fill={bathColour} opacity={0.62} />
+      <rect x={304} y={266} width={212} height={4} fill="#fff" opacity={0.25} />
+      <rect x={310} y={256} width={5} height={110} rx={2.5} fill="#fff" opacity={0.22} />
       <g transform="translate(410 316)">
         <Resistor value={`${m.resistance.toFixed(2)} Ω`} label={m.sample.label} live={live} />
       </g>
@@ -218,10 +223,10 @@ function Stage({ params, set, control }: StageApi) {
         <rect x={-5} y={0} width={10} height={122} rx={5} fill="#0b1119" stroke="#8497ad" strokeWidth={1} />
         <rect x={-3} y={122 - 118 * (m.tempC / 200)} width={6} height={118 * (m.tempC / 200)} fill="#ff6b7d" />
         <circle cx={0} cy={128} r={8} fill="#ff6b7d" />
-        <text x={14} y={12} style={{ fontSize: 12.5 }} fill="#8497ad">{m.tempC.toFixed(0)} °C</text>
+        <text x={26} y={74} style={{ fontSize: 14 }} fill="#ffb3bd" stroke="#0b1119" strokeWidth={3} paintOrder="stroke">{m.tempC.toFixed(0)} °C</text>
       </g>
 
-      <PotentialKey x={36} y={402} id="rt-potential" />
+      <PotentialKey x={560} y={402} id="rt-potential" />
 
       <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         R₀ = {m.r0.toFixed(2)} Ω at 20 °C → R = {m.resistance.toFixed(3)} Ω at {m.tempC.toFixed(0)} °C · {Number.isFinite(m.alphaMeasured) ? `α = ${(m.alphaMeasured * 1000).toFixed(3)} ×10⁻³ °C⁻¹` : 'change the temperature to measure α'}
