@@ -246,7 +246,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={446} textAnchor="middle" style={{ fontSize: 12 }} fill="#8fa3b8">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
-      <text x={400} y={466} textAnchor="middle" fontSize={10} fill="#5e7189" fontFamily="ui-monospace, monospace">
+      <text x={400} y={466} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189" fontFamily="ui-monospace, monospace">
         ε₀ = {formatNumber(CONSTANTS.EPSILON_0, 4)} F/m
       </text>
       {/* The plate separation dial and the battery link sit with the capacitor. */}

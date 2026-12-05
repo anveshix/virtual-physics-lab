@@ -176,7 +176,7 @@ function Stage({ params, set, control }: StageApi) {
         <Switch x={470} y={0} closed={current > 0} live={current > 0} label="K" />
         <polyline points="496,0 500,0 500,-50" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />
       </g>
-      <text x={400} y={452} textAnchor="middle" fontSize={11} fill="#8fa3b8">
+      <text x={400} y={452} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fa3b8">
         Fleming’s left-hand rule · F = BIL sin θ
       </text>
       {/* The commutator switch that reverses the current through the wire. */}

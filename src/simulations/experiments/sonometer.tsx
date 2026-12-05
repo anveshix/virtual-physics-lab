@@ -183,7 +183,7 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={20} y={140} width={780} height={250} rx={14} />
 
-      <text x={410} y={122} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={122} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Sonometer · steel wire driven by an electromagnet on {MAINS_HZ} Hz mains
       </text>
 
@@ -215,14 +215,14 @@ function Stage({ params, set, control }: StageApi) {
         </g>
       ))}
       <line x1={x0} y1={wireY + 26} x2={bridgeX} y2={wireY + 26} className="dim-line" />
-      <text x={(x0 + bridgeX) / 2} y={wireY + 42} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+      <text x={(x0 + bridgeX) / 2} y={wireY + 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         l = {m.lengthCm.toFixed(1)} cm
       </text>
 
       {/* Electromagnet over the middle of the vibrating segment. */}
       <g transform={`translate(${(x0 + bridgeX) / 2} ${wireY - 62})`}>
         <rect x={-26} y={-18} width={52} height={30} rx={4} fill="#1d2836" stroke={m.magnet ? '#25d0ee' : '#3a5069'} strokeWidth={1.4} />
-        <text y={2} textAnchor="middle" fontSize={9.5} fill={m.magnet ? '#25d0ee' : '#5e7189'}>
+        <text y={2} textAnchor="middle" style={{ fontSize: 12.5 }} fill={m.magnet ? '#25d0ee' : '#5e7189'}>
           {m.magnet ? '~ 50 Hz' : 'off'}
         </text>
         <line x1={-10} y1={12} x2={-10} y2={30} stroke="#94a8bd" strokeWidth={3} />
@@ -238,11 +238,11 @@ function Stage({ params, set, control }: StageApi) {
       <circle cx={760} cy={wireY} r={16} fill="none" stroke="#94a8bd" strokeWidth={3} />
       <line x1={776} y1={wireY} x2={776} y2={wireY + 70} stroke="#94a8bd" strokeWidth={1.6} />
       <rect x={764} y={wireY + 70} width={24} height={10 + m.mass * 6} rx={2} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1} />
-      <text x={776} y={wireY + 96 + m.mass * 6} textAnchor="middle" fontSize={10} fill="#8497ad">
+      <text x={776} y={wireY + 96 + m.mass * 6} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         {m.mass.toFixed(1)} kg
       </text>
 
-      <text x={410} y={412} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={412} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         f = (1/2l)√(T/µ) = {m.wireFrequency.toFixed(1)} Hz → ν = f/2 = {m.mains.toFixed(2)} Hz
       </text>
 

@@ -122,11 +122,11 @@ export function MeterFace({
         <circle cy={7} r={2.6} fill="#7c2018" />
       </g>
       <circle r={4} fill="url(#lab-bezel)" stroke="#1c2836" strokeWidth={0.8} className="stage-pin" />
-      <text y={-14} textAnchor="middle" fontSize={15} fontWeight={700} fill="#1c2836">
+      <text y={-14} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={700} fill="#1c2836">
         {symbol}
       </text>
       {value ? (
-        <text y={R - 8} textAnchor="middle" fontSize={10} fill="#1c2836" fontFamily="ui-monospace, monospace">
+        <text y={R - 8} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1c2836" fontFamily="ui-monospace, monospace">
           {value}
         </text>
       ) : null}
@@ -137,7 +137,7 @@ export function MeterFace({
         opacity={0.2}
       />
       {label ? (
-        <text y={R + 28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={R + 28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -180,12 +180,12 @@ export function Resistor({ x = 0, y = 0, value, label, live }: ResistorProps) {
       <rect x={13} y={-8} width={3.4} height={16} fill="#c9a24a" />
       <rect x={-18} y={-6} width={36} height={3} rx={1.5} fill="#fff" opacity={0.35} />
       {label ? (
-        <text y={-16} textAnchor="middle" fontSize={11} fill="#b9c7d8">
+        <text y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#b9c7d8">
           {label}
         </text>
       ) : null}
       {value !== undefined ? (
-        <text y={25} textAnchor="middle" fontSize={10.5} fill="#eaf1f8" fontFamily="ui-monospace, monospace">
+        <text y={25} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">
           {typeof value === 'number' ? `${value} Ω` : value}
         </text>
       ) : null}
@@ -221,7 +221,7 @@ export function Rheostat({
         <path d="M -4 -9 L 4 -9 L 0 -3 Z" fill="#25d0ee" className="stage-pin" />
       </g>
       {label ? (
-        <text y={28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -249,10 +249,10 @@ export function BatteryCell({
       <rect x={left} y={-13} width={w} height={26} rx={4} fill="url(#lab-cell)" stroke="#05080c" strokeWidth={1} />
       <rect x={left} y={-13} width={Math.min(w * 0.38, 18)} height={26} rx={4} fill="url(#lab-brass)" opacity={0.85} />
       <rect x={left + 3} y={-11} width={w - 6} height={5} rx={2.5} fill="#fff" opacity={0.2} />
-      <text x={left + 6} y={4} fontSize={12} fontWeight={800} fill="#2b1e06" textAnchor="middle">+</text>
-      <text x={18 - 6} y={4} fontSize={13} fontWeight={800} fill="#cfdcea" textAnchor="middle">−</text>
+      <text x={left + 6} y={4} style={{ fontSize: 12 }} fontWeight={800} fill="#2b1e06" textAnchor="middle">+</text>
+      <text x={18 - 6} y={4} style={{ fontSize: 13 }} fontWeight={800} fill="#cfdcea" textAnchor="middle">−</text>
       {label ? (
-        <text y={32} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={32} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
           {emf !== undefined ? ` = ${emf.toFixed(2)} V` : ''}
         </text>
@@ -287,7 +287,7 @@ export function Switch({
       </g>
       {closed ? <circle cx={-12} cy={0} r={1.4} fill="#45d68b" /> : null}
       {label ? (
-        <text y={28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -323,7 +323,7 @@ export function TwoWayKey({
       ))}
       <circle cx={o.x} cy={o.y} r={4} fill="#cfdcea" stroke="#45d68b" strokeWidth={1.2} />
       {label && labelAt ? (
-        <text x={labelAt.x} y={labelAt.y} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text x={labelAt.x} y={labelAt.y} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -398,7 +398,7 @@ export function AngleArc({
           x={centre.x + Math.cos(mid) * (radius + 14)}
           y={centre.y + Math.sin(mid) * (radius + 14) + 4}
           textAnchor="middle"
-          fontSize={10.5}
+          style={{ fontSize: 12.5 }}
           fill={color}
         >
           {label}
@@ -426,7 +426,7 @@ export function LensSvg({
     <g className="optic">
       <path d={d} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.4} />
       {label ? (
-        <text x={x} y={y + h + 18} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -453,7 +453,7 @@ export function MirrorSvg({
       <path d={d} fill="none" stroke="#cfdcea" strokeWidth={3} />
       <path d={d} fill="none" stroke="#5e7189" strokeWidth={9} transform={`translate(${dir * -5} 0)`} opacity={0.55} />
       {label ? (
-        <text x={x} y={y + h + 18} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -503,10 +503,10 @@ export function CoilLoop({
       <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#7a4219" strokeWidth={5} />
       <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="url(#lab-copper)" strokeWidth={3.4} />
       {live ? <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#25d0ee" strokeWidth={1} opacity={0.8} /> : null}
-      <text y={-radius - 10} textAnchor="middle" fontSize={10} fill="#8497ad">
+      <text y={-radius - 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         N = {turns}
       </text>
-      <text y={radius + 18} textAnchor="middle" fontSize={10} fill={live ? '#25d0ee' : '#5e7189'}>
+      <text y={radius + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill={live ? '#25d0ee' : '#5e7189'}>
         {direction > 0 ? '⊙ out of page' : '⊗ into page'}
       </text>
     </g>
@@ -566,7 +566,7 @@ export function ChargeGlyph({
         {positive ? '+' : '−'}
       </text>
       {label ? (
-        <text y={radius + 16} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={radius + 16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -597,7 +597,7 @@ export function MetreBridgeWire({
               <g key={i}>
                 <line x1={px} y1={y + 4} x2={px} y2={y + (major ? 14 : 9)} stroke="#5e7189" strokeWidth={major ? 1.4 : 0.8} />
                 {major ? (
-                  <text x={px} y={y + 42} textAnchor="middle" fontSize={9} fill="#8497ad">
+                  <text x={px} y={y + 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
                     {i * 5}
                   </text>
                 ) : null}

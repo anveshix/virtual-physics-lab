@@ -160,7 +160,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Concave mirror {m.filled ? `holding ${m.liquid.label.toLowerCase()}` : '· dry'} · R = {m.radius.toFixed(1)} cm
       </text>
 
@@ -177,12 +177,12 @@ function Stage({ params, set, control }: StageApi) {
           strokeWidth={1}
         />
       ) : null}
-      <text x={520} y={poleY + 6} fontSize={10} fill="#8497ad">pole P</text>
+      <text x={520} y={poleY + 6} style={{ fontSize: 12.5 }} fill="#8497ad">pole P</text>
 
       {/* Needle and its image. */}
       <line x1={410} y1={needleY} x2={410} y2={needleY + 30} stroke="#45d68b" strokeWidth={2.6} />
       <path d={`M 405 ${needleY + 8} L 410 ${needleY} L 415 ${needleY + 8} Z`} fill="#45d68b" />
-      <text x={424} y={needleY + 6} fontSize={10} fill="#45d68b">needle</text>
+      <text x={424} y={needleY + 6} style={{ fontSize: 12.5 }} fill="#45d68b">needle</text>
 
       <g opacity={coincident ? 1 : 0.55}>
         <line
@@ -194,7 +194,7 @@ function Stage({ params, set, control }: StageApi) {
           strokeWidth={2.2}
           strokeDasharray="5 3"
         />
-        <text x={coincident ? 396 : 456} y={poleY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} fontSize={10} fill={coincident ? '#ffc65c' : '#ff6b7d'}>
+        <text x={coincident ? 396 : 456} y={poleY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} style={{ fontSize: 12.5 }} fill={coincident ? '#ffc65c' : '#ff6b7d'}>
           image
         </text>
       </g>
@@ -207,11 +207,11 @@ function Stage({ params, set, control }: StageApi) {
         : null}
 
       <line x1={648} y1={poleY} x2={648} y2={poleY - 48 * scale} className="dim-line" />
-      <text x={656} y={poleY - (m.needle * scale) / 2} fontSize={10} fill="#8497ad">
+      <text x={656} y={poleY - (m.needle * scale) / 2} style={{ fontSize: 12.5 }} fill="#8497ad">
         {m.filled ? 'h' : 'R'} = {m.needle.toFixed(2)} cm
       </text>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         n = R/h = {m.radius.toFixed(2)}/{(m.radius / m.liquid.n).toFixed(2)} = {(m.liquid.n).toFixed(4)} for {m.liquid.label.toLowerCase()}
       </text>
 

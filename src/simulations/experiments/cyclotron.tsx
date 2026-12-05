@@ -349,16 +349,16 @@ function Stage({ params, set, control }: StageApi) {
         strokeDashoffset={reduced ? 0 : total}
       />
       <circle ref={dotRef} cx={exit.x} cy={exit.y} r={6} fill="#ffd257" style={{ filter: 'drop-shadow(0 0 8px #ffd25799)' }} />
-      <text x={exit.x} y={exit.y + (exit.y < CYC.cy ? -10 : 18)} fontSize={9.5} textAnchor="middle" className="label-mono">to target</text>
+      <text x={exit.x} y={exit.y + (exit.y < CYC.cy ? -10 : 18)} style={{ fontSize: 12.5 }} textAnchor="middle" className="label-mono">to target</text>
 
       {/* The RF oscillator drives the two dees. */}
       <path d={`M${CYC.cx - CYC.gap / 2 - 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30} M${CYC.cx + CYC.gap / 2 + 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30}`} className="lead" stroke="#8497ad" />
-      <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" fontSize={9.5} className="label-mono">RF {(f / 1e6).toFixed(2)} MHz</text>
+      <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">RF {(f / 1e6).toFixed(2)} MHz</text>
 
       <text x={410} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {p.label} · f = {(f / 1e6).toFixed(3)} MHz · gap voltage {(vGap / 1000).toFixed(0)} kV
       </text>
-      <text x={410} y={48} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={48} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         B = {b.toFixed(2)} T · R = {rDeeCm.toFixed(0)} cm · K max = {(jToEv(eMax) / 1e6).toFixed(2)} MeV
       </text>
       <text x={612} y={226} style={{ fontSize: 12 }} fill="#a9bbcf">

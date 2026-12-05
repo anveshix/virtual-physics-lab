@@ -275,7 +275,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={40} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Prism · A = {m.apex.toFixed(0)}° · i = {m.i.toFixed(1)}° · δ = {Number.isFinite(m.deviation) ? `${m.deviation.toFixed(2)}°` : 'TIR'}
       </text>
 
@@ -315,7 +315,7 @@ function Stage({ params, set, control }: StageApi) {
           <Ray from={line.inside.from} to={line.inside.to} color={line.colour} width={1.6} />
           {line.out ? <Ray from={line.out.from} to={line.out.to} color={line.colour} width={1.8} /> : null}
           {line.tir ? (
-            <text x={line.inside.to.x + 10} y={line.inside.to.y} fontSize={9.5} fill="#ff6b7d">
+            <text x={line.inside.to.x + 10} y={line.inside.to.y} style={{ fontSize: 12.5 }} fill="#ff6b7d">
               TIR
             </text>
           ) : null}
@@ -323,11 +323,11 @@ function Stage({ params, set, control }: StageApi) {
       ))}
 
       <AngleArc centre={hit} fromAngleDeg={normalOutDeg} toAngleDeg={inDeg + 180} radius={48} label={`i = ${m.i.toFixed(1)}°`} />
-      <text x={apexPt.x} y={apexPt.y - 12} textAnchor="middle" fontSize={11} fill="#8fc7e8">
+      <text x={apexPt.x} y={apexPt.y - 12} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fc7e8">
         A = {m.apex.toFixed(0)}°
       </text>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         n = sin((A+δₘ)/2)/sin(A/2) = {m.nFromFormula.toFixed(4)} · δₘ = {m.deltaMin.toFixed(2)}° at i = {m.iMin.toFixed(1)}°
       </text>
 

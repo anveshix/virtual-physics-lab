@@ -168,10 +168,10 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 740 360" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={370} y={28} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={370} y={28} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {band.name} — λ = {formatQuantity(lambdaM, 'm', 3)}
       </text>
-      <text x={370} y={46} textAnchor="middle" fontSize={10} fill="#8497ad">
+      <text x={370} y={46} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         used for {band.use}
       </text>
 
@@ -185,10 +185,10 @@ function Stage({ params, set, control }: StageApi) {
       })}
       <rect x={barX} y={barY} width={barW} height={22} fill="none" stroke="#293a4e" strokeWidth={1} />
       <polygon points={`${markerX - 6},${barY - 10} ${markerX + 6},${barY - 10} ${markerX},${barY - 1}`} fill="#eaf1f8" />
-      <text x={barX} y={barY + 38} fontSize={9} fill="#5e7189">
+      <text x={barX} y={barY + 38} style={{ fontSize: 12.5 }} fill="#5e7189">
         shorter · higher energy
       </text>
-      <text x={barX + barW} y={barY + 38} fontSize={9} fill="#5e7189" textAnchor="end">
+      <text x={barX + barW} y={barY + 38} style={{ fontSize: 12.5 }} fill="#5e7189" textAnchor="end">
         longer · lower energy
       </text>
 
@@ -196,7 +196,7 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={40} y={170} width={660} height={130} rx={10} fill="#0d1621" stroke="#26374a" />
       <line x1={60} y1={230} x2={660} y2={230} stroke="#26374a" strokeWidth={1} />
       <path ref={pathRef} d="" fill="none" stroke={visibleColor} strokeWidth={2.4} strokeLinecap="round" />
-      <text x={370} y={286} textAnchor="middle" fontSize={9} fill="#5e7189">
+      <text x={370} y={286} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         transverse E-field oscillation — illustrative, not to scale
       </text>
 

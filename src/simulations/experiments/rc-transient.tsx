@@ -193,7 +193,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={110} width={780} height={310} rx={14} />
-      <text x={410} y={140} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         RC circuit · {m.charging ? 'charging' : 'discharging'} · τ = {m.tau.toFixed(2)} s
       </text>
 
@@ -208,9 +208,9 @@ function Stage({ params, set, control }: StageApi) {
         <line x1={-26} y1={0} x2={26} y2={0} stroke="#cfdcea" strokeWidth={3.4} />
         <rect x={-26} y={-13} width={52} height={12} fill="#25d0ee" opacity={0.18} />
         <rect x={-26} y={-13} width={52 * fill} height={12} fill="#25d0ee" opacity={0.75} />
-        <text x={36} y={-4} fontSize={10.5} fill="#8497ad">C = {num(params, 'c', 100).toFixed(0)} µF</text>
+        <text x={36} y={-4} style={{ fontSize: 12.5 }} fill="#8497ad">C = {num(params, 'c', 100).toFixed(0)} µF</text>
       </g>
-      <text x={METER_X - 40} y={METER_Y + 4} textAnchor="end" fontSize={10.5} fill="#8497ad">
+      <text x={METER_X - 40} y={METER_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">
         V across C
       </text>
       <MeterFace x={METER_X} y={METER_Y} deflection={fill} symbol="V" scale={0.62} value={`${m.voltage.toFixed(2)} V`} />
@@ -220,7 +220,7 @@ function Stage({ params, set, control }: StageApi) {
         <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <PotentialKey x={36} y={402} id="rc-potential" />
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         {m.charging ? 'V = V₀(1 − e^(−t/RC))' : 'V = V₀e^(−t/RC)'} → {m.voltage.toFixed(3)} V at t = {m.t.toFixed(1)} s = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
 
@@ -230,7 +230,7 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('t', 'slider')} params={params} onChange={set} x={510} y={62} radius={19} label="Stopwatch — turn the dial to step through time" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={set} x={670} y={62} segmentWidth={66} label="Key position" />
     
-      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

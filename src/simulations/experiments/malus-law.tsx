@@ -103,7 +103,7 @@ function Stage({ params, set, control }: StageApi) {
           <line key={`p${k}`} x1={-46} y1={-54 + k * 18} x2={46} y2={-54 + k * 18} stroke={color} strokeWidth={1.6} opacity={0.85} />
         ))}
       </g>
-      <text y={92} textAnchor="middle" fontSize={11} fill={color}>
+      <text y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill={color}>
         {label}
       </text>
     </g>
@@ -113,7 +113,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <circle cx={90} cy={236} r={26} fill="#ffe6a8" opacity={unpol ? 0.7 : 0.95} />
-      <text x={90} y={280} textAnchor="middle" fontSize={10} fill="#8497ad">source</text>
+      <text x={90} y={280} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">source</text>
       {unpol
         ? Array.from({ length: 8 }, (_, k) => (
             <line key={k} x1={120 + k * 14} y1={236 - 20} x2={120 + k * 14 + 8} y2={236 + 20} stroke="#ffd257" strokeWidth={1.4} opacity={0.5} transform={`rotate(${k * 22} ${124 + k * 14} 236)`} />
@@ -127,11 +127,11 @@ function Stage({ params, set, control }: StageApi) {
       {drawAxes(560, theta, `analyser · ${theta.toFixed(0)}°`, '#9d8cff')}
       <rect x={742} y={150} width={16} height={172} rx={3} fill="#cfdcea" opacity={0.25 + frac * 0.75} />
       <rect x={742} y={150} width={16} height={172} rx={3} fill="none" stroke="#5c7085" />
-      <text x={750} y={340} textAnchor="middle" fontSize={10} fill="#8497ad">screen</text>
-      <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={750} y={340} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
+      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         I = I₀ cos²θ = {i.toFixed(2)} cd
       </text>
-      <text x={410} y={63} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         θ = {theta.toFixed(0)}° · transmission = {(frac * 100).toFixed(1)}%
       </text>
       <Knob

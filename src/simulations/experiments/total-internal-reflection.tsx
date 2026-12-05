@@ -229,7 +229,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         {m.core.label} (n₁ = {m.core.n.toFixed(3)}) → n₂ = {m.n2.toFixed(3)} · i_c = {m.ic.toFixed(2)}°
       </text>
 
@@ -239,8 +239,8 @@ function Stage({ params, set, control }: StageApi) {
           <rect x={x0} y={top - 14} width={x1 - x0} height={14} fill="#243141" />
           <rect x={x0} y={bottom} width={x1 - x0} height={14} fill="#243141" />
           <rect x={x0} y={top} width={x1 - x0} height={bottom - top} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.2} />
-          <text x={x1 + 8} y={top - 4} fontSize={9.5} fill="#8497ad">cladding n₂</text>
-          <text x={x1 + 8} y={(top + bottom) / 2 + 3} fontSize={9.5} fill="#8fc7e8">core n₁</text>
+          <text x={x1 + 8} y={top - 4} style={{ fontSize: 12.5 }} fill="#8497ad">cladding n₂</text>
+          <text x={x1 + 8} y={(top + bottom) / 2 + 3} style={{ fontSize: 12.5 }} fill="#8fc7e8">core n₁</text>
           {fibre.points.slice(1).map((p, k) => {
             // Each leg is as bright as the light still in the core on it.
             const power = k === 0 ? 1 : (fibre.bounces[k - 1]?.power ?? 1) * (m.tir ? 1 : fibre.R);
@@ -278,7 +278,7 @@ function Stage({ params, set, control }: StageApi) {
                 );
               })
             : null}
-          <text x={410} y={bottom + 40} textAnchor="middle" fontSize={10.5} fill={m.tir ? '#45d68b' : '#ff6b7d'}>
+          <text x={410} y={bottom + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill={m.tir ? '#45d68b' : '#ff6b7d'}>
             {m.tir
               ? `guided — every bounce meets the wall at ${m.i.toFixed(1)}°, above i_c = ${m.ic.toFixed(1)}°`
               : `leaking — ${((1 - fibre.R) * 100).toFixed(0)} % escapes at each bounce, ${(fibre.bounces.length > 0 ? (1 - fibre.R ** fibre.bounces.length) * 100 : 0).toFixed(0)} % lost over this length`}
@@ -303,7 +303,7 @@ function Stage({ params, set, control }: StageApi) {
       </g>
       )}
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         {m.tir ? `i = ${m.i.toFixed(1)}° > i_c — total internal reflection` : `n₁ sin i = n₂ sin r → refracted at ${m.r.toFixed(2)}°`} · n = 1/sin i_c = {m.nFromIc.toFixed(4)}
       </text>
 

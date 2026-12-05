@@ -206,7 +206,10 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 440" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <rect x={0} y={0} width={820} height={440} fill="#0a1019" />
+      <rect x={0} y={338} width={820} height={102} fill="url(#lab-bench)" />
+      <rect x={0} y={338} width={820} height={3} fill="#7d93aa" opacity={0.6} />
+      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {n} cells in {parallel ? 'parallel' : 'series'} · E = {formatQuantity(bank.emf, 'V', 3)} · r = {formatQuantity(bank.internalResistance, 'Ω', 3)}
       </text>
       {slots.map((i) => (
@@ -214,7 +217,7 @@ function Stage({ params, set, control }: StageApi) {
       ))}
       <Switch x={KEY_X} y={BOT} closed live label="key" />
       <Resistor x={RES_X} y={BOT} label="R" value={`${R.toFixed(1)} Ω`} live />
-      <text x={RIGHT + 62} y={METER_Y + 4} fontSize={10.5} fill="#8497ad">
+      <text x={RIGHT + 62} y={METER_Y + 4} style={{ fontSize: 12.5 }} fill="#8497ad">
         ammeter
       </text>
       <MeterFace x={RIGHT} y={METER_Y} symbol="A" deflection={Math.min(1, I / 2)} value={`${formatQuantity(I, 'A', 3)}`} />
@@ -223,8 +226,8 @@ function Stage({ params, set, control }: StageApi) {
       {leads.map((l, i) => (
         <Lead key={i} d={l.d} live={I > 0} flow={l.flow ? I : undefined} potential={P(l.v)} width={2.2} />
       ))}
-      <PotentialKey x={24} y={428} id="bsp-potential" />
-      <text x={410} y={400} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <PotentialKey x={560} y={414} id="bsp-potential" />
+      <text x={410} y={400} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         I = E/(R + r) = {formatNumber(bank.emf, 3)}/({R.toFixed(1)} + {formatNumber(bank.internalResistance, 3)}) = {formatQuantity(I, 'A', 3)}
       </text>
       <Knob
@@ -246,7 +249,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Number of cells n"
       />
         
-      <text x={16} y={428} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={428} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }
