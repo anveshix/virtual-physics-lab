@@ -82,6 +82,11 @@ export function SvgDefs() {
         <path d="M0 0 L10 5 L0 10 z" fill="#6ee7ff" />
       </marker>
       {/* Materials for the bench instruments: bench laminate, bezels, copper, ceramic, charged spheres. */}
+      <linearGradient id="lab-metal-h" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#dfe8f1" />
+        <stop offset="40%" stopColor="#97a8bb" />
+        <stop offset="100%" stopColor="#566577" />
+      </linearGradient>
       <linearGradient id="lab-bench" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#2f3b4a" />
         <stop offset="100%" stopColor="#151c25" />

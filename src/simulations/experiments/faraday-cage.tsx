@@ -159,6 +159,20 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      {/* Two charged plates set up the external field, + above and − below, so E points down. */}
+      <g>
+        <rect x={150} y={418} width={500} height={7} rx={2} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+        {[{ y: 50, c: '#ff6b7d', t: '+' }, { y: 420, c: '#5aa9ff', t: '−' }].map((pl) => (
+          <g key={pl.y}>
+            <rect x={150} y={pl.y} width={500} height={14} rx={3} fill="url(#lab-metal)" stroke={pl.c} strokeOpacity={0.8} />
+            <rect x={154} y={pl.y + 2} width={492} height={3} rx={1.5} fill="#fff" opacity={0.4} />
+            {Array.from({ length: 11 }, (_, i) => (
+              <text key={i} x={170 + i * 46} y={pl.y + (pl.y < 200 ? 30 : -6)} textAnchor="middle" fontSize={14} fontWeight={800} fill={pl.c}>{pl.t}</text>
+            ))}
+          </g>
+        ))}
+      </g>
       <text x={400} y={16} textAnchor="middle" fontSize={11} fill="#8497ad" letterSpacing={1}>
         CROSS-SECTION THROUGH THE CENTRE OF THE CAGE
       </text>
@@ -171,11 +185,11 @@ function Stage({ params, set, control }: StageApi) {
         const h = Math.abs(dx) < r ? Math.sqrt(r * r - dx * dx) : 0;
         const stroke = { stroke: '#7dd3fc', strokeWidth: 1.4, markerEnd: 'url(#lab-arrow-blue)' } as const;
         return h === 0 ? (
-          <line key={i} x1={x} y1={46} x2={x} y2={436} opacity={0.4} {...stroke} />
+          <line key={i} x1={x} y1={82} x2={x} y2={408} opacity={0.75} {...stroke} />
         ) : (
           <g key={i}>
-            <line x1={x} y1={46} x2={x} y2={240 - h - 14} opacity={0.5} {...stroke} />
-            <line x1={x} y1={240 + h + 14} x2={x} y2={436} opacity={0.5} {...stroke} />
+            <line x1={x} y1={82} x2={x} y2={240 - h - 14} opacity={0.85} {...stroke} />
+            <line x1={x} y1={240 + h + 14} x2={x} y2={408} opacity={0.5} {...stroke} />
             {/* Whatever reaches the cavity: faint when the shell works, bright when it leaks. */}
             {Math.abs(dx) < r - 24 && leak > 1e-3 ? (
               <line x1={x} y1={240 - h + 20} x2={x} y2={240 + h - 20} strokeDasharray="4 4" opacity={Math.min(0.9, 0.15 + 0.75 * leak)} {...stroke} />
@@ -212,7 +226,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={34} textAnchor="middle" fontSize={12} fill="#8497ad">
         External field E₀ = {eExt.toFixed(0)} kV/m
       </text>
-      <text x={400} y={440} textAnchor="middle" fontSize={11} fill="#8497ad">
+      <text x={400} y={460} textAnchor="middle" fontSize={12} fill="#9fb3c8">
         Mesh pitch {(hole * 1.0).toFixed(1)} mm · shell {thickness.toFixed(2)} mm
       </text>
       {/* The signal generator that drives the external field. */}

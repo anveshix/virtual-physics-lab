@@ -87,6 +87,9 @@ const education: EducationPack = {
 const W = 800;
 const H = 480;
 const CY = 250;
+const TABLE = 316;
+const BASE = 346;
+const RULE = 372;
 
 function compute(params: ParamValues): ModelOutput {
   const q1 = qUC(params, 1) * 1e-6;
@@ -193,7 +196,11 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <line x1={30} y1={CY} x2={W - 30} y2={CY} className="axis-line" strokeDasharray="6 5" opacity={0.45} />
+      {/* Wall and bench top; the metre rule reads the probe position directly. */}
+      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={TABLE} width={W} height={H - TABLE} fill="url(#lab-bench)" />
+      <rect x={0} y={TABLE} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <line x1={30} y1={CY} x2={W - 30} y2={CY} className="axis-line" strokeDasharray="6 5" opacity={0.3} />
       {showEq ? (
         <g opacity={0.28}>
           {Array.from({ length: 15 }, (_, i) => (
@@ -202,16 +209,47 @@ function Stage({ params, set, control }: StageApi) {
         </g>
       ) : null}
       {lines.map((l, i) => (
-        <path key={i} d={l.d} className="field-line" markerEnd="url(#lab-arrow-blue)" strokeWidth={1.1} fill="none" />
+        <path key={i} d={l.d} className="field-line" markerEnd="url(#lab-arrow-blue)" strokeWidth={1.4} fill="none" />
       ))}
-      <ChargeGlyph x={x1} y={CY} q={q1} radius={17} label={`q₁ = ${(q1 * 1e6).toFixed(1)} μC`} />
-      <ChargeGlyph x={x2} y={CY} q={q2} radius={17} label={`q₂ = ${(q2 * 1e6).toFixed(1)} μC`} />
+      {[x1, x2].map((sx, i) => (
+        <g key={i}>
+          <ellipse cx={sx} cy={BASE + 6} rx={34} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+          <rect x={sx - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+          <rect x={sx - 4.5} y={CY + 18} width={9} height={BASE - CY - 18} fill="#bfe6f7" opacity={0.5} stroke="#9fd8f2" strokeOpacity={0.6} />
+          <rect x={sx - 2} y={CY + 18} width={2.6} height={BASE - CY - 18} fill="#fff" opacity={0.5} />
+          <rect x={sx - 8} y={CY + 16} width={16} height={7} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
+        </g>
+      ))}
+      <ChargeGlyph x={x1} y={CY} q={q1} radius={22} />
+      <ChargeGlyph x={x2} y={CY} q={q2} radius={22} />
+      <text x={x1} y={CY - 36} textAnchor="middle" fontSize={13} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₁ = {(q1 * 1e6).toFixed(1)} μC</text>
+      <text x={x2} y={CY - 36} textAnchor="middle" fontSize={13} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₂ = {(q2 * 1e6).toFixed(1)} μC</text>
+      {/* Metre rule: zero at the mid-point between the charges. */}
       <g>
-        <line x1={px} y1={CY - 46} x2={px} y2={CY + 46} stroke="#ffc65c" strokeWidth={1.4} strokeDasharray="4 3" />
-        <circle cx={px} cy={CY} r={7} fill="none" stroke="#ffc65c" strokeWidth={2} />
-        <text x={px} y={CY - 54} textAnchor="middle" fontSize={10} className="measure-text">
-          probe
-        </text>
+        <rect x={40} y={RULE} width={720} height={22} rx={3} fill="#e8dcb4" stroke="#8a7a4e" />
+        <rect x={40} y={RULE} width={720} height={6} rx={3} fill="#fff" opacity={0.3} />
+        {Array.from({ length: 73 }, (_, i) => {
+          const cm = i - 36;
+          const tx = 400 + cm * scale;
+          const major = cm % 10 === 0;
+          const mid = cm % 5 === 0;
+          return (
+            <g key={i}>
+              <line x1={tx} y1={RULE + 22} x2={tx} y2={RULE + 22 - (major ? 12 : mid ? 8 : 5)} stroke="#3b3320" strokeWidth={major ? 1.3 : 0.8} />
+              {major ? <text x={tx} y={RULE + 15} textAnchor="middle" fontSize={9} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text> : null}
+            </g>
+          );
+        })}
+        <path d={`M${px} ${RULE} l-6 -9 h12 z`} fill="#ffc65c" />
+      </g>
+      {/* The probe: a brass ball on a stand, slid along the bench. */}
+      <g>
+        <ellipse cx={px} cy={BASE + 6} rx={22} ry={5} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+        <rect x={px - 16} y={BASE - 2} width={32} height={7} rx={3.5} fill="url(#lab-ebonite)" stroke="#07090d" />
+        <rect x={px - 2.5} y={CY + 6} width={5} height={BASE - CY - 6} fill="url(#lab-metal)" stroke="#44515f" strokeWidth={0.6} />
+        <circle cx={px} cy={CY} r={8} fill="url(#lab-brass)" stroke="#6f5320" />
+        <ellipse cx={px - 2.5} cy={CY - 3} rx={2.8} ry={1.8} fill="#fff" opacity={0.7} />
+        <text x={px} y={CY - 16} textAnchor="middle" fontSize={11} fontWeight={600} fill="#ffc65c">probe</text>
       </g>
       {eMag > 0 ? (
         <line

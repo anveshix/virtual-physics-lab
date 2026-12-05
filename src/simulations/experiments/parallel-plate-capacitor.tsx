@@ -151,77 +151,102 @@ function Stage({ params, set, control }: StageApi) {
   const connected = Boolean(params.connected ?? true);
   const r = parallelPlateCapacitor({ area: areaCm2 * 1e-4, separation: sepMm / 1000, kappa, voltage });
 
-  // Plates stand upright, facing each other: area sets their height, separation the gap.
-  const plateH = 120 + (areaCm2 / 2000) * 160;
+  // Plates stand upright on insulating stands: area sets their height, separation the gap.
+  const TABLE = 322;
+  const BASE = 336;
+  const plateH = 150 + (areaCm2 / 2000) * 65;
   const gap = 36 + (sepMm / 20) * 200;
   const cx = 400;
-  const cy = 246;
-  const top = cy - plateH / 2;
-  const bot = cy + plateH / 2;
+  const bot = TABLE - 6;
+  const top = bot - plateH;
+  const cy = (top + bot) / 2;
   const xl = cx - gap / 2; // inner face of the + plate
   const xr = cx + gap / 2; // inner face of the − plate
-  const T = 12; // plate thickness
-  const batteryY = 420;
+  const T = 14; // plate thickness
+  const batteryY = 398;
   const nCharge = Math.min(Math.round((r.charge * 1e9) / 0.6) + 3, 14);
   const nLines = 7;
   const lineY = (i: number) => top + 14 + (i * (plateH - 28)) / (nLines - 1);
   const chargeY = (i: number) => top + 12 + (i * (plateH - 24)) / Math.max(nCharge - 1, 1);
-  const fringe = Math.min(34, 10 + gap * 0.18);
+  const fringe = Math.min(30, 8 + gap * 0.15);
+  const mediumName = DIELECTRICS.find((d) => d.kappa === kappa)?.label.split(' (')[0] ?? '';
+  const wire = connected ? 'lead lead-live' : 'lead';
+
+  const plate = (x: number, side: 'l' | 'r') => (
+    <g>
+      <ellipse cx={x + T / 2} cy={BASE + 4} rx={34} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      {/* insulating stand */}
+      <rect x={x + T / 2 - 20} y={BASE - 2} width={40} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={x + T / 2 - 4.5} y={bot} width={9} height={BASE - bot} fill="#bfe6f7" opacity={0.55} stroke="#9fd8f2" strokeOpacity={0.6} />
+      {/* the plate itself, with a bright edge and a binding post */}
+      <rect x={x} y={top} width={T} height={plateH} rx={2.5} fill="url(#lab-metal-h)" stroke={side === 'l' ? '#ff6b7d' : '#5aa9ff'} strokeOpacity={0.8} />
+      <rect x={x + 2} y={top + 3} width={3} height={plateH - 6} rx={1.5} fill="#fff" opacity={0.45} />
+      <circle cx={x + T / 2} cy={bot + 5} r={4.2} fill="url(#lab-brass)" stroke="#6f5320" />
+    </g>
+  );
 
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      {/* Circuit: + plate to the battery's + terminal, − plate to its − terminal. */}
-      <polyline points={`${xl - T / 2},${bot} ${xl - T / 2},${batteryY} ${cx - 30},${batteryY}`} fill="none" className="lead lead-live" />
-      <polyline points={`${xr + T / 2},${bot} ${xr + T / 2},${batteryY} ${cx + 30},${batteryY}`} fill="none" className="lead lead-live" />
-      <BatteryCell x={cx} y={batteryY} emf={voltage} live />
+      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      <rect x={0} y={TABLE} width={800} height={160} fill="url(#lab-bench)" />
+      <rect x={0} y={TABLE} width={800} height={3} fill="#7d93aa" opacity={0.6} />
+
+      {/* Leads from each plate's binding post to the cell. */}
+      <polyline points={`${xl - T + T / 2},${bot + 5} ${xl - T + T / 2},${batteryY} ${cx - 30},${batteryY}`} fill="none" className={wire} />
+      <polyline points={`${xr + T / 2},${bot + 5} ${xr + T / 2},${batteryY} ${cx + 30},${batteryY}`} fill="none" className={wire} />
+      <BatteryCell x={cx} y={batteryY} emf={voltage} live={connected} />
+
+      {plate(xl - T, 'l')}
+      {/* Dielectric slab between the plates: glass-like, brighter edges. */}
       {kappa > 1.001 ? (
-        <rect x={xl} y={top} width={gap} height={plateH} fill="#25d0ee" opacity={0.1 + Math.min(kappa, 20) * 0.006} stroke="#25d0ee" strokeOpacity={0.4} strokeDasharray="4 3" />
+        <g>
+          <rect x={xl} y={top + 4} width={gap} height={plateH - 8} fill="url(#lab-glass)" opacity={0.55 + Math.min(kappa, 20) * 0.015} stroke="#9fd8f2" strokeOpacity={0.7} />
+          <rect x={xl + 2} y={top + 6} width={Math.max(gap * 0.12, 2)} height={plateH - 12} fill="#fff" opacity={0.25} />
+        </g>
       ) : null}
       {/* Field between the plates, bowing outwards at the edges (fringing). */}
       {Array.from({ length: nLines }, (_, i) => (
-        <line key={i} x1={xl + 14} y1={lineY(i)} x2={xr - 14} y2={lineY(i)} stroke="#7dd3fc" strokeWidth={1.3} markerEnd="url(#lab-arrow-blue)" opacity={0.65} />
+        <line key={i} x1={xl + 14} y1={lineY(i)} x2={xr - 14} y2={lineY(i)} stroke="#7dd3fc" strokeWidth={1.6} markerEnd="url(#lab-arrow-blue)" opacity={0.8} />
       ))}
       {[top, bot].map((y, k) => {
         const dir = k === 0 ? -1 : 1;
         return (
-          <path key={k} d={`M${xl + 8} ${y + dir * 2} Q${cx} ${y + dir * fringe * 2} ${xr - 12} ${y + dir * 2}`} fill="none" stroke="#7dd3fc" strokeWidth={1} strokeDasharray="3 3" opacity={0.4} markerEnd="url(#lab-arrow-blue)" />
+          <path key={k} d={`M${xl + 8} ${y + dir * 2} Q${cx} ${y + dir * fringe * 2} ${xr - 12} ${y + dir * 2}`} fill="none" stroke="#7dd3fc" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.55} markerEnd="url(#lab-arrow-blue)" />
         );
       })}
-      <rect x={xl - T} y={top} width={T} height={plateH} rx={2} fill="url(#lab-plate)" stroke="#ff6b7d" strokeOpacity={0.7} />
-      <rect x={xr} y={top} width={T} height={plateH} rx={2} fill="url(#lab-plate)" stroke="#5aa9ff" strokeOpacity={0.7} />
+      {plate(xr, 'r')}
       {Array.from({ length: nCharge }, (_, i) => (
         <g key={i}>
-          <text x={xl + 8} y={chargeY(i) + 5} textAnchor="middle" fontSize={15} fill="#ff6b7d" fontWeight={700}>+</text>
-          <text x={xr - 8} y={chargeY(i) + 5} textAnchor="middle" fontSize={16} fill="#5aa9ff" fontWeight={700}>−</text>
+          <text x={xl - 6 - T + T / 2 + 14} y={chargeY(i) + 5} textAnchor="middle" fontSize={15} fill="#ff6b7d" fontWeight={800}>+</text>
+          <text x={xr + 6} y={chargeY(i) + 5} textAnchor="middle" fontSize={16} fill="#5aa9ff" fontWeight={800}>−</text>
         </g>
       ))}
-      <text x={xl - T - 10} y={cy} textAnchor="end" fontSize={11} fill="#ff97a4">+Q</text>
-      <text x={xr + T + 10} y={cy} fontSize={11} fill="#8fc0ff">−Q</text>
-      {/* Separation d, measured between the inner faces. */}
-      <line x1={xl} y1={top - 22} x2={xr} y2={top - 22} className="dim-line" />
-      <line x1={xl} y1={top - 28} x2={xl} y2={top - 16} className="dim-line" />
-      <line x1={xr} y1={top - 28} x2={xr} y2={top - 16} className="dim-line" />
-      <text x={cx} y={top - 32} textAnchor="middle" fontSize={10} className="measure-text">
+      <text x={xl - T - 14} y={cy} textAnchor="end" fontSize={13} fontWeight={700} fill="#ff97a4">+Q</text>
+      <text x={xr + T + 14} y={cy} fontSize={13} fontWeight={700} fill="#8fc0ff">−Q</text>
+      {/* Separation d, between the inner faces, and the plate area A. */}
+      <line x1={xl} y1={top - 18} x2={xr} y2={top - 18} className="dim-line" />
+      <line x1={xl} y1={top - 24} x2={xl} y2={top - 12} className="dim-line" />
+      <line x1={xr} y1={top - 24} x2={xr} y2={top - 12} className="dim-line" />
+      <text x={cx} y={top - 28} textAnchor="middle" fontSize={12} fontWeight={600} className="measure-text">
         d = {sepMm.toFixed(1)} mm
       </text>
-      {/* Area A, shown as the plate height. */}
-      <line x1={xr + T + 56} y1={top} x2={xr + T + 56} y2={bot} className="dim-line" />
-      <line x1={xr + T + 50} y1={top} x2={xr + T + 62} y2={top} className="dim-line" />
-      <line x1={xr + T + 50} y1={bot} x2={xr + T + 62} y2={bot} className="dim-line" />
-      <text x={xr + T + 68} y={cy + 4} fontSize={10} className="measure-text">
+      <line x1={xr + T + 58} y1={top} x2={xr + T + 58} y2={bot} className="dim-line" />
+      <line x1={xr + T + 52} y1={top} x2={xr + T + 64} y2={top} className="dim-line" />
+      <line x1={xr + T + 52} y1={bot} x2={xr + T + 64} y2={bot} className="dim-line" />
+      <text x={xr + T + 72} y={cy + 4} fontSize={12} fontWeight={600} className="measure-text">
         A = {areaCm2} cm²
       </text>
-      <text x={400} y={54} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
-        κ = {kappa} · {DIELECTRICS.find((d) => d.kappa === kappa)?.label.split(' (')[0]}
+      <text x={400} y={34} textAnchor="middle" fontSize={16} fill="#eaf1f8" fontWeight={650}>
+        κ = {kappa} · {mediumName}
       </text>
-      <text x={400} y={74} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" fontSize={12} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         C = {(r.capacitance * 1e12).toFixed(2)} pF · Q = {(r.charge * 1e9).toFixed(2)} nC · E = {formatQuantity(r.field, 'V/m', 3)}
       </text>
-      <text x={400} y={446} textAnchor="middle" fontSize={10} fill="#5e7189">
+      <text x={400} y={446} textAnchor="middle" fontSize={12} fill="#8fa3b8">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
-      <text x={cx} y={466} textAnchor="middle" fontSize={10} fill="#5e7189" fontFamily="ui-monospace, monospace">
+      <text x={400} y={466} textAnchor="middle" fontSize={10} fill="#5e7189" fontFamily="ui-monospace, monospace">
         ε₀ = {formatNumber(CONSTANTS.EPSILON_0, 4)} F/m
       </text>
       {/* The plate separation dial and the battery link sit with the capacitor. */}
