@@ -135,16 +135,16 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={40} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         Rectangular glass slab · n = {n.toFixed(2)} · t = {t.toFixed(1)} cm
       </text>
-      <text x={410} y={60} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={60} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         the emergent ray is parallel to the incident ray, shifted sideways by d
       </text>
 
       <rect x={slab.x} y={slab.y} width={slab.w} height={slab.h} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.2} />
-      <text x={slab.x + slab.w - 8} y={slab.y + 16} textAnchor="end" fontSize={10} fill="#8fc7e8">glass · n = {n.toFixed(2)}</text>
-      <text x={slab.x + 8} y={slab.y - 8} fontSize={10} fill="#8497ad">air · n = 1</text>
+      <text x={slab.x + slab.w - 8} y={slab.y + 16} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8fc7e8">glass · n = {n.toFixed(2)}</text>
+      <text x={slab.x + 8} y={slab.y - 8} style={{ fontSize: 12.5 }} fill="#8497ad">air · n = 1</text>
 
       {/* Normals at the two points where the ray crosses a face. */}
       <line x1={P.x} y1={P.y - 70} x2={P.x} y2={P.y + 60} className="normal-line" />
@@ -161,7 +161,7 @@ function Stage({ params, set, control }: StageApi) {
       <line x1={slab.x - 18} y1={slab.y} x2={slab.x - 18} y2={slab.y + slab.h} stroke="#8497ad" strokeWidth={1.2} />
       <line x1={slab.x - 24} y1={slab.y} x2={slab.x - 12} y2={slab.y} stroke="#8497ad" strokeWidth={1.2} />
       <line x1={slab.x - 24} y1={slab.y + slab.h} x2={slab.x - 12} y2={slab.y + slab.h} stroke="#8497ad" strokeWidth={1.2} />
-      <text x={slab.x - 28} y={slab.y + slab.h / 2 + 4} textAnchor="end" fontSize={10} className="measure-text">
+      <text x={slab.x - 28} y={slab.y + slab.h / 2 + 4} textAnchor="end" style={{ fontSize: 12.5 }} className="measure-text">
         t = {t.toFixed(1)} cm
       </text>
 
@@ -169,7 +169,7 @@ function Stage({ params, set, control }: StageApi) {
       {shiftPx > 1.5 ? (
         <g>
           <line x1={E.x} y1={E.y} x2={foot.x} y2={foot.y} stroke="#ff6b7d" strokeWidth={1.6} strokeDasharray="4 3" />
-          <text x={Math.max(E.x, foot.x) + 10} y={(E.y + foot.y) / 2 + 4} fontSize={11} fill="#ff6b7d">
+          <text x={Math.max(E.x, foot.x) + 10} y={(E.y + foot.y) / 2 + 4} style={{ fontSize: 12.5 }} fill="#ff6b7d">
             d = {g.shiftCm.toFixed(2)} cm
           </text>
         </g>
@@ -179,7 +179,7 @@ function Stage({ params, set, control }: StageApi) {
       {r > 0.5 ? <AngleArc centre={P} fromAngleDeg={90} toAngleDeg={90 - r} radius={44} label={`r = ${r.toFixed(1)}°`} color="#6ee7ff" /> : null}
       <AngleArc centre={E} fromAngleDeg={90} toAngleDeg={90 - i} radius={46} label={`e = ${i.toFixed(1)}°`} />
 
-      <text x={560} y={420} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={560} y={420} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         d = t sin(i − r)/cos r = {g.shiftCm.toFixed(3)} cm
       </text>
 

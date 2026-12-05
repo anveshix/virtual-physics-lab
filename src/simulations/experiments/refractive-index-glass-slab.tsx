@@ -169,7 +169,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={40} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Travelling microscope · apparent-depth method
       </text>
 
@@ -178,7 +178,7 @@ function Stage({ params, set, control }: StageApi) {
         <rect x={-18} y={-58} width={36} height={70} rx={5} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1.2} />
         <rect x={-11} y={12} width={22} height={30} rx={3} fill="#0b1119" stroke="#3a5069" strokeWidth={1} />
         <circle cx={0} cy={44} r={7} fill="none" stroke="#8fc7e8" strokeWidth={1.4} />
-        <text x={26} y={-24} fontSize={10} fill="#8497ad">objective</text>
+        <text x={26} y={-24} style={{ fontSize: 12.5 }} fill="#8497ad">objective</text>
       </g>
       <line x1={410} y1={yOfReading(m.micro) - 44} x2={410} y2={yOfReading(m.micro)} className="dim-line" />
       <circle cx={410} cy={yOfReading(m.micro)} r={5} fill="none" stroke={m.sharpness > 0.8 ? '#45d68b' : '#ff6b7d'} strokeWidth={2} />
@@ -190,7 +190,7 @@ function Stage({ params, set, control }: StageApi) {
         return (
           <g key={r}>
             <line x1={614} y1={yOfReading(r)} x2={626} y2={yOfReading(r)} stroke="#5e7189" strokeWidth={1.2} />
-            <text x={632} y={yOfReading(r) + 4} fontSize={9} fill="#8497ad">{r}</text>
+            <text x={632} y={yOfReading(r) + 4} style={{ fontSize: 12.5 }} fill="#8497ad">{r}</text>
           </g>
         );
       })}
@@ -201,7 +201,7 @@ function Stage({ params, set, control }: StageApi) {
       ].map((k) => (
         <g key={k.label}>
           <line x1={560} y1={yOfReading(k.r)} x2={614} y2={yOfReading(k.r)} stroke={k.color} strokeWidth={1} strokeDasharray="4 3" />
-          <text x={556} y={yOfReading(k.r) + 4} textAnchor="end" fontSize={9.5} fill={k.color}>
+          <text x={556} y={yOfReading(k.r) + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill={k.color}>
             {k.label} · {k.r.toFixed(2)}
           </text>
         </g>
@@ -209,17 +209,17 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* Paper, ink mark and the slab standing on it. */}
       <rect x={240} y={baseY} width={340} height={12} fill="#e8e2d4" />
-      <text x={410} y={baseY + 10} textAnchor="middle" fontSize={11} fill="#1c2836">✕</text>
+      <text x={410} y={baseY + 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1c2836">✕</text>
       <rect x={300} y={slabTop} width={220} height={slabH} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.2} />
-      <text x={532} y={slabTop + slabH / 2 + 4} fontSize={10} fill="#8fc7e8">t = {m.tMm.toFixed(1)} mm</text>
+      <text x={532} y={slabTop + slabH / 2 + 4} style={{ fontSize: 12.5 }} fill="#8fc7e8">t = {m.tMm.toFixed(1)} mm</text>
 
       {/* The raised image of the mark. */}
       <g opacity={0.85}>
-        <text x={410} y={yOfReading(m.r2) + 4} textAnchor="middle" fontSize={11} fill="#ffc65c">✕</text>
-        <text x={410} y={yOfReading(m.r2) - 10} textAnchor="middle" fontSize={9} fill="#ffc65c">apparent</text>
+        <text x={410} y={yOfReading(m.r2) + 4} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c">✕</text>
+        <text x={410} y={yOfReading(m.r2) - 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c">apparent</text>
       </g>
 
-      <text x={410} y={438} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={438} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         n = (R₃−R₁)/(R₃−R₂) = {(m.r3 - m.r1).toFixed(2)}/{(m.r3 - m.r2).toFixed(2)} = {refractiveIndexFromDepth(m.r3 - m.r1, m.r3 - m.r2).toFixed(4)}
       </text>
 

@@ -236,7 +236,7 @@ function Stage({ params, set, control }: StageApi) {
           return (
             <g key={i}>
               <line x1={tx} y1={RULE + 22} x2={tx} y2={RULE + 22 - (major ? 12 : mid ? 8 : 5)} stroke="#3b3320" strokeWidth={major ? 1.3 : 0.8} />
-              {major ? <text x={tx} y={RULE + 15} textAnchor="middle" fontSize={9} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text> : null}
+              {major ? <text x={tx} y={RULE + 15} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text> : null}
             </g>
           );
         })}
@@ -249,7 +249,7 @@ function Stage({ params, set, control }: StageApi) {
         <rect x={px - 2.5} y={CY + 6} width={5} height={BASE - CY - 6} fill="url(#lab-metal)" stroke="#44515f" strokeWidth={0.6} />
         <circle cx={px} cy={CY} r={8} fill="url(#lab-brass)" stroke="#6f5320" />
         <ellipse cx={px - 2.5} cy={CY - 3} rx={2.8} ry={1.8} fill="#fff" opacity={0.7} />
-        <text x={px} y={CY - 16} textAnchor="middle" fontSize={11} fontWeight={600} fill="#ffc65c">probe</text>
+        <text x={px} y={CY - 16} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#ffc65c">probe</text>
       </g>
       {eMag > 0 ? (
         <line

@@ -167,7 +167,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Astronomical telescope · {m.atNearPoint ? 'image at the near point' : 'normal adjustment'} · m = {m.magnification.toFixed(2)}×
       </text>
 
@@ -183,7 +183,7 @@ function Stage({ params, set, control }: StageApi) {
           width={1.4}
         />
       ))}
-      <text x={54} y={axisY - 62} fontSize={10} fill="#ffd257">
+      <text x={54} y={axisY - 62} style={{ fontSize: 12.5 }} fill="#ffd257">
         from a distant object · α = {m.alpha.toFixed(2)}°
       </text>
 
@@ -194,7 +194,7 @@ function Stage({ params, set, control }: StageApi) {
       <g>
         <line x1={objX + m.fo * scale} y1={axisY} x2={objX + m.fo * scale} y2={axisY + hi} stroke="#ff6b7d" strokeWidth={2.4} />
         <path d={`M ${objX + m.fo * scale - 5} ${axisY + hi - 8} L ${objX + m.fo * scale} ${axisY + hi} L ${objX + m.fo * scale + 5} ${axisY + hi - 8} Z`} fill="#ff6b7d" />
-        <text x={objX + m.fo * scale} y={axisY + hi + 16} textAnchor="middle" fontSize={9.5} fill="#ff6b7d">
+        <text x={objX + m.fo * scale} y={axisY + hi + 16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ff6b7d">
           intermediate image
         </text>
       </g>
@@ -223,15 +223,15 @@ function Stage({ params, set, control }: StageApi) {
       <g transform={`translate(${eyeX + 158} ${axisY - 18})`}>
         <path d="M -16 0 Q 0 -13 16 0 Q 0 13 -16 0 Z" fill="none" stroke="#cfdcea" strokeWidth={1.4} />
         <circle r={4.5} fill="#cfdcea" />
-        <text y={26} textAnchor="middle" fontSize={9.5} fill="#8497ad">eye</text>
+        <text y={26} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">eye</text>
       </g>
 
       <line x1={objX} y1={axisY + 108} x2={eyeX} y2={axisY + 108} className="dim-line" />
-      <text x={(objX + eyeX) / 2} y={axisY + 124} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+      <text x={(objX + eyeX) / 2} y={axisY + 124} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         L = {m.tube.toFixed(1)} cm
       </text>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         m = β/α = {m.beta.toFixed(2)}°/{m.alpha.toFixed(2)}° = {Math.abs(m.magnification).toFixed(2)}× · L = {m.tube.toFixed(1)} cm
       </text>
 

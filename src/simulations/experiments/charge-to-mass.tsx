@@ -304,8 +304,8 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
       <rect x={X0 - 22} y={Y_MID - 7} width={14} height={14} rx={2} fill="#ff8a3d" style={{ filter: 'drop-shadow(0 0 6px #ff8a3d)' }} />
       <rect x={X0 + 6} y={Y_MID - 40} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
       <rect x={X0 + 6} y={Y_MID + 6} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
-      <text x={X0 - 18} y={Y_MID + 54} textAnchor="middle" fontSize={11} fill="#a9bbcf">{txt('gun', lang)}</text>
-      <text x={X0 - 18} y={Y_MID + 70} textAnchor="middle" fontSize={11} className="label-mono">{vAcc.toFixed(0)} V</text>
+      <text x={X0 - 18} y={Y_MID + 54} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#a9bbcf">{txt('gun', lang)}</text>
+      <text x={X0 - 18} y={Y_MID + 70} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">{vAcc.toFixed(0)} V</text>
 
       {/* Deflection plates inside the tube, with charges on the facing surfaces. */}
       <rect x={X_PLATE0} y={Y_MID - 66} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />

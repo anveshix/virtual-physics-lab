@@ -188,18 +188,18 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         {m.reversed ? `${m.medium.label} → air` : `Air → ${m.medium.label}`} · n = {m.medium.n.toFixed(3)}
       </text>
 
       <rect x={60} y={cy} width={700} height={170} fill="url(#lab-glass)" />
       <line x1={60} y1={cy} x2={760} y2={cy} stroke="#8fc7e8" strokeWidth={1.6} />
-      <text x={72} y={cy - 10} fontSize={10.5} fill="#8497ad">{m.reversed ? `air · n = 1` : 'air · n = 1'}</text>
-      <text x={72} y={cy + 20} fontSize={10.5} fill="#8fc7e8">{m.medium.label} · n = {m.medium.n.toFixed(3)}</text>
+      <text x={72} y={cy - 10} style={{ fontSize: 12.5 }} fill="#8497ad">{m.reversed ? `air · n = 1` : 'air · n = 1'}</text>
+      <text x={72} y={cy + 20} style={{ fontSize: 12.5 }} fill="#8fc7e8">{m.medium.label} · n = {m.medium.n.toFixed(3)}</text>
 
       {/* The normal at the point of incidence. */}
       <line x1={cx} y1={cy - 150} x2={cx} y2={cy + 150} className="normal-line" />
-      <text x={cx + 6} y={cy - 154} fontSize={10} fill="#8497ad">normal</text>
+      <text x={cx + 6} y={cy - 154} style={{ fontSize: 12.5 }} fill="#8497ad">normal</text>
 
       <Ray from={inFrom} to={{ x: cx, y: cy }} color="#ffd257" width={2} />
       {showReflected ? (
@@ -225,7 +225,7 @@ function Stage({ params, set, control }: StageApi) {
         />
       ) : null}
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         {m.tir
           ? `total internal reflection · i = ${m.i.toFixed(1)}° > i_c = ${m.ic.toFixed(2)}°`
           : `n₁ sin i = n₂ sin r → ${m.n1.toFixed(3)} × sin ${m.i.toFixed(1)}° = ${m.n2.toFixed(3)} × sin ${m.r.toFixed(2)}°`}

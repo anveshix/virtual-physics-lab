@@ -119,11 +119,14 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 900 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={450} y={34} textAnchor="middle" fontSize={14} fill="#eaf1f8" fontWeight={600}>
+      <rect x={0} y={0} width={900} height={460} fill="#0a1019" />
+      <rect x={0} y={318} width={900} height={142} fill="url(#lab-bench)" />
+      <rect x={0} y={318} width={900} height={3} fill="#7d93aa" opacity={0.6} />
+      <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eaf1f8" fontWeight={600}>
         Metre bridge · resistance and resistivity of a wire
       </text>
       <MetreBridgeWire x={130} y={250} length={640} jockeyCm={balance} live showScale />
-      <text x={130 + (balance / 100) * 640} y={212} textAnchor="middle" fontSize={11} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+      <text x={130 + (balance / 100) * 640} y={212} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
         l = {balance.toFixed(1)} cm
       </text>
       {/* The jockey is the control: drag it along the wire to find the null. */}
@@ -139,11 +142,11 @@ function Stage({ params, set, control }: StageApi) {
       />
       <g transform="translate(150 360)">
         <Resistor x={0} y={0} value={`${measuredR.toFixed(2)} Ω`} label="R" live />
-        <text y={40} textAnchor="middle" fontSize={9} fill="#8497ad">test wire</text>
+        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">test wire</text>
       </g>
       <g transform="translate(760 360)">
         <Resistor x={0} y={0} value={`${known.toFixed(1)} Ω`} label="S" live />
-        <text y={40} textAnchor="middle" fontSize={9} fill="#8497ad">known</text>
+        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">known</text>
       </g>
       {/* The resistance box dial sets the known arm. */}
       <Knob
@@ -158,7 +161,7 @@ function Stage({ params, set, control }: StageApi) {
       <BatteryCell x={320} y={360} emf={emf} live label="E" />
       <Switch x={440} y={360} closed live label="K" />
       <MeterFace x={560} y={360} scale={0.55} deflection={0} symbol="G" zeroCentre value="null" />
-      <text x={450} y={432} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={450} y={432} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         R/S = l/(100−l) → {measuredR.toFixed(3)}/{known.toFixed(1)} = {(balance / (100 - balance)).toFixed(4)} · wire {(length * 100).toFixed(0)} cm × {(dia * 1000).toFixed(2)} mm
       </text>
     </svg>

@@ -163,7 +163,7 @@ function Stage({ params, set, control }: StageApi) {
       {dir !== 0 && speed > 0 ? (
         <g>
           <line x1={100} y1={AX - 34} x2={100 + dir * 70} y2={AX - 34} stroke="#ffc65c" strokeWidth={3} markerEnd="url(#lab-arrow)" />
-          <text x={100 + dir * 35} y={AX - 42} textAnchor="middle" fontSize={11} fill="#ffc65c" fontFamily="ui-monospace, monospace">v = {(speed * 100).toFixed(0)} cm/s</text>
+          <text x={100 + dir * 35} y={AX - 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">v = {(speed * 100).toFixed(0)} cm/s</text>
         </g>
       ) : null}
       <text x={138} y={AX + 9} textAnchor="middle" style={{ fontSize: 24 }} fontWeight={800} fill="#fff" opacity={0.95}>{pole > 0 ? 'N' : 'S'}</text>
@@ -202,7 +202,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={34} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={650} fill="#eaf1f8">
         {motion === 'still' ? 'Magnet at rest — no change of flux, no current' : `${pole > 0 ? 'North' : 'South'} pole ${motion === 'in' ? 'entering' : 'leaving'} the coil`}
       </text>
-      <text x={400} y={56} textAnchor="middle" fontSize={11.5} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         N = {turns.toFixed(0)} turns · R = {(radius * 100).toFixed(1)} cm · circuit {resistance.toFixed(0)} Ω · ε = {formatQuantity(emf, 'V', 3)}
       </text>
 
@@ -240,14 +240,14 @@ function Stage({ params, set, control }: StageApi) {
             <circle r={10} fill="#0a1019" stroke="#ffd257" strokeWidth={1.6} />
             {anticlockwise ? <circle r={2.6} fill="#ffd257" /> : <path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#ffd257" strokeWidth={1.8} />}
           </g>
-          <text x={COIL_X + COIL_L / 2 + 22} y={AX - RY - 8} fontSize={11} fontWeight={600}>induced current</text>
+          <text x={COIL_X + COIL_L / 2 + 22} y={AX - RY - 8} style={{ fontSize: 12.5 }} fontWeight={600}>induced current</text>
         </g>
       ) : null}
       {nearPole !== 0 ? (
         <g>
           <circle cx={COIL_X} cy={AX} r={30} fill="url(#lz-glow)" opacity={glow * 0.45} />
-          <rect x={COIL_X - 50} y={AX - 92} width={100} height={22} rx={11} fill={nearPole > 0 ? '#e5384f' : '#3b82e0'} />
-          <text x={COIL_X} y={AX - 77} textAnchor="middle" style={{ fontSize: 12 }} fontWeight={700} fill="#fff">
+          <rect x={COIL_X - 95} y={AX - 112} width={190} height={24} rx={12} fill={nearPole > 0 ? '#e5384f' : '#3b82e0'} />
+          <text x={COIL_X} y={AX - 95} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={700} fill="#fff">
             near face: {nearPole > 0 ? 'N' : 'S'} · {dir > 0 ? 'repels' : 'attracts'}
           </text>
         </g>
@@ -262,7 +262,7 @@ function Stage({ params, set, control }: StageApi) {
         <MeterFace scale={1.05} deflection={deflection} symbol="G" zeroCentre value={`${(current * 1000).toFixed(2)} mA`} />
         <circle cx={-45} cy={-58} r={6} fill="#c44" stroke="#222" /><circle cx={45} cy={-58} r={6} fill="#111" stroke="#555" />
       </g>
-      <text x={470} y={434} textAnchor="middle" fontSize={11} fill="#9fb3c8">
+      <text x={470} y={434} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8">
         centre-zero galvanometer · {current === 0 ? 'no deflection' : current > 0 ? 'deflects one way' : 'deflection reversed'}
       </text>
       {/* The magnet is driven at a set speed through the coil. */}

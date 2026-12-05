@@ -157,19 +157,19 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <rect x={150} y={70} width={520} height={300} rx={40} fill="#bfe6ff" opacity={0.05} stroke="#8fc7e8" strokeOpacity={0.4} strokeWidth={1.4} />
-      <text x={410} y={92} textAnchor="middle" fontSize={10} fill="#5e7189">evacuated glass tube</text>
+      <text x={410} y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">evacuated glass tube</text>
       <rect x={180} y={150} width={16} height={140} rx={4} fill="url(#lab-metal)" stroke="#5c7085" />
-      <text x={188} y={308} textAnchor="middle" fontSize={9.5} className="label-mono">emitter</text>
-      <text x={188} y={322} textAnchor="middle" fontSize={9} fill="#8497ad">{phi.toFixed(2)} eV</text>
+      <text x={188} y={308} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">emitter</text>
+      <text x={188} y={322} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">{phi.toFixed(2)} eV</text>
       <rect x={620} y={140} width={14} height={160} rx={4} fill="url(#lab-metal)" stroke="#5c7085" />
-      <text x={627} y={318} textAnchor="middle" fontSize={9.5} className="label-mono">collector</text>
+      <text x={627} y={318} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">collector</text>
       {r.emits ? (
         <rect x={196} y={190} width={424} height={60} fill={beam} opacity={0.07 + Math.min(intensity / 10, 1) * 0.1} />
       ) : null}
       <path d={`M40 180 L196 210 M40 240 L196 230`} stroke={beam} strokeWidth={2.4} opacity={0.5 + Math.min(intensity / 10, 1) * 0.5} />
       <circle cx={40} cy={210} r={16} fill={beam} opacity={0.85} />
-      <text x={40} y={250} textAnchor="middle" fontSize={9.5} fill="#8497ad">λ = {lambdaNm} nm</text>
-      <text x={40} y={264} textAnchor="middle" fontSize={9} fill="#8497ad">E = {r.photonEnergyEv.toFixed(2)} eV</text>
+      <text x={40} y={250} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">λ = {lambdaNm} nm</text>
+      <text x={40} y={264} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">E = {r.photonEnergyEv.toFixed(2)} eV</text>
       <g ref={electronsRef}>
         {Array.from({ length: 14 }, (_, i) => (
           <circle key={i} cx={230} cy={180 + (i % 7) * 14} r={4} fill="#5aa9ff" opacity={0} />
@@ -180,10 +180,10 @@ function Stage({ params, set, control }: StageApi) {
       <path d="M627 300 V336 H470" className="lead" stroke="#8497ad" />
       <BatteryCellInline x={435} y={336} v={v} />
       <MeterFace x={435} y={412} scale={0.62} deflection={deflection} symbol="A" value={`${formatQuantity(r.netCurrent, 'A', 3)}`} />
-      <text x={410} y={44} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {r.emits ? `Photoemission · K max = ${r.maxKineticEnergyEv.toFixed(2)} eV` : 'No photoemission — photon energy below the work function'}
       </text>
-      <text x={410} y={63} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         V = {v.toFixed(2)} V · V₀ = {r.stoppingPotential.toFixed(2)} V · λ₀ = {r.thresholdWavelengthNm.toFixed(0)} nm
       </text>
       <Knob
@@ -224,7 +224,7 @@ function BatteryCellInline({ x, y, v }: { x: number; y: number; v: number }) {
       <line x1={4} y1={0} x2={16} y2={0} className="lead" stroke="#8497ad" />
       <line x1={-4} y1={-10} x2={-4} y2={10} stroke="#cfdcea" strokeWidth={2.6} />
       <line x1={4} y1={-6} x2={4} y2={6} stroke="#cfdcea" strokeWidth={2.6} />
-      <text y={-16} textAnchor="middle" fontSize={9.5} className="measure-text">
+      <text y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} className="measure-text">
         {v.toFixed(2)} V
       </text>
     </g>

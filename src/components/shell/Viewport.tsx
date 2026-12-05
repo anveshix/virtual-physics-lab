@@ -81,6 +81,12 @@ export function SvgDefs() {
       >
         <path d="M0 0 L10 5 L0 10 z" fill="#6ee7ff" />
       </marker>
+      <marker id="lab-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" />
+      </marker>
+      <marker id="lab-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc" />
+      </marker>
       {/* Materials for the bench instruments: bench laminate, bezels, copper, ceramic, charged spheres. */}
       <linearGradient id="lab-metal-h" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0%" stopColor="#dfe8f1" />

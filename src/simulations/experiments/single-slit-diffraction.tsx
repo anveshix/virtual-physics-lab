@@ -183,13 +183,13 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Single slit · a = {m.widthUm.toFixed(0)} µm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
       {/* Source and collimated beam. */}
       <rect x={70} y={axisY - 16} width={54} height={32} rx={4} fill="#1d2836" stroke="#3a5069" strokeWidth={1.2} />
-      <text x={97} y={axisY + 30} textAnchor="middle" fontSize={9.5} fill="#8497ad">laser</text>
+      <text x={97} y={axisY + 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">laser</text>
       {[-8, 0, 8].map((dy) => (
         <line key={dy} x1={124} y1={axisY + dy} x2={slitX} y2={axisY + dy} stroke={beam} strokeWidth={1.6} opacity={0.8} />
       ))}
@@ -197,7 +197,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* The slit itself, drawn to the model's aperture. */}
       <rect x={slitX - 5} y={100} width={10} height={150 - Math.max(m.widthUm / 22, 3)} fill="url(#lab-metal)" />
       <rect x={slitX - 5} y={axisY + Math.max(m.widthUm / 22, 3)} width={10} height={150} fill="url(#lab-metal)" />
-      <text x={slitX} y={92} textAnchor="middle" fontSize={9.5} fill="#8497ad">a = {m.widthUm.toFixed(0)} µm</text>
+      <text x={slitX} y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">a = {m.widthUm.toFixed(0)} µm</text>
 
       {/* Diffracted envelope opening out towards the screen. */}
       <path
@@ -220,18 +220,18 @@ function Stage({ params, set, control }: StageApi) {
           />
         ))}
       </g>
-      <text x={screenX + 13} y={axisY + 40 * mmToPx + 18} textAnchor="middle" fontSize={9.5} fill="#8497ad">screen</text>
+      <text x={screenX + 13} y={axisY + 40 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
 
       {/* Probe on the screen. */}
       <g transform={`translate(${screenX + 40} ${axisY + m.probeMm * mmToPx})`}>
         <line x1={-14} y1={0} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
         <circle r={4} fill="#ffc65c" className="stage-pin" />
-        <text x={10} y={4} fontSize={9.5} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+        <text x={10} y={4} style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
           {m.probeMm.toFixed(2)} mm · {(m.intensity * 100).toFixed(1)} %
         </text>
       </g>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         a sin θ = mλ · w = 2λD/a = {(m.centralWidth * 1000).toFixed(3)} mm · θ₁ = {m.halfWidthDeg.toFixed(3)}°
       </text>
 
