@@ -2,7 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ExperimentMeta } from '@/experiments/registry';
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { SolenoidSvg, CoilLoop, Rheostat, BatteryCell, Switch } from '@/components/instruments/Instruments';
+import { SolenoidSvg, Rheostat, BatteryCell, Switch } from '@/components/instruments/Instruments';
 import { idealSolenoidField } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import type { ObservationRow } from '@/types/lab';
@@ -10,7 +10,6 @@ import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { col, num, ro } from '../experiments/_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 import { makeAxialFieldScene } from '@/lab/scenes/axial-field';
-import { BenchBoard } from '@/components/instruments/BenchBoard';
 
 /**
  * Solenoid, Helmholtz and anti-Helmholtz coils are one apparatus with three
@@ -151,7 +150,8 @@ export function makeCoilStage(c: CoilConfig) {
     const sep = c.mode === 'solenoid' ? undefined : length;
     const centre = fieldAt(c.mode, current, radius, 0, length, sep);
     const at = fieldAt(c.mode, current, radius, x, length, sep);
-    const scale = c.mode === 'solenoid' ? 6 : 9;
+    // Coil radius is drawn to fit the panel (R ≤ 80 px); the axial scale follows it.
+    const scale = c.mode === 'solenoid' ? 6 : Math.min(9, 80 / Math.max(radius * 100, 1));
     const cx = 400;
     const probeX = cx + x * 100 * scale;
     const sign = at >= 0 ? 1 : -1;
@@ -160,18 +160,57 @@ export function makeCoilStage(c: CoilConfig) {
     return (
       <svg viewBox="0 0 800 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
         <SvgDefs />
-        <BenchBoard x={20} y={50} width={760} height={260} rx={12} />
+        <rect x={20} y={50} width={760} height={260} rx={12} fill="#0b121c" stroke="#1c2a3a" />
         {c.mode === 'solenoid' ? (
           <SolenoidSvg x={cx - (length * 100 * scale) / 2} y={180} length={length * 100 * scale} radius={radius * 100 * scale} turns={16} live />
         ) : (
-          <>
-            <g transform={`translate(${cx - (radius * 100 * scale) / 2} 180)`}>
-              <CoilLoop radius={radius * 100 * scale} turns={12} current={current} direction={1} />
-            </g>
-            <g transform={`translate(${cx + (radius * 100 * scale) / 2} 180)`}>
-              <CoilLoop radius={radius * 100 * scale} turns={12} current={current} direction={c.mode === 'helmholtz' ? 1 : -1} />
-            </g>
-          </>
+          (() => {
+            // Side view: each coil is its winding cut through, wire coming out of the page at
+            // the top (⊙) and going in at the bottom (⊗) — reversed for the second coil of an
+            // anti-Helmholtz pair. The coils sit `a` apart, centred on the axis.
+            const R = radius * 100 * scale;
+            const half = (length * 100 * scale) / 2;
+            const opposed = c.mode === 'anti-helmholtz';
+            const hue = Math.abs(current) > 1e-9 ? '#ffb454' : '#94a8bd';
+            return (
+              <>
+                {!opposed ? (
+                  <g>
+                    <rect x={cx - half} y={180 - R * 0.55} width={half * 2} height={R * 1.1} rx={8} fill="#45d68b" opacity={0.1} stroke="#45d68b" strokeOpacity={0.45} strokeDasharray="5 4" />
+                    <text x={cx} y={180 - R * 0.55 - 8} textAnchor="middle" fontSize={11} fill="#7ee8aa">uniform-field region</text>
+                  </g>
+                ) : null}
+                {[-1, 1].map((side) => {
+                  const xc = cx + side * half;
+                  const outTop = opposed && side > 0 ? false : true; // ⊙ on top unless reversed
+                  return (
+                    <g key={side}>
+                      <ellipse cx={xc} cy={180} rx={R * 0.16} ry={R} fill="none" stroke={hue} strokeOpacity={0.4} strokeWidth={2} />
+                      {[-1, 1].map((end) => {
+                        const out = end < 0 ? outTop : !outTop;
+                        return (
+                          <g key={end} transform={`translate(${xc} ${180 + end * R})`}>
+                            <rect x={-10} y={-11} width={20} height={22} rx={5} fill="url(#lab-brass)" stroke="#8a6528" />
+                            <circle r={7} fill="#0b121c" />
+                            {out ? <circle r={2.4} fill="#ffe08a" /> : <path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#ffe08a" strokeWidth={1.8} />}
+                          </g>
+                        );
+                      })}
+                      <text x={xc} y={180 - R - 20} textAnchor="middle" fontSize={11} fill="#cfdcea">
+                        coil {side < 0 ? '1' : '2'}
+                      </text>
+                    </g>
+                  );
+                })}
+                {opposed ? (
+                  <g>
+                    <circle cx={cx} cy={180} r={6} fill="none" stroke="#ff6b7d" strokeWidth={2} />
+                    <text x={cx} y={180 + R * 0.55} textAnchor="middle" fontSize={11} fill="#ff97a4">B = 0 at the mid-point</text>
+                  </g>
+                ) : null}
+              </>
+            );
+          })()
         )}
         <line x1={60} y1={180} x2={740} y2={180} stroke="#22303f" strokeDasharray="4 5" />
         {showCompass ? (
@@ -183,7 +222,7 @@ export function makeCoilStage(c: CoilConfig) {
             </text>
           </g>
         ) : null}
-        <text x={400} y={76} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+        <text x={400} y={68} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
           {c.meta.title}
         </text>
         <text x={400} y={296} textAnchor="middle" fontSize={10.5} fill="#5e7189">
@@ -192,6 +231,7 @@ export function makeCoilStage(c: CoilConfig) {
             : `coil radius R = ${(radius * 100).toFixed(1)} cm · separation a = ${(length * 100).toFixed(1)} cm (a/R = ${(length / radius).toFixed(2)}) · ${TURNS} turns each`}
         </text>
         <g transform="translate(400 370)">
+          <line x1={-200} y1={0} x2={96} y2={0} className="lead lead-live" />
           <BatteryCell x={-230} y={0} emf={current * 2} live label="supply" />
           <Rheostat x={-90} y={0} fraction={current / 10} label="Rh" live />
           <Switch x={70} y={0} closed live label="K" />
@@ -199,7 +239,7 @@ export function makeCoilStage(c: CoilConfig) {
             I = {current.toFixed(1)} A
           </text>
         </g>
-        <text x={400} y={358} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text x={400} y={330} textAnchor="middle" fontSize={11} fill="#9fb3c8">
           {c.mode === 'anti-helmholtz'
             ? 'coils carry current in opposite senses · B = 0 at the mid-point'
             : c.mode === 'helmholtz'
@@ -346,7 +386,8 @@ export function makeCoilScene(c: CoilConfig) {
       const length = num(params, 'length', 40) / 100;
       const sep = c.mode === 'solenoid' ? undefined : length;
       // The same pixels-per-centimetre the apparatus lays the coils out with.
-      const scale = c.mode === 'solenoid' ? 6 : 9;
+      // Coil radius is drawn to fit the panel (R ≤ 80 px); the axial scale follows it.
+    const scale = c.mode === 'solenoid' ? 6 : Math.min(9, 80 / Math.max(radius * 100, 1));
       return {
         centreX: 400,
         axisY: 180,
