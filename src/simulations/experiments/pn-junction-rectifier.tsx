@@ -254,7 +254,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Input peak amplitude"
       />
     
-      <text x={14} y={335} style={{ fontSize: 10.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={90} y={280} style={{ fontSize: 10 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }
