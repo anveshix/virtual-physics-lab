@@ -273,75 +273,110 @@ function Stage({ params, set, control }: StageApi) {
   const mag = Math.abs(force);
   const attractive = force < 0;
 
-  const { x1, x2 } = benchGeometry(params);
-  const radius = 20;
+  const { x1, x2, pxPerMetre } = benchGeometry(params);
+  const radius = 22;
   const arrowLen = mag > 0 ? Math.min(38 + Math.log10(mag + 1e-6) * 46, 150) : 0;
   // Force on q₂ points away from q₁ when repulsive (positive force).
   const dir = attractive ? -1 : 1;
+  const TABLE = 304; // front edge of the bench top
+  const BASE = 338; // where the stands stand
+  const pxPerCm = pxPerMetre / 100;
+
+  const stand = (x: number, q: number) => (
+    <g>
+      <ellipse cx={x} cy={BASE + 6} rx={34} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <ellipse cx={x} cy={BASE} rx={26} ry={6.5} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={x - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={x - 4.5} y={AXIS_Y + radius - 2} width={9} height={BASE - AXIS_Y - radius} fill="#bfe6f7" opacity={0.5} stroke="#9fd8f2" strokeOpacity={0.6} />
+      <rect x={x - 2} y={AXIS_Y + radius - 2} width={2.6} height={BASE - AXIS_Y - radius} fill="#fff" opacity={0.5} />
+      <rect x={x - 8} y={AXIS_Y + radius - 4} width={16} height={7} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
+      {/* faint halo on the bench: a charged sphere polarises the air around it */}
+      <ellipse cx={x} cy={BASE} rx={46} ry={10} fill={q >= 0 ? '#ff6b7d' : '#5aa9ff'} opacity={0.08} />
+    </g>
+  );
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <line x1={40} y1={AXIS_Y} x2={760} y2={AXIS_Y} className="axis-line" strokeDasharray="6 5" opacity={0.55} />
+      {/* Wall and bench top. */}
+      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={TABLE} width={W} height={H - TABLE} fill="url(#lab-bench)" />
+      <rect x={0} y={TABLE} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <line x1={40} y1={AXIS_Y} x2={760} y2={AXIS_Y} className="axis-line" strokeDasharray="6 5" opacity={0.35} />
 
+      {stand(x1, q1)}
+      {stand(x2, q2)}
 
+      {/* Metre rule laid along the bench; its zero is under q₁. */}
       <g>
-        <line x1={x1} y1={AXIS_Y + 104} x2={x2} y2={AXIS_Y + 104} className="dim-line" />
-        <line x1={x1} y1={AXIS_Y + 96} x2={x1} y2={AXIS_Y + 112} className="dim-line" />
-        <line x1={x2} y1={AXIS_Y + 96} x2={x2} y2={AXIS_Y + 112} className="dim-line" />
-        <text x={400} y={AXIS_Y + 126} textAnchor="middle" className="measure-text">
+        <rect x={40} y={356} width={720} height={22} rx={3} fill="#e8dcb4" stroke="#8a7a4e" />
+        <rect x={40} y={356} width={720} height={6} rx={3} fill="#fff" opacity={0.3} />
+        {Array.from({ length: 200 }, (_, i) => {
+          const cm = (i - 40) * 1;
+          const px = x1 + cm * pxPerCm;
+          if (px < 44 || px > 756) return null;
+          const major = cm % 10 === 0;
+          const mid = cm % 5 === 0;
+          if (!major && !mid && pxPerCm < 7) return null;
+          return (
+            <g key={i}>
+              <line x1={px} y1={378} x2={px} y2={378 - (major ? 12 : mid ? 8 : 5)} stroke="#3b3320" strokeWidth={major ? 1.3 : 0.8} />
+              {major && cm >= 0 ? (
+                <text x={px} y={371} textAnchor="middle" fontSize={9} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text>
+              ) : null}
+            </g>
+          );
+        })}
+        <path d={`M${x1} 356 l-6 -9 h12 z`} fill="#ff6b7d" />
+        <path d={`M${x2} 356 l-6 -9 h12 z`} fill={q2 >= 0 ? '#ff6b7d' : '#5aa9ff'} />
+        <line x1={x1} y1={349} x2={x2} y2={349} className="dim-line" />
+        <text x={400} y={400} textAnchor="middle" fontSize={13} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
           r = {rCm.toFixed(1)} cm
         </text>
       </g>
 
-      <ChargeGlyph x={x1} y={AXIS_Y} q={q1} radius={radius} label={`q₁ = ${q1uC.toFixed(1)} μC`} />
-      <ChargeGlyph x={x2} y={AXIS_Y} q={q2} radius={radius} label={`q₂ = ${q2uC.toFixed(1)} μC`} />
+      <ChargeGlyph x={x1} y={AXIS_Y} q={q1} radius={radius} label="" />
+      <ChargeGlyph x={x2} y={AXIS_Y} q={q2} radius={radius} label="" />
+      <text x={x1} y={AXIS_Y - radius - 12} textAnchor="middle" fontSize={13} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>
+        q₁ = {q1uC.toFixed(1)} μC
+      </text>
+      <text x={x2} y={AXIS_Y - radius - 12} textAnchor="middle" fontSize={13} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>
+        q₂ = {q2uC.toFixed(1)} μC
+      </text>
 
       {showVectors && mag > 0 ? (
         <>
           <Ray
             from={{ x: x1 - dir * (radius + 6), y: AXIS_Y }}
             to={{ x: x1 - dir * (radius + 6 + arrowLen), y: AXIS_Y }}
-            color="#ff6b7d"
-            markerId="lab-arrow-red"
-            width={2.6}
+            color="#ffd257"
+            markerId="ray-head-warm"
+            width={3.4}
           />
           <Ray
             from={{ x: x2 + dir * (radius + 6), y: AXIS_Y }}
             to={{ x: x2 + dir * (radius + 6 + arrowLen), y: AXIS_Y }}
-            color="#ff6b7d"
-            markerId="lab-arrow-red"
-            width={2.6}
+            color="#ffd257"
+            markerId="ray-head-warm"
+            width={3.4}
           />
-          <text
-            x={x1 - dir * (radius + 6 + arrowLen / 2)}
-            y={AXIS_Y - 12}
-            textAnchor="middle"
-            className="measure-text"
-            fill="#ff97a4"
-          >
+          <text x={x1 - dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(mag, 'N', 3)}
           </text>
-          <text
-            x={x2 + dir * (radius + 6 + arrowLen / 2)}
-            y={AXIS_Y - 12}
-            textAnchor="middle"
-            className="measure-text"
-            fill="#ff97a4"
-          >
+          <text x={x2 + dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(mag, 'N', 3)}
           </text>
         </>
       ) : null}
 
-      <text x={400} y={62} textAnchor="middle" fontSize={13.5} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={40} textAnchor="middle" fontSize={16} fill="#eaf1f8" fontWeight={650}>
         {q1 === 0 || q2 === 0
           ? 'One charge is neutral — no force acts'
           : attractive
           ? 'Attraction — unlike charges'
           : 'Repulsion — like charges'}
       </text>
-      <text x={400} y={84} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={400} y={64} textAnchor="middle" fontSize={12} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         {mediumOf(params).label} · κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
       </text>
       {/* The separation is set by dragging q₂ itself: the handle sits under it. */}
@@ -350,7 +385,7 @@ function Stage({ params, set, control }: StageApi) {
         params={params}
         onChange={(key, value) => set(key, value)}
         x={440}
-        y={AXIS_Y + 58}
+        y={428}
         length={160}
         mapping={{ toValue: (dx) => dx / 2, invert: (cm) => benchGeometry({ ...params, r: cm }).x2 }}
         label="Separation r — drag q₂ along the line"
