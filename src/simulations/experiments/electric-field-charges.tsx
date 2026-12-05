@@ -8,26 +8,34 @@ import { makeFieldScene } from '@/lab/scenes/field';
 import { electricFieldSuperposition, potentialPointCharge } from '@/physics-engine/electrostatics';
 import { mag2 } from '@/physics-engine/vectors';
 import { formatQuantity, spokenQuantity } from '@/utils/format';
-import { col, num, ro, bool } from './_shared';
+import { col, num, ro, bool, str } from './_shared';
 import { DragX, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './electric-field-charges.meta';
 
 export { meta };
 
+const SIGNS = [{ value: '+', label: 'Positive (+)' }, { value: '-', label: 'Negative (−)' }];
+
+/** Signed charge in μC: slider magnitude × the chosen sign. */
+const qUC = (params: ParamValues, n: 1 | 2): number =>
+  Math.abs(num(params, `q${n}`, 5)) * (str(params, `sign${n}`, n === 1 ? '+' : '-') === '-' ? -1 : 1);
+
 const definition: ExperimentDefinition = {
   id: meta.id, slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, aim: meta.aim,
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle, accent: '#7dd3fc',
   controls: [
-    { kind: 'slider', key: 'q1', label: 'Charge q₁', symbol: 'q_1', unit: 'μC', min: -10, max: 10, step: 0.5, initial: 5 },
-    { kind: 'slider', key: 'q2', label: 'Charge q₂', symbol: 'q_2', unit: 'μC', min: -10, max: 10, step: 0.5, initial: -5 },
+    { kind: 'slider', key: 'q1', label: 'Charge q₁ (magnitude)', symbol: 'q_1', unit: 'μC', min: 0, max: 10, step: 0.5, initial: 5 },
+    { kind: 'select', key: 'sign1', label: 'Sign of q₁', initial: '+', options: SIGNS },
+    { kind: 'slider', key: 'q2', label: 'Charge q₂ (magnitude)', symbol: 'q_2', unit: 'μC', min: 0, max: 10, step: 0.5, initial: 5 },
+    { kind: 'select', key: 'sign2', label: 'Sign of q₂', initial: '-', options: SIGNS },
     { kind: 'slider', key: 'sep', label: 'Separation', symbol: 'd', unit: 'cm', min: 4, max: 60, step: 1, initial: 24 },
     { kind: 'slider', key: 'probe', label: 'Probe position', symbol: 'x', unit: 'cm', min: -30, max: 30, step: 0.5, initial: 0, hint: 'Point where the field is measured' },
     { kind: 'toggle', key: 'showLines', label: 'Show field lines', initial: true },
     { kind: 'toggle', key: 'showEquipotential', label: 'Show equipotential grid', initial: false }
   ],
-  defaults: { q1: 5, q2: -5, sep: 24, probe: 0, showLines: true, showEquipotential: false }
+  defaults: { q1: 5, sign1: '+', q2: 5, sign2: '-', sep: 24, probe: 0, showLines: true, showEquipotential: false }
 };
 
 const education: EducationPack = {
@@ -51,10 +59,10 @@ const education: EducationPack = {
     { symbol: 'p', name: 'Dipole moment', unit: 'C m' }
   ],
   procedure: [
-    'Set q₁ = +5 μC and q₂ = −5 μC to build an electric dipole.',
+    'Set q₁ = 5 μC with sign + and q₂ = 5 μC with sign − to build an electric dipole.',
     'Move the probe along the axis and note how the field grows as the probe approaches either charge.',
     'Place the probe at the midpoint and confirm that the field is large but the potential is zero.',
-    'Make both charges positive and confirm that a null point appears between them.',
+    'Switch the sign of q₂ to + so both charges are positive and confirm that a null point appears between them.',
     'Switch on the equipotential grid and check that the lines are perpendicular to the field lines.'
   ],
   precautions: [
@@ -81,8 +89,8 @@ const H = 480;
 const CY = 250;
 
 function compute(params: ParamValues): ModelOutput {
-  const q1 = num(params, 'q1', 5) * 1e-6;
-  const q2 = num(params, 'q2', -5) * 1e-6;
+  const q1 = qUC(params, 1) * 1e-6;
+  const q2 = qUC(params, 2) * 1e-6;
   const sep = num(params, 'sep', 24) / 100;
   const probe = num(params, 'probe', 0) / 100;
 
@@ -129,8 +137,8 @@ function compute(params: ParamValues): ModelOutput {
 }
 
 function Stage({ params, set, control }: StageApi) {
-  const q1 = num(params, 'q1', 5) * 1e-6;
-  const q2 = num(params, 'q2', -5) * 1e-6;
+  const q1 = qUC(params, 1) * 1e-6;
+  const q2 = qUC(params, 2) * 1e-6;
   const sep = num(params, 'sep', 24);
   const probe = num(params, 'probe', 0);
   const showLines = bool(params, 'showLines', true);
@@ -249,8 +257,8 @@ const scene = makeFieldScene({
   tracers: 170,
   enabled: (params) => bool(params, 'showLines', true),
   label: (params) => {
-    const q1 = num(params, 'q1', 5);
-    const q2 = num(params, 'q2', -5);
+    const q1 = qUC(params, 1);
+    const q2 = qUC(params, 2);
     const kind = q1 * q2 < 0 ? 'a dipole' : 'two like charges';
     return `Live electric field of ${kind}: ${q1.toFixed(1)} and ${q2.toFixed(1)} microcoulomb, ${num(params, 'sep', 24).toFixed(0)} centimetre apart.`;
   },
@@ -259,8 +267,8 @@ const scene = makeFieldScene({
     const sep = num(params, 'sep', 24);
     return {
       charges: [
-        { x: 400 - (sep * scale) / 2, y: CY, q: num(params, 'q1', 5) * 1e-6 },
-        { x: 400 + (sep * scale) / 2, y: CY, q: num(params, 'q2', -5) * 1e-6 }
+        { x: 400 - (sep * scale) / 2, y: CY, q: qUC(params, 1) * 1e-6 },
+        { x: 400 + (sep * scale) / 2, y: CY, q: qUC(params, 2) * 1e-6 }
       ],
       pxPerMetre: scale * 100,
       bounds: { x: 30, y: 70, w: W - 60, h: 320 }
@@ -277,8 +285,8 @@ export default function ElectricFieldChargesExperiment() {
       scene={scene}
       renderStage={(api) => <Stage {...api} />}
       notebook={({ params: p }) => {
-        const q1 = num(p, 'q1', 5) * 1e-6;
-        const q2 = num(p, 'q2', -5) * 1e-6;
+        const q1 = qUC(p, 1) * 1e-6;
+        const q2 = qUC(p, 2) * 1e-6;
         const sep = num(p, 'sep', 24) / 100;
         const probe = num(p, 'probe', 0) / 100;
         const e = electricFieldSuperposition(
