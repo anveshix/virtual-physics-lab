@@ -195,7 +195,7 @@ function Stage({ params, set, control }: StageApi) {
           <path d={`M${centreX + sd * (halfPx - 20) - 26} ${TABLE + 3} L${centreX + sd * (halfPx - 20) - 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 26} ${TABLE + 3} Z`} fill="url(#lab-wood)" stroke="#2b1a0c" />
         </g>
       ))}
-      <text x={410} y={38} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={38} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Solenoid · N = {m.turns.toFixed(0)} · L = {m.lengthCm.toFixed(1)} cm · I = {m.current.toFixed(2)} A
       </text>
 
@@ -235,11 +235,11 @@ function Stage({ params, set, control }: StageApi) {
         <line x1={0} y1={-radiusPx - 46} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
         <rect x={-11} y={-radiusPx - 62} width={22} height={18} rx={3} fill="#1d2836" stroke="#ffc65c" strokeWidth={1.2} />
         <circle r={3.4} fill="#ffc65c" className="stage-pin" />
-        <text y={-radiusPx - 68} textAnchor="middle" fontSize={12} fill="#ffc65c">
+        <text y={-radiusPx - 68} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffc65c">
           Hall probe
         </text>
       </g>
-      <text x={probeX} y={TABLE + 34} textAnchor="middle" fontSize={13} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+      <text x={probeX} y={TABLE + 34} textAnchor="middle" style={{ fontSize: 13 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
         x = {m.probeCm.toFixed(1)} cm · B = {formatQuantity(m.exact, 'T', 3)}
       </text>
 
@@ -248,7 +248,7 @@ function Stage({ params, set, control }: StageApi) {
         <line key={s} x1={centreX + s * halfPx} y1={axisY - radiusPx - 12} x2={centreX + s * halfPx} y2={axisY + radiusPx + 12} stroke="#5e7189" strokeWidth={1} strokeDasharray="3 3" />
       ))}
 
-      <text x={410} y={452} textAnchor="middle" fontSize={13} fill="#5e7189">
+      <text x={410} y={452} textAnchor="middle" style={{ fontSize: 13 }} fill="#5e7189">
         B = µ₀nI = {formatQuantity(m.ideal, 'T', 3)} · exact centre {formatQuantity(m.centre, 'T', 3)} · n = {m.n.toFixed(0)} m⁻¹
       </text>
 

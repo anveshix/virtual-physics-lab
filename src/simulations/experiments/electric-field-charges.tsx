@@ -222,8 +222,8 @@ function Stage({ params, set, control }: StageApi) {
       ))}
       <ChargeGlyph x={x1} y={CY} q={q1} radius={22} />
       <ChargeGlyph x={x2} y={CY} q={q2} radius={22} />
-      <text x={x1} y={CY - 36} textAnchor="middle" fontSize={13} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₁ = {(q1 * 1e6).toFixed(1)} μC</text>
-      <text x={x2} y={CY - 36} textAnchor="middle" fontSize={13} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₂ = {(q2 * 1e6).toFixed(1)} μC</text>
+      <text x={x1} y={CY - 36} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₁ = {(q1 * 1e6).toFixed(1)} μC</text>
+      <text x={x2} y={CY - 36} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>q₂ = {(q2 * 1e6).toFixed(1)} μC</text>
       {/* Metre rule: zero at the mid-point between the charges. */}
       <g>
         <rect x={40} y={RULE} width={720} height={22} rx={3} fill="#e8dcb4" stroke="#8a7a4e" />
@@ -262,7 +262,7 @@ function Stage({ params, set, control }: StageApi) {
           markerEnd="url(#lab-arrow)"
         />
       ) : null}
-      <text x={400} y={56} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {q1 * q2 < 0 ? 'Electric dipole — unlike charges' : q1 === 0 || q2 === 0 ? 'Single charge' : 'Like charges — a null point exists between them'}
       </text>
       {/* The field probe is dragged along the line joining the two charges. */}

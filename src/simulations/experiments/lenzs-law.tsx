@@ -159,14 +159,14 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={24} y={AX - 20} width={76} height={40} rx={8} fill={pole > 0 ? 'url(#lz-south)' : 'url(#lz-north)'} />
       <rect x={100} y={AX - 20} width={76} height={40} rx={8} fill={pole > 0 ? 'url(#lz-north)' : 'url(#lz-south)'} />
       <rect x={30} y={AX - 16} width={140} height={7} rx={3.5} fill="#fff" opacity={0.28} />
-      <text x={62} y={AX + 9} textAnchor="middle" fontSize={24} fontWeight={800} fill="#fff" opacity={0.95}>{pole > 0 ? 'S' : 'N'}</text>
+      <text x={62} y={AX + 9} textAnchor="middle" style={{ fontSize: 24 }} fontWeight={800} fill="#fff" opacity={0.95}>{pole > 0 ? 'S' : 'N'}</text>
       {dir !== 0 && speed > 0 ? (
         <g>
           <line x1={100} y1={AX - 34} x2={100 + dir * 70} y2={AX - 34} stroke="#ffc65c" strokeWidth={3} markerEnd="url(#lab-arrow)" />
           <text x={100 + dir * 35} y={AX - 42} textAnchor="middle" fontSize={11} fill="#ffc65c" fontFamily="ui-monospace, monospace">v = {(speed * 100).toFixed(0)} cm/s</text>
         </g>
       ) : null}
-      <text x={138} y={AX + 9} textAnchor="middle" fontSize={24} fontWeight={800} fill="#fff" opacity={0.95}>{pole > 0 ? 'N' : 'S'}</text>
+      <text x={138} y={AX + 9} textAnchor="middle" style={{ fontSize: 24 }} fontWeight={800} fill="#fff" opacity={0.95}>{pole > 0 ? 'N' : 'S'}</text>
     </g>
   );
 
@@ -199,7 +199,7 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={0} y={282} width={800} height={158} fill="url(#lz-table)" />
       <rect x={0} y={282} width={800} height={3} fill="#5b7186" opacity={0.7} />
 
-      <text x={400} y={34} textAnchor="middle" fontSize={15} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={650} fill="#eaf1f8">
         {motion === 'still' ? 'Magnet at rest — no change of flux, no current' : `${pole > 0 ? 'North' : 'South'} pole ${motion === 'in' ? 'entering' : 'leaving'} the coil`}
       </text>
       <text x={400} y={56} textAnchor="middle" fontSize={11.5} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
@@ -247,7 +247,7 @@ function Stage({ params, set, control }: StageApi) {
         <g>
           <circle cx={COIL_X} cy={AX} r={30} fill="url(#lz-glow)" opacity={glow * 0.45} />
           <rect x={COIL_X - 50} y={AX - 92} width={100} height={22} rx={11} fill={nearPole > 0 ? '#e5384f' : '#3b82e0'} />
-          <text x={COIL_X} y={AX - 77} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
+          <text x={COIL_X} y={AX - 77} textAnchor="middle" style={{ fontSize: 12 }} fontWeight={700} fill="#fff">
             near face: {nearPole > 0 ? 'N' : 'S'} · {dir > 0 ? 'repels' : 'attracts'}
           </text>
         </g>

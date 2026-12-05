@@ -172,7 +172,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 900 500" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={450} y={34} textAnchor="middle" fontSize={14} fill="#eaf1f8" fontWeight={600}>
+      <text x={700} y={34} textAnchor="middle" style={{ fontSize: 15 }} fill="#eaf1f8" fontWeight={600}>
         Potentiometer · internal resistance of a cell
       </text>
       <MetreBridgeWire x={A} y={WIRE_Y} length={620} jockeyCm={active} live={wireOk} showScale />

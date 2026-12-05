@@ -168,7 +168,7 @@ function Stage({ params, set, control }: StageApi) {
             <rect x={150} y={pl.y} width={500} height={14} rx={3} fill="url(#lab-metal)" stroke={pl.c} strokeOpacity={0.8} />
             <rect x={154} y={pl.y + 2} width={492} height={3} rx={1.5} fill="#fff" opacity={0.4} />
             {Array.from({ length: 11 }, (_, i) => (
-              <text key={i} x={170 + i * 46} y={pl.y + (pl.y < 200 ? 30 : -6)} textAnchor="middle" fontSize={14} fontWeight={800} fill={pl.c}>{pl.t}</text>
+              <text key={i} x={170 + i * 46} y={pl.y + (pl.y < 200 ? 30 : -6)} textAnchor="middle" style={{ fontSize: 14 }} fontWeight={800} fill={pl.c}>{pl.t}</text>
             ))}
           </g>
         ))}
@@ -214,19 +214,19 @@ function Stage({ params, set, control }: StageApi) {
           return <circle key={i} cx={400 + r * Math.cos(a0)} cy={240 + r * Math.sin(a0)} r={Math.min(Math.max(2.5 + thickness * 2.2, 3), pitch / 2 - 0.5)} fill="url(#lab-metal)" stroke="#2a3446" strokeWidth={0.6} />;
         })}
       </g>
-      <text x={400} y={228} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={228} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         E inside
       </text>
-      <text x={400} y={250} textAnchor="middle" fontSize={14} fill="#25d0ee" fontFamily="ui-monospace, monospace">
+      <text x={400} y={250} textAnchor="middle" style={{ fontSize: 14 }} fill="#25d0ee" fontFamily="ui-monospace, monospace">
         {formatQuantity(eIn, 'V/m', 3)}
       </text>
       <text x={400} y={270} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
         {formatQuantity(freq, 'Hz', 3)}
       </text>
-      <text x={400} y={34} textAnchor="middle" fontSize={12} fill="#8497ad">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 12 }} fill="#8497ad">
         External field E₀ = {eExt.toFixed(0)} kV/m
       </text>
-      <text x={400} y={460} textAnchor="middle" fontSize={12} fill="#9fb3c8">
+      <text x={400} y={460} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">
         Mesh pitch {(hole * 1.0).toFixed(1)} mm · shell {thickness.toFixed(2)} mm
       </text>
       {/* The signal generator that drives the external field. */}

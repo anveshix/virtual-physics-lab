@@ -160,7 +160,9 @@ export function makeCoilStage(c: CoilConfig) {
     return (
       <svg viewBox="0 0 800 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
         <SvgDefs />
-        <rect x={20} y={50} width={760} height={260} rx={12} fill="#0b121c" stroke="#1c2a3a" />
+        <rect x={0} y={0} width={800} height={460} fill="#0a1019" />
+        <rect x={0} y={316} width={800} height={150} fill="url(#lab-bench)" />
+        <rect x={0} y={316} width={800} height={3} fill="#7d93aa" opacity={0.6} />
         {c.mode === 'solenoid' ? (
           <SolenoidSvg x={cx - (length * 100 * scale) / 2} y={180} length={length * 100 * scale} radius={radius * 100 * scale} turns={16} live />
         ) : (
@@ -171,13 +173,21 @@ export function makeCoilStage(c: CoilConfig) {
             const R = radius * 100 * scale;
             const half = (length * 100 * scale) / 2;
             const opposed = c.mode === 'anti-helmholtz';
-            const hue = Math.abs(current) > 1e-9 ? '#ffb454' : '#94a8bd';
             return (
               <>
+                {[-0.6, -0.3, 0, 0.3, 0.6].map((f) => (
+                  opposed ? (
+                    <g key={f} opacity={0.6}>
+                      <line x1={cx - half + 18} y1={180 + f * R} x2={cx - 10} y2={180 + f * R} stroke="#7dd3fc" strokeWidth={1.4} markerEnd="url(#ray-head-cool)" />
+                      <line x1={cx + half - 18} y1={180 + f * R} x2={cx + 10} y2={180 + f * R} stroke="#7dd3fc" strokeWidth={1.4} markerEnd="url(#ray-head-cool)" />
+                    </g>
+                  ) : (
+                    <line key={f} x1={cx - half + 18} y1={180 + f * R * (1 - 0.15 * Math.abs(f))} x2={cx + half - 18} y2={180 + f * R * (1 - 0.15 * Math.abs(f))} stroke="#7dd3fc" strokeWidth={1.4} opacity={0.6} markerEnd="url(#ray-head-cool)" />
+                  )
+                ))}
                 {!opposed ? (
                   <g>
                     <rect x={cx - half} y={180 - R * 0.55} width={half * 2} height={R * 1.1} rx={8} fill="#45d68b" opacity={0.1} stroke="#45d68b" strokeOpacity={0.45} strokeDasharray="5 4" />
-                    <text x={cx} y={180 - R * 0.55 - 8} textAnchor="middle" fontSize={11} fill="#7ee8aa">uniform-field region</text>
                   </g>
                 ) : null}
                 {[-1, 1].map((side) => {
@@ -185,7 +195,12 @@ export function makeCoilStage(c: CoilConfig) {
                   const outTop = opposed && side > 0 ? false : true; // ⊙ on top unless reversed
                   return (
                     <g key={side}>
-                      <ellipse cx={xc} cy={180} rx={R * 0.16} ry={R} fill="none" stroke={hue} strokeOpacity={0.4} strokeWidth={2} />
+                      <ellipse cx={xc + 3} cy={316} rx={26} ry={5} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+                      <rect x={xc - 5} y={180 + R} width={10} height={316 - 180 - R} fill="url(#lab-metal-h)" stroke="#07090d" />
+                      <rect x={xc - 24} y={310} width={48} height={8} rx={3} fill="url(#lab-ebonite)" stroke="#07090d" />
+                      <ellipse cx={xc} cy={180} rx={Math.max(R * 0.16, 12)} ry={R} fill="none" stroke="#5a3210" strokeWidth={13} />
+                      <ellipse cx={xc} cy={180} rx={Math.max(R * 0.16, 12)} ry={R} fill="none" stroke="url(#lab-copper)" strokeWidth={9} />
+                      <ellipse cx={xc} cy={180} rx={Math.max(R * 0.16, 12)} ry={R} fill="none" stroke="#fff" strokeOpacity={0.25} strokeWidth={1.5} strokeDasharray="2 3" />
                       {[-1, 1].map((end) => {
                         const out = end < 0 ? outTop : !outTop;
                         return (
@@ -196,7 +211,7 @@ export function makeCoilStage(c: CoilConfig) {
                           </g>
                         );
                       })}
-                      <text x={xc} y={180 - R - 20} textAnchor="middle" fontSize={11} fill="#cfdcea">
+                      <text x={xc} y={180 - R - 20} textAnchor="middle" style={{ fontSize: 13 }} fill="#cfdcea">
                         coil {side < 0 ? '1' : '2'}
                       </text>
                     </g>
@@ -205,7 +220,7 @@ export function makeCoilStage(c: CoilConfig) {
                 {opposed ? (
                   <g>
                     <circle cx={cx} cy={180} r={6} fill="none" stroke="#ff6b7d" strokeWidth={2} />
-                    <text x={cx} y={180 + R * 0.55} textAnchor="middle" fontSize={11} fill="#ff97a4">B = 0 at the mid-point</text>
+                    <text x={cx} y={180 + R * 0.55} textAnchor="middle" style={{ fontSize: 13 }} fill="#ff97a4">B = 0 at the mid-point</text>
                   </g>
                 ) : null}
               </>
@@ -215,31 +230,31 @@ export function makeCoilStage(c: CoilConfig) {
         <line x1={60} y1={180} x2={740} y2={180} stroke="#22303f" strokeDasharray="4 5" />
         {showCompass ? (
           <g transform={`translate(${probeX} 180)`} style={{ transition: 'transform 160ms cubic-bezier(0.2,0.7,0.3,1)' }}>
-            <line x1={0} y1={0} x2={sign * arrowLen} y2={0} stroke="#ffc65c" strokeWidth={3} markerEnd="url(#lab-arrow)" />
+            <line x1={0} y1={0} x2={sign * arrowLen} y2={0} stroke="#ffc65c" strokeWidth={2} markerEnd="url(#ray-head-warm)" />
             <circle r={4} fill="#ffc65c" />
-            <text y={-14} textAnchor="middle" fontSize={10} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+            <text y={-26} textAnchor="middle" stroke="#0a1019" strokeWidth={4} paintOrder="stroke" style={{ fontSize: 13 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
               {(at * 1e4).toFixed(2)} G
             </text>
           </g>
         ) : null}
-        <text x={400} y={68} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+        <text x={400} y={68} textAnchor="middle" style={{ fontSize: 15 }} fill="#eaf1f8" fontWeight={600}>
           {c.meta.title}
         </text>
-        <text x={400} y={296} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+        <text x={400} y={352} textAnchor="middle" style={{ fontSize: 13 }} fill="#5e7189">
           {c.mode === 'solenoid'
             ? `L = ${(length * 100).toFixed(0)} cm · R = ${(radius * 100).toFixed(1)} cm · ${TURNS} turns`
             : `coil radius R = ${(radius * 100).toFixed(1)} cm · separation a = ${(length * 100).toFixed(1)} cm (a/R = ${(length / radius).toFixed(2)}) · ${TURNS} turns each`}
         </text>
-        <g transform="translate(400 370)">
+        <g transform="translate(400 390)">
           <line x1={-200} y1={0} x2={96} y2={0} className="lead lead-live" />
           <BatteryCell x={-230} y={0} emf={current * 2} live label="supply" />
           <Rheostat x={-90} y={0} fraction={current / 10} label="Rh" live />
           <Switch x={70} y={0} closed live label="K" />
-          <text x={170} y={5} fontSize={11} fill="#45d68b" fontFamily="ui-monospace, monospace">
+          <text x={170} y={5} style={{ fontSize: 13 }} fill="#45d68b" fontFamily="ui-monospace, monospace">
             I = {current.toFixed(1)} A
           </text>
         </g>
-        <text x={400} y={330} textAnchor="middle" fontSize={11} fill="#9fb3c8">
+        <text x={400} y={336} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">
           {c.mode === 'anti-helmholtz'
             ? 'coils carry current in opposite senses · B = 0 at the mid-point'
             : c.mode === 'helmholtz'
@@ -252,7 +267,7 @@ export function makeCoilStage(c: CoilConfig) {
           params={params}
           onChange={(key, value) => set(key, value)}
           x={400}
-          y={404}
+          y={414}
           length={20 * scale}
           mapping={{ toValue: (dx) => dx / scale, invert: (cm) => 400 + cm * scale }}
           label="Axial position of the search coil — drag it along the axis"
@@ -262,7 +277,7 @@ export function makeCoilStage(c: CoilConfig) {
           params={params}
           onChange={(key, value) => set(key, value)}
           x={62}
-          y={404}
+          y={414}
           radius={18}
           label="Coil current I — turn the supply"
         />

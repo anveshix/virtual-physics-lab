@@ -119,17 +119,23 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <rect x={0} y={0} width={800} height={460} fill="#0a1019" />
+      <rect x={0} y={352} width={800} height={110} fill="url(#lab-bench)" />
+      <rect x={0} y={352} width={800} height={3} fill="#7d93aa" opacity={0.6} />
       <rect x={120} y={60} width={560} height={280} rx={10} fill="#0b121c" stroke="#1c2a3a" />
-      {/* Poles of the magnet: the field runs from N to S across the gap. */}
-      <rect x={50} y={90} width={70} height={220} rx={6} fill="#ff6b7d" opacity={0.9} />
-      <rect x={680} y={90} width={70} height={220} rx={6} fill="#5aa9ff" opacity={0.9} />
-      <text x={85} y={208} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff">N</text>
-      <text x={715} y={208} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff">S</text>
+      {/* Pole pieces: iron blocks on a yoke, the facing surfaces tinted by polarity. */}
+      <ellipse cx={400} cy={348} rx={350} ry={9} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <rect x={50} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={678} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={92} y={92} width={26} height={216} rx={3} fill="url(#lab-north)" />
+      <rect x={682} y={92} width={26} height={216} rx={3} fill="url(#lab-south)" />
+      <text x={105} y={208} textAnchor="middle" style={{ fontSize: 30 }} fontWeight={800} fill="#fff" stroke="#2a0b10" strokeWidth={2} paintOrder="stroke">N</text>
+      <text x={695} y={208} textAnchor="middle" style={{ fontSize: 30 }} fontWeight={800} fill="#fff" stroke="#0a1a33" strokeWidth={2} paintOrder="stroke">S</text>
       {Array.from({ length: 7 }, (_, i) => (
-        <line key={i} x1={128} y1={92 + i * 36} x2={672} y2={92 + i * 36} stroke="#7dd3fc" strokeWidth={1.5} markerEnd="url(#lab-arrow-blue)" opacity={0.5} />
+        <line key={i} x1={128} y1={92 + i * 36} x2={672} y2={92 + i * 36} stroke="#7dd3fc" strokeWidth={1.5} markerEnd="url(#ray-head-cool)" opacity={0.5} />
       ))}
       {/* Key: the three vectors Fleming's left-hand rule relates. */}
-      <g fontSize={12} fontWeight={600}>
+      <g fontSize={14} fontWeight={600}>
         <text x={140} y={84} fill="#7dd3fc">B  (N → S)  {b.toFixed(2)} T</text>
         <text x={330} y={84} fill={green}>I  {(reverse ? -current : current).toFixed(1)} A</text>
         <text x={430} y={84} fill="#ff7a90">F  ⟂ to both</text>
@@ -138,28 +144,30 @@ function Stage({ params, set, control }: StageApi) {
       {/* The wire, with leads down to the supply. */}
       <line x1={cx - dx} y1={cy - dy} x2={300} y2={345} stroke="#6f8296" strokeWidth={1.6} />
       <line x1={cx + dx} y1={cy + dy} x2={500} y2={345} stroke="#6f8296" strokeWidth={1.6} />
-      <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#ffc65c" strokeWidth={7} strokeLinecap="round" />
-      <circle cx={cx - dx} cy={cy - dy} r={5} fill="#cfdcea" />
-      <circle cx={cx + dx} cy={cy + dy} r={5} fill="#cfdcea" />
+      <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#7a4417" strokeWidth={10} strokeLinecap="round" />
+      <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#e29a52" strokeWidth={7} strokeLinecap="round" />
+      <line x1={cx - dx} y1={cy - dy - 2} x2={cx + dx} y2={cy + dy - 2} stroke="#ffe0b8" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      <circle cx={cx - dx} cy={cy - dy} r={6} fill="url(#lab-brass)" stroke="#6f5320" />
+      <circle cx={cx + dx} cy={cy + dy} r={6} fill="url(#lab-brass)" stroke="#6f5320" />
       {current > 0 ? (
         <g>
           <line
             x1={reverse ? cx + dx * 0.7 : cx - dx * 0.7} y1={reverse ? cy + dy * 0.7 : cy - dy * 0.7}
             x2={reverse ? cx - dx * 0.7 : cx + dx * 0.7} y2={reverse ? cy - dy * 0.7 : cy + dy * 0.7}
-            stroke={green} strokeWidth={2.4} strokeDasharray="7 5" markerEnd="url(#lab-arrow)"
+            stroke={green} strokeWidth={2.4} strokeDasharray="7 5" markerEnd="url(#ray-head-warm)"
           />
         </g>
       ) : null}
       {force > 1e-9 ? (
         <g transform={`translate(${cx} ${cy})`}>
           {/* Out of (or into) the page, drawn obliquely as in a textbook figure. */}
-          <line x1={0} y1={0} x2={-0.7 * dir * arrow} y2={0.7 * dir * arrow} stroke="#ff7a90" strokeWidth={4} markerEnd="url(#lab-arrow)" />
+          <line x1={0} y1={0} x2={-0.7 * dir * arrow} y2={0.7 * dir * arrow} stroke="#ff7a90" strokeWidth={4} markerEnd="url(#ray-head-warm)" />
           <text x={-0.7 * dir * arrow + (dir > 0 ? -10 : 10)} y={0.7 * dir * arrow + (dir > 0 ? 18 : -8)} textAnchor={dir > 0 ? 'end' : 'start'} stroke="#0b121c" strokeWidth={3} paintOrder="stroke" fontSize={13} fontWeight={600} fill="#ff97a4" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(force, 'N', 3)} {dir > 0 ? '(out of page)' : '(into page)'}
           </text>
         </g>
       ) : (
-        <text x={cx} y={260} textAnchor="middle" fontSize={13} fill="#9fb3c8">no force — wire parallel to the field</text>
+        <text x={cx} y={260} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">no force — wire parallel to the field</text>
       )}
       <g transform="translate(0 395)">
         <polyline points="300,-50 300,0 320,0" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />

@@ -320,8 +320,8 @@ function Stage({ params, set, control }: StageApi) {
       <path d={left} fill="url(#cyc-dee)" stroke="#c8d6e6" strokeOpacity={0.7} strokeWidth={1.4} />
       <path d={right} fill="url(#cyc-dee)" stroke="#c8d6e6" strokeOpacity={0.7} strokeWidth={1.4} />
       <rect ref={gapRef} x={CYC.cx - CYC.gap / 2} y={CYC.cy - R} width={CYC.gap} height={2 * R} fill="#ffd257" opacity={0.08} />
-      <text x={CYC.cx - R * 0.55} y={CYC.cy - R * 0.62} fontSize={15} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₁</text>
-      <text x={CYC.cx + R * 0.55} y={CYC.cy - R * 0.62} fontSize={15} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₂</text>
+      <text x={CYC.cx - R * 0.55} y={CYC.cy - R * 0.62} style={{ fontSize: 15 }} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₁</text>
+      <text x={CYC.cx + R * 0.55} y={CYC.cy - R * 0.62} style={{ fontSize: 15 }} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₂</text>
       <text ref={(el) => { polRef.current[0] = el; }} x={CYC.cx - R * 0.55} y={CYC.cy + R * 0.7} fontSize={22} fontWeight={800} fill="#ffe08a" textAnchor="middle">−</text>
       <text ref={(el) => { polRef.current[1] = el; }} x={CYC.cx + R * 0.55} y={CYC.cy + R * 0.7} fontSize={22} fontWeight={800} fill="#ffe08a" textAnchor="middle">+</text>
       <circle cx={CYC.cx} cy={orbit[0]?.y ?? CYC.cy} r={4} fill="#25d0ee" opacity={0.8}>
@@ -335,7 +335,7 @@ function Stage({ params, set, control }: StageApi) {
           <circle cx={pt.x} cy={pt.y} r={1.6} fill="#7dd3fc" />
         </g>
       ))}
-      <text x={640} y={88} fontSize={12} fill="#7dd3fc">B out of the page</text>
+      <text x={640} y={88} style={{ fontSize: 12 }} fill="#7dd3fc">B out of the page</text>
 
       <path
         ref={pathRef}
@@ -355,13 +355,13 @@ function Stage({ params, set, control }: StageApi) {
       <path d={`M${CYC.cx - CYC.gap / 2 - 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30} M${CYC.cx + CYC.gap / 2 + 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30}`} className="lead" stroke="#8497ad" />
       <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" fontSize={9.5} className="label-mono">RF {(f / 1e6).toFixed(2)} MHz</text>
 
-      <text x={410} y={30} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={410} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {p.label} · f = {(f / 1e6).toFixed(3)} MHz · gap voltage {(vGap / 1000).toFixed(0)} kV
       </text>
       <text x={410} y={48} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
         B = {b.toFixed(2)} T · R = {rDeeCm.toFixed(0)} cm · K max = {(jToEv(eMax) / 1e6).toFixed(2)} MeV
       </text>
-      <text x={612} y={226} fontSize={12} fill="#a9bbcf">
+      <text x={612} y={226} style={{ fontSize: 12 }} fill="#a9bbcf">
         <tspan x={612}>{realCrossings} gap crossings to reach R</tspan>
         <tspan x={612} dy={14}>{realCrossings > MAX_HALVES ? `drawn as ${MAX_HALVES}, radii ∝ √crossings` : 'every crossing drawn'}</tspan>
         <tspan x={612} dy={14}>each half-turn takes T/2 = {formatQuantity(0.5 / f, 's', 3)}</tspan>
