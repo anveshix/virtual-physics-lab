@@ -102,36 +102,6 @@ a {
   background: rgba(62, 230, 255, 0.3);
 }
 
-/* ── backdrop ───────────────────────────────────────────────────────────── */
-
-.aurora {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      60% 50% at 80% 10%,
-      rgba(62, 230, 255, 0.12),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 50% at 10% 80%,
-      rgba(139, 123, 255, 0.14),
-      transparent 70%
-    ),
-    radial-gradient(
-      40% 40% at 50% 50%,
-      rgba(255, 122, 198, 0.05),
-      transparent 70%
-    ),
-    var(--bg);
-}
-.aurora-canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
 .app {
   position: relative;
   min-height: 100%;
@@ -3222,4 +3192,71 @@ html[data-contrast="high"] .hbtn[aria-pressed="true"] {
 }
 .home .section-head h2 {
   letter-spacing: -0.02em;
+}
+
+/* ── smart-board: collapsible panel and Show mode ───────────────────────── */
+
+.sim-grid.panel-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sim-grid.panel-closed .sim-side {
+  display: none;
+}
+.show-bar {
+  display: none;
+}
+
+.simulator.is-show {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: auto;
+  background: var(--bg);
+  font-size: 1.25rem;
+}
+.is-show .sim-head,
+.is-show .page:not(.sim-grid),
+.is-show .issue-list {
+  display: none;
+}
+.is-show .show-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  font-size: 1.1rem;
+}
+.is-show .show-bar span {
+  display: flex;
+  gap: 10px;
+}
+.is-show .sim-grid {
+  max-width: none;
+  padding: 0 24px 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 30vw);
+}
+.is-show .sim-grid.panel-closed {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The stage takes the drawing's own aspect ratio and the largest size that
+   fits the screen, so the apparatus is scaled, never cropped. */
+.is-show .viewport-stage {
+  width: min(100%, calc((100vh - 220px) * var(--stage-aspect, 1.6)));
+  margin-inline: auto;
+}
+.is-show .viewport-stage > svg {
+  filter: saturate(1.3) contrast(1.1) brightness(1.12);
+}
+.is-show .viewport-stage > svg text {
+  font-weight: 650;
+  paint-order: stroke;
+  stroke: #050a16;
+  stroke-width: 3px;
+}
+.is-show .readout-cell .readout {
+  font-size: 1.9rem;
+}
+.is-show .readout-label {
+  font-size: 1.05rem;
 }

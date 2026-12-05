@@ -1,6 +1,6 @@
 /**
  * Thin controller around Three.js, imported from the bundled npm package
- * (see `three` in package.json and the `GlassBackdrop` that also uses it).
+ * (see `three` in package.json).
  * `OrbitControls` / `GLTFLoader` come from the `three/examples/jsm` addons.
  *
  * Kept out of the component tree's render path on purpose: the 3D apparatus
