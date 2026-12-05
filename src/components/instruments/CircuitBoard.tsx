@@ -153,7 +153,7 @@ export function SeriesLoop({
           {nodes.map((n, i) => (
             <Lead key={i} d={n.d} live={live} flow={flow} potential={P(n.v)} width={2.4} />
           ))}
-          <PotentialKey x={36} y={416} id="series-loop-potential" />
+          <PotentialKey x={60} y={414} id="series-loop-potential" />
         </>
       ) : null}
     </svg>

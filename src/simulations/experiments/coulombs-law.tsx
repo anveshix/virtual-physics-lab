@@ -330,17 +330,17 @@ function Stage({ params, set, control }: StageApi) {
         <path d={`M${x1} 356 l-6 -9 h12 z`} fill="#ff6b7d" />
         <path d={`M${x2} 356 l-6 -9 h12 z`} fill={q2 >= 0 ? '#ff6b7d' : '#5aa9ff'} />
         <line x1={x1} y1={349} x2={x2} y2={349} className="dim-line" />
-        <text x={400} y={400} textAnchor="middle" fontSize={13} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
+        <text x={400} y={400} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
           r = {rCm.toFixed(1)} cm
         </text>
       </g>
 
       <ChargeGlyph x={x1} y={AXIS_Y} q={q1} radius={radius} label="" />
       <ChargeGlyph x={x2} y={AXIS_Y} q={q2} radius={radius} label="" />
-      <text x={x1} y={AXIS_Y - radius - 12} textAnchor="middle" fontSize={13} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>
+      <text x={x1} y={AXIS_Y - radius - 12} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={600} fill={q1 >= 0 ? '#ff97a4' : '#8fc0ff'}>
         q₁ = {q1uC.toFixed(1)} μC
       </text>
-      <text x={x2} y={AXIS_Y - radius - 12} textAnchor="middle" fontSize={13} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>
+      <text x={x2} y={AXIS_Y - radius - 12} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={600} fill={q2 >= 0 ? '#ff97a4' : '#8fc0ff'}>
         q₂ = {q2uC.toFixed(1)} μC
       </text>
 
@@ -360,23 +360,23 @@ function Stage({ params, set, control }: StageApi) {
             markerId="ray-head-warm"
             width={3.4}
           />
-          <text x={x1 - dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
+          <text x={x1 - dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(mag, 'N', 3)}
           </text>
-          <text x={x2 + dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
+          <text x={x2 + dir * (radius + 6 + arrowLen / 2)} y={AXIS_Y + 24} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#ffd991" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(mag, 'N', 3)}
           </text>
         </>
       ) : null}
 
-      <text x={400} y={40} textAnchor="middle" fontSize={16} fill="#eaf1f8" fontWeight={650}>
+      <text x={400} y={40} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={650}>
         {q1 === 0 || q2 === 0
           ? 'One charge is neutral — no force acts'
           : attractive
           ? 'Attraction — unlike charges'
           : 'Repulsion — like charges'}
       </text>
-      <text x={400} y={64} textAnchor="middle" fontSize={12} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={64} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         {mediumOf(params).label} · κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
       </text>
       {/* The separation is set by dragging q₂ itself: the handle sits under it. */}

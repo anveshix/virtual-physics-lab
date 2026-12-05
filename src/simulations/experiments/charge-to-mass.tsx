@@ -312,14 +312,14 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
       <rect x={X_PLATE0} y={Y_MID + 56} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />
       {Array.from({ length: 6 }, (_, i) => (
         <g key={i}>
-          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID - 50} fontSize={13} fill="#ff6b7d" fontWeight={800}>+</text>
-          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID + 52} fontSize={14} fill="#5aa9ff" fontWeight={800}>−</text>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID - 50} style={{ fontSize: 13 }} fill="#ff6b7d" fontWeight={800}>+</text>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID + 52} style={{ fontSize: 14 }} fill="#5aa9ff" fontWeight={800}>−</text>
         </g>
       ))}
       {Array.from({ length: 5 }, (_, i) => (
         <line key={`e${i}`} x1={X_PLATE0 + 18 + i * 16} y1={Y_MID - 44} x2={X_PLATE0 + 18 + i * 16} y2={Y_MID + 44} stroke="#7dd3fc" strokeWidth={1} strokeDasharray="3 4" opacity={0.55} />
       ))}
-      <text x={(X_PLATE0 + X_PLATE1) / 2} y={96} textAnchor="middle" fontSize={13} fill="#ffb3bd" fontWeight={600}>E = {(eField / 1000).toFixed(0)} kV/m ↓</text>
+      <text x={(X_PLATE0 + X_PLATE1) / 2} y={96} textAnchor="middle" style={{ fontSize: 13 }} fill="#ffb3bd" fontWeight={600}>E = {(eField / 1000).toFixed(0)} kV/m ↓</text>
 
       {/* Magnet field region: out-of-screen dots between the coils. */}
       <g opacity={0.9}>
@@ -332,14 +332,14 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
           ))
         )}
       </g>
-      <text x={(MAG_X0 + MAG_X1) / 2} y={96} textAnchor="middle" fontSize={13} fill="#b6a8ff" fontWeight={600}>B = {(bField * 1000).toFixed(2)} mT ⊙ {txt('outOfScreen', lang)}</text>
+      <text x={(MAG_X0 + MAG_X1) / 2} y={96} textAnchor="middle" style={{ fontSize: 13 }} fill="#b6a8ff" fontWeight={600}>B = {(bField * 1000).toFixed(2)} mT ⊙ {txt('outOfScreen', lang)}</text>
 
       {/* Phosphor screen at the far end with its bloom where the beam lands. */}
       <rect x={X_SCREEN - 6} y={TUBE_T} width={14} height={TUBE_B - TUBE_T} rx={3} fill="url(#c2m-phosphor)" stroke="#2a6a36" />
       <circle cx={X_SCREEN + 1} cy={y2Clamped} r={22} fill="url(#c2m-screen-glow)" />
       <circle cx={X_SCREEN + 1} cy={y2Clamped} r={5} fill="#f2ffd9" />
       <line x1={X_SCREEN - 30} y1={Y_MID} x2={X_SCREEN + 22} y2={Y_MID} stroke="#fff" strokeOpacity={0.35} strokeDasharray="3 3" />
-      <text x={X_SCREEN + 1} y={TUBE_B + 22} textAnchor="middle" fontSize={12} fill="#a9bbcf">{txt('screen', lang)}</text>
+      <text x={X_SCREEN + 1} y={TUBE_B + 22} textAnchor="middle" style={{ fontSize: 12 }} fill="#a9bbcf">{txt('screen', lang)}</text>
       <path ref={beamRef} d="M120 240 L700 240" fill="none" stroke="#ffd257" strokeWidth={2.6} strokeLinecap="round" opacity={0.55} style={{ filter: 'drop-shadow(0 0 6px #ffd25788)' }} />
       {/* A stream of electrons, spaced along the live beam path and re-timed every frame from the true speed v. */}
       {Array.from({ length: ELECTRON_COUNT }, (_, i) => (
@@ -353,7 +353,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
           style={{ filter: 'drop-shadow(0 0 5px #6ee7ffaa)' }}
         />
       ))}
-      <text x={400} y={50} textAnchor="middle" fontSize={15} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 15 }} fill="#eaf1f8" fontWeight={600}>
         {balanced ? txt('balanced', lang) : txt('deflected', lang)}
       </text>
       {/* The magnet's field is set on the apparatus, beside the deflection region. */}

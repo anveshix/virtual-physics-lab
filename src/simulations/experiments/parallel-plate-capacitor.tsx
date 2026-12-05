@@ -218,32 +218,32 @@ function Stage({ params, set, control }: StageApi) {
       {plate(xr, 'r')}
       {Array.from({ length: nCharge }, (_, i) => (
         <g key={i}>
-          <text x={xl - 6 - T + T / 2 + 14} y={chargeY(i) + 5} textAnchor="middle" fontSize={15} fill="#ff6b7d" fontWeight={800}>+</text>
-          <text x={xr + 6} y={chargeY(i) + 5} textAnchor="middle" fontSize={16} fill="#5aa9ff" fontWeight={800}>−</text>
+          <text x={xl - 6 - T + T / 2 + 14} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 15 }} fill="#ff6b7d" fontWeight={800}>+</text>
+          <text x={xr + 6} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 16 }} fill="#5aa9ff" fontWeight={800}>−</text>
         </g>
       ))}
-      <text x={xl - T - 14} y={cy} textAnchor="end" fontSize={13} fontWeight={700} fill="#ff97a4">+Q</text>
-      <text x={xr + T + 14} y={cy} fontSize={13} fontWeight={700} fill="#8fc0ff">−Q</text>
+      <text x={xl - T - 14} y={cy} textAnchor="end" style={{ fontSize: 13 }} fontWeight={700} fill="#ff97a4">+Q</text>
+      <text x={xr + T + 14} y={cy} style={{ fontSize: 13 }} fontWeight={700} fill="#8fc0ff">−Q</text>
       {/* Separation d, between the inner faces, and the plate area A. */}
       <line x1={xl} y1={top - 18} x2={xr} y2={top - 18} className="dim-line" />
       <line x1={xl} y1={top - 24} x2={xl} y2={top - 12} className="dim-line" />
       <line x1={xr} y1={top - 24} x2={xr} y2={top - 12} className="dim-line" />
-      <text x={cx} y={top - 28} textAnchor="middle" fontSize={12} fontWeight={600} className="measure-text">
+      <text x={cx} y={top - 28} textAnchor="middle" style={{ fontSize: 12 }} fontWeight={600} className="measure-text">
         d = {sepMm.toFixed(1)} mm
       </text>
       <line x1={xr + T + 58} y1={top} x2={xr + T + 58} y2={bot} className="dim-line" />
       <line x1={xr + T + 52} y1={top} x2={xr + T + 64} y2={top} className="dim-line" />
       <line x1={xr + T + 52} y1={bot} x2={xr + T + 64} y2={bot} className="dim-line" />
-      <text x={xr + T + 72} y={cy + 4} fontSize={12} fontWeight={600} className="measure-text">
+      <text x={xr + T + 72} y={cy + 4} style={{ fontSize: 12 }} fontWeight={600} className="measure-text">
         A = {areaCm2} cm²
       </text>
-      <text x={400} y={34} textAnchor="middle" fontSize={16} fill="#eaf1f8" fontWeight={650}>
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={650}>
         κ = {kappa} · {mediumName}
       </text>
-      <text x={400} y={58} textAnchor="middle" fontSize={12} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         C = {(r.capacitance * 1e12).toFixed(2)} pF · Q = {(r.charge * 1e9).toFixed(2)} nC · E = {formatQuantity(r.field, 'V/m', 3)}
       </text>
-      <text x={400} y={446} textAnchor="middle" fontSize={12} fill="#8fa3b8">
+      <text x={400} y={446} textAnchor="middle" style={{ fontSize: 12 }} fill="#8fa3b8">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
       <text x={400} y={466} textAnchor="middle" fontSize={10} fill="#5e7189" fontFamily="ui-monospace, monospace">

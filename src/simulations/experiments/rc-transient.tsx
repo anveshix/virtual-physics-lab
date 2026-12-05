@@ -25,7 +25,7 @@ const definition: ExperimentDefinition = {
     { kind: 'slider', key: 'r', label: 'Resistance', symbol: 'R', unit: 'kΩ', min: 1, max: 200, step: 1, initial: 47, precision: 0, scale: 'log', onStage: true },
     { kind: 'slider', key: 'c', label: 'Capacitance', symbol: 'C', unit: 'µF', min: 1, max: 500, step: 1, initial: 100, precision: 0, scale: 'log', onStage: true },
     { kind: 'slider', key: 't', label: 'Time since the key was thrown', symbol: 't', unit: 's', min: 0, max: 60, step: 0.1, initial: 5, precision: 1, onStage: true },
-    { kind: 'segmented', key: 'mode', label: 'Key position', initial: 'charge', options: [{ value: 'charge', label: 'Charging' }, { value: 'discharge', label: 'Discharging' }] }
+    { kind: 'segmented', key: 'mode', label: 'Key position', initial: 'charge', options: [{ value: 'charge', label: 'Charge' }, { value: 'discharge', label: 'Discharge' }] }
   ],
   defaults: { emf: 6, r: 47, c: 100, t: 5, mode: 'charge' }
 };

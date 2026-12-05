@@ -34,14 +34,14 @@ export function PotentialKey({ x, y, id }: { x: number; y: number; id: string })
           <stop offset="1" stopColor={potentialColor(1)} />
         </linearGradient>
       </defs>
-      <text x={0} y={4} fontSize={10} fill="#8497ad">
+      <text x={0} y={4} style={{ fontSize: 12 }} fill="#a9bbcf">
         Lead potential
       </text>
-      <text x={80} y={4} fontSize={10} fill="#8497ad">
+      <text x={98} y={4} style={{ fontSize: 12 }} fill="#a9bbcf">
         low
       </text>
-      <rect x={102} y={-3} width={56} height={6} rx={3} fill={`url(#${id})`} />
-      <text x={164} y={4} fontSize={10} fill="#8497ad">
+      <rect x={126} y={-3} width={56} height={6} rx={3} fill={`url(#${id})`} />
+      <text x={190} y={4} style={{ fontSize: 12 }} fill="#a9bbcf">
         high
       </text>
     </g>
