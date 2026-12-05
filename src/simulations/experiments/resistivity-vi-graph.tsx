@@ -196,7 +196,7 @@ function Stage({ params, set, control }: StageApi) {
         <>
           <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} live={m.current > 0} />
           <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} potentials={[top / m.emf, (top - m.voltage) / m.emf]} />
-          <text x={400} y={392} textAnchor="middle" fontSize={10} fill="#8497ad">
+          <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
             Wire under test: {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
           </text>
 

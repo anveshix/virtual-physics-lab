@@ -182,13 +182,13 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Convex lens on a plane mirror {m.withLiquid ? `· ${m.liquid.label} film` : '· dry'}
       </text>
 
       {/* Plane mirror on the bench. */}
       <rect x={280} y={mirrorY} width={260} height={14} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1.2} />
-      <text x={556} y={mirrorY + 12} fontSize={10} fill="#8497ad">plane mirror</text>
+      <text x={556} y={mirrorY + 12} style={{ fontSize: 12.5 }} fill="#8497ad">plane mirror</text>
 
       {/* Liquid film between the mirror and the lens. */}
       {m.withLiquid ? (
@@ -208,7 +208,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* Object needle and its image, drawn from the model's parallax state. */}
       <line x1={410} y1={needleY} x2={410} y2={needleY + 30} stroke="#45d68b" strokeWidth={2.6} />
       <path d={`M 405 ${needleY + 8} L 410 ${needleY} L 415 ${needleY + 8} Z`} fill="#45d68b" />
-      <text x={424} y={needleY + 6} fontSize={10} fill="#45d68b">needle</text>
+      <text x={424} y={needleY + 6} style={{ fontSize: 12.5 }} fill="#45d68b">needle</text>
 
       <g opacity={coincident ? 1 : 0.55}>
         <line
@@ -220,7 +220,7 @@ function Stage({ params, set, control }: StageApi) {
           strokeWidth={2.2}
           strokeDasharray="5 3"
         />
-        <text x={coincident ? 396 : 452} y={lensY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} fontSize={10} fill={coincident ? '#ffc65c' : '#ff6b7d'}>
+        <text x={coincident ? 396 : 452} y={lensY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} style={{ fontSize: 12.5 }} fill={coincident ? '#ffc65c' : '#ff6b7d'}>
           image
         </text>
       </g>
@@ -237,11 +237,11 @@ function Stage({ params, set, control }: StageApi) {
 
       <line x1={640} y1={lensY} x2={640} y2={lensY - 45 * scale} className="dim-line" />
       <line x1={632} y1={lensY} x2={648} y2={lensY} stroke="#5e7189" strokeWidth={1.2} />
-      <text x={654} y={lensY - m.needle * scale / 2} fontSize={10} fill="#8497ad">
+      <text x={654} y={lensY - m.needle * scale / 2} style={{ fontSize: 12.5 }} fill="#8497ad">
         h = {m.needle.toFixed(2)} cm
       </text>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         f₁ = {m.f1.toFixed(2)} cm · F = {m.combination.toFixed(2)} cm · f₂ = {m.f2.toFixed(2)} cm · R = {m.roc.toFixed(1)} cm
       </text>
 

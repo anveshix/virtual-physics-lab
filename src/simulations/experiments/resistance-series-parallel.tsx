@@ -193,7 +193,7 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={20} y={100} width={780} height={330} rx={14} />
 
-      <text x={410} y={128} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={128} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Metre bridge · {MODE_LABEL[m.mode] ?? m.mode}
       </text>
 
@@ -215,10 +215,10 @@ function Stage({ params, set, control }: StageApi) {
       {leads.map((l, k) => (
         <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-9} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
-      <text x={447} y={154} textAnchor="end" fontSize={10} fill="#8497ad">B</text>
-      <PotentialKey x={36} y={410} id="rsp-potential" />
+      <text x={447} y={154} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">B</text>
+      <PotentialKey x={62} y={412} id="rsp-potential" />
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         R/S = l/(100−l) → {m.measuredR.toFixed(3)}/{m.known.toFixed(1)} · R₁ = {m.r1.toFixed(1)} Ω · R₂ = {m.r2.toFixed(1)} Ω
       </text>
 
@@ -238,7 +238,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Jockey — drag along the bridge wire to find the null point"
       />
     
-      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

@@ -53,7 +53,7 @@ export function FocalMarks({
         .map((v) => (
           <g key={`${v.label}-${v.x}`}>
             <line x1={v.x} y1={g.axisY - 7} x2={v.x} y2={g.axisY + 7} stroke={v.color ?? '#5e7189'} strokeWidth={1.4} />
-            <text x={v.x} y={g.axisY + 21} textAnchor="middle" fontSize={10} fill={v.color ?? '#8497ad'}>
+            <text x={v.x} y={g.axisY + 21} textAnchor="middle" style={{ fontSize: 12.5 }} fill={v.color ?? '#8497ad'}>
               {v.label}
             </text>
           </g>
@@ -102,12 +102,12 @@ export function OpticsBench({
       <line x1={26} y1={g.axisY} x2={g.width - 26} y2={g.axisY} className="dim-line" />
 
       {title ? (
-        <text x={g.width / 2} y={34} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+        <text x={g.width / 2} y={34} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
           {title}
         </text>
       ) : null}
       {subtitle ? (
-        <text x={g.width / 2} y={52} textAnchor="middle" fontSize={10.5} fill="#8497ad" fontFamily="ui-monospace, monospace">
+        <text x={g.width / 2} y={52} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
           {subtitle}
         </text>
       ) : null}
@@ -132,7 +132,7 @@ export function OpticsBench({
           d={`M ${objectX - 5} ${yOf(g, objectHeight) + 8} L ${objectX} ${yOf(g, objectHeight)} L ${objectX + 5} ${yOf(g, objectHeight) + 8} Z`}
           fill="#45d68b"
         />
-        <text x={objectX} y={g.axisY + 38} textAnchor="middle" fontSize={10} fill="#45d68b">
+        <text x={objectX} y={g.axisY + 38} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#45d68b">
           object
         </text>
       </g>
@@ -153,7 +153,7 @@ export function OpticsBench({
             d={`M ${imageX - 5} ${imageY + (imageY < g.axisY ? 8 : -8)} L ${imageX} ${imageY} L ${imageX + 5} ${imageY + (imageY < g.axisY ? 8 : -8)} Z`}
             fill={image?.isReal ? '#ff6b7d' : '#9d8cff'}
           />
-          <text x={imageX} y={g.axisY + 52} textAnchor="middle" fontSize={10} fill={image?.isReal ? '#ff6b7d' : '#9d8cff'}>
+          <text x={imageX} y={g.axisY + 52} textAnchor="middle" style={{ fontSize: 12.5 }} fill={image?.isReal ? '#ff6b7d' : '#9d8cff'}>
             {image?.isReal ? 'real image' : 'virtual image'}
           </text>
         </g>

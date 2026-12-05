@@ -192,7 +192,7 @@ function Stage({ params, set, control }: StageApi) {
           <rect x={Y - 18} y={meterAt.y - 44} width={X - Y + 36} height={128} rx={8} fill="none" stroke="#25d0ee" strokeDasharray="4 5" opacity={0.55} />
           <MeterFace x={meterAt.x} y={meterAt.y} scale={0.6} deflection={Math.min(deflection, 1)} symbol="G" zeroCentre value={`${measured.toFixed(2)} A`} />
           <Resistor x={460} y={362} value={formatQuantity(shunt, 'Ω', 3)} label="S" live />
-          <text x={X} y={meterAt.y - 52} textAnchor="end" fontSize={10} fill="#8497ad">ammeter = G ∥ S · G = {g.toFixed(0)} Ω</text>
+          <text x={X} y={meterAt.y - 52} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">ammeter = G ∥ S · G = {g.toFixed(0)} Ω</text>
         </>
       ) : (
         <>
@@ -202,19 +202,19 @@ function Stage({ params, set, control }: StageApi) {
           <rect x={Y + 12} y={meterAt.y - 40} width={X - Y - 24} height={80} rx={8} fill="none" stroke="#25d0ee" strokeDasharray="4 5" opacity={0.55} />
           <MeterFace x={meterAt.x} y={meterAt.y} scale={0.6} deflection={Math.min(deflection, 1)} symbol="G" zeroCentre value={`${measured.toFixed(2)} V`} />
           <Resistor x={520} y={meterAt.y} value={formatQuantity(multiplier, 'Ω', 3)} label="R_V" live />
-          <text x={X} y={meterAt.y - 52} textAnchor="end" fontSize={10} fill="#8497ad">voltmeter = G + R_V · G = {g.toFixed(0)} Ω</text>
+          <text x={X} y={meterAt.y - 52} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">voltmeter = G + R_V · G = {g.toFixed(0)} Ω</text>
         </>
       )}
       {leads.map((l, k) => (
         <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-12} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <PotentialKey x={36} y={112} id="gc-potential" />
-      <text x={410} y={118} textAnchor="middle" fontSize={12.5} fill="#eaf1f8" fontWeight={600}>
+      <text x={410} y={118} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontWeight={600}>
         {mode === 'ammeter'
           ? `Ammeter · S = ${formatQuantity(shunt, 'Ω', 4)} · range ${range.toFixed(1)} A`
           : `Voltmeter · R = ${formatQuantity(multiplier, 'Ω', 3)} · range ${vrange.toFixed(1)} V`}
       </text>
-      <text x={410} y={436} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={436} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         coil current {((Math.min(deflection, 1)) * ig * 1e6).toFixed(1)} µA of {(ig * 1e6).toFixed(0)} µA full scale
       </text>
       <Knob
@@ -227,7 +227,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Desired range — turn the selector"
       />
         
-      <text x={804} y={458} textAnchor="end" fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={804} y={458} textAnchor="end" style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

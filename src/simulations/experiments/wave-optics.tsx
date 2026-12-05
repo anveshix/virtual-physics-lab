@@ -209,12 +209,12 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Young’s double slit · d = {m.sepMm.toFixed(2)} mm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
       <rect x={70} y={axisY - 16} width={54} height={32} rx={4} fill="#1d2836" stroke="#3a5069" strokeWidth={1.2} />
-      <text x={97} y={axisY + 30} textAnchor="middle" fontSize={9.5} fill="#8497ad">
+      <text x={97} y={axisY + 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         {m.coherent ? 'coherent source' : 'two lamps'}
       </text>
       {[-6, 0, 6].map((dy) => (
@@ -225,7 +225,7 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={slitX - 5} y={110} width={10} height={140 - gapPx / 2 - 3} fill="url(#lab-metal)" />
       <rect x={slitX - 5} y={axisY - gapPx / 2 + 3} width={10} height={gapPx - 6} fill="url(#lab-metal)" />
       <rect x={slitX - 5} y={axisY + gapPx / 2 + 3} width={10} height={140} fill="url(#lab-metal)" />
-      <text x={slitX} y={102} textAnchor="middle" fontSize={9.5} fill="#8497ad">
+      <text x={slitX} y={102} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         d = {m.sepMm.toFixed(2)} mm · a = {m.widthUm.toFixed(0)} µm
       </text>
 
@@ -243,13 +243,13 @@ function Stage({ params, set, control }: StageApi) {
           />
         ))}
       </g>
-      <text x={screenX + 14} y={axisY + 20 * mmToPx + 18} textAnchor="middle" fontSize={9.5} fill="#8497ad">screen</text>
+      <text x={screenX + 14} y={axisY + 20 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
 
       {/* Fringe-width caliper on the screen. */}
       {m.coherent && m.beta * 1000 * mmToPx > 6 ? (
         <g>
           <line x1={screenX - 12} y1={axisY} x2={screenX - 12} y2={axisY - m.beta * 1000 * mmToPx} stroke="#ffc65c" strokeWidth={1.4} />
-          <text x={screenX - 18} y={axisY - (m.beta * 1000 * mmToPx) / 2} textAnchor="end" fontSize={9.5} fill="#ffc65c">
+          <text x={screenX - 18} y={axisY - (m.beta * 1000 * mmToPx) / 2} textAnchor="end" style={{ fontSize: 12.5 }} fill="#ffc65c">
             β = {(m.beta * 1000).toFixed(3)} mm
           </text>
         </g>
@@ -258,12 +258,12 @@ function Stage({ params, set, control }: StageApi) {
       <g transform={`translate(${screenX + 42} ${axisY + m.probeMm * mmToPx})`}>
         <line x1={-14} y1={0} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
         <circle r={4} fill="#ffc65c" className="stage-pin" />
-        <text x={10} y={4} fontSize={9.5} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+        <text x={10} y={4} style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
           {m.probeMm.toFixed(2)} mm
         </text>
       </g>
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         β = λD/d = {(m.beta * 1000).toFixed(4)} mm → λ = βd/D = {(m.lambdaMeasured * 1e9).toFixed(1)} nm
       </text>
 

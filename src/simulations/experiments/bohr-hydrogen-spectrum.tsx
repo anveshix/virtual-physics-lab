@@ -129,7 +129,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 600 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={300} y={30} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text x={300} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         {emits ? `n = ${n} → n_f = ${nf} — ${s.label.split(' (')[0]} series` : `n = ${n} — pick n_f below this orbit to emit`}
       </text>
 
@@ -147,14 +147,14 @@ function Stage({ params, set, control }: StageApi) {
         />
       ))}
       {Array.from({ length: MAX_N }, (_, i) => i + 1).map((k) => (
-        <text key={`lbl${k}`} x={cx + radiusFor(k) + 4} y={cy - 4} fontSize={9} fill="#5e7189">
+        <text key={`lbl${k}`} x={cx + radiusFor(k) + 4} y={cy - 4} style={{ fontSize: 12.5 }} fill="#5e7189">
           n={k}
         </text>
       ))}
 
       {/* Nucleus. */}
       <circle cx={cx} cy={cy} r={9} fill="url(#lab-brass)" stroke="#8a6522" />
-      <text x={cx} y={cy + 3} textAnchor="middle" fontSize={7} fontWeight={700} fill="#2c1d05">
+      <text x={cx} y={cy + 3} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={700} fill="#2c1d05">
         p
       </text>
 
@@ -176,7 +176,7 @@ function Stage({ params, set, control }: StageApi) {
             fill={s.color}
             transform={`rotate(180 ${cx + radiusFor(nf)} ${cy - 8})`}
           />
-          <text x={cx} y={cy - radiusFor(n) - 12} textAnchor="middle" fontSize={10} fill={s.color} fontFamily="ui-monospace, monospace">
+          <text x={cx} y={cy - radiusFor(n) - 12} textAnchor="middle" style={{ fontSize: 12.5 }} fill={s.color} fontFamily="ui-monospace, monospace">
             hν = {(Math.abs(bohrEnergyEv(n) - bohrEnergyEv(nf))).toFixed(2)} eV
           </text>
         </g>

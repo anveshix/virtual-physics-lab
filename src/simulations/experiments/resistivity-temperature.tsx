@@ -193,7 +193,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={110} width={780} height={310} rx={14} />
-      <text x={410} y={140} textAnchor="middle" fontSize={12.5} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         {m.sample.label} in an oil bath at {m.tempC.toFixed(0)} °C
       </text>
 
@@ -218,12 +218,12 @@ function Stage({ params, set, control }: StageApi) {
         <rect x={-5} y={0} width={10} height={122} rx={5} fill="#0b1119" stroke="#8497ad" strokeWidth={1} />
         <rect x={-3} y={122 - 118 * (m.tempC / 200)} width={6} height={118 * (m.tempC / 200)} fill="#ff6b7d" />
         <circle cx={0} cy={128} r={8} fill="#ff6b7d" />
-        <text x={14} y={12} fontSize={10} fill="#8497ad">{m.tempC.toFixed(0)} °C</text>
+        <text x={14} y={12} style={{ fontSize: 12.5 }} fill="#8497ad">{m.tempC.toFixed(0)} °C</text>
       </g>
 
       <PotentialKey x={36} y={402} id="rt-potential" />
 
-      <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         R₀ = {m.r0.toFixed(2)} Ω at 20 °C → R = {m.resistance.toFixed(3)} Ω at {m.tempC.toFixed(0)} °C · {Number.isFinite(m.alphaMeasured) ? `α = ${(m.alphaMeasured * 1000).toFixed(3)} ×10⁻³ °C⁻¹` : 'change the temperature to measure α'}
       </text>
 
@@ -232,7 +232,7 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('emf', 'slider')} params={params} onChange={set} x={400} y={68} radius={19} label="Supply voltage — turn the dial" />
       <StageSegmented spec={control('sample', 'segmented')} params={params} onChange={set} x={620} y={68} segmentWidth={78} label="Sample" />
     
-      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

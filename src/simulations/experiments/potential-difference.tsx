@@ -170,7 +170,7 @@ function Stage({ params, set, control }: StageApi) {
               <g key={ring.n}>
                 <circle cx={cx} cy={cy} r={px(ring.r)} fill="none" stroke={tone} strokeOpacity={0.5} strokeDasharray="5 5" />
                 {ring.n <= 4 ? (
-                  <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={cx + px(ring.r) * Math.cos(0.9)} y={cy + px(ring.r) * Math.sin(0.9) + 4} fontSize={10} fill={tone} fontFamily="ui-monospace, monospace" textAnchor="middle">
+                  <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={cx + px(ring.r) * Math.cos(0.9)} y={cy + px(ring.r) * Math.sin(0.9) + 4} style={{ fontSize: 12.5 }} fill={tone} fontFamily="ui-monospace, monospace" textAnchor="middle">
                     {formatQuantity(ring.n * dV, 'V', 2)}
                   </text>
                 ) : null}
@@ -188,22 +188,22 @@ function Stage({ params, set, control }: StageApi) {
       <path d={`M${ax} ${cy - 10} Q${cx} ${cy - 150} ${bx} ${cy - 10}`} fill="none" stroke="#eaf1f8" strokeWidth={1.4} strokeDasharray="6 5" markerEnd="url(#lab-arrow)" opacity={0.85} />
       <g transform={`translate(${cx} ${cy - 80})`}>
         <ChargeGlyph q={test * 1e9} radius={8} />
-        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={-16} textAnchor="middle" fontSize={10.5} fill="#cfdcea">test charge q: A → B</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfdcea">test charge q: A → B</text>
       </g>
       <g transform={`translate(${ax} ${cy})`}>
         <circle r={7} fill="#ffc65c" stroke="#0b121c" strokeWidth={1.5} />
-        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" fontSize={12} fill="#ffc65c" fontWeight={600}>A</text>
-        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" fontSize={10} fill="#ffd991" fontFamily="ui-monospace, monospace">{formatQuantity(vA, 'V', 3)}</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffc65c" fontWeight={600}>A</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">{formatQuantity(vA, 'V', 3)}</text>
       </g>
       <g transform={`translate(${bx} ${cy})`}>
         <circle r={7} fill="#25d0ee" stroke="#0b121c" strokeWidth={1.5} />
-        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" fontSize={12} fill="#25d0ee" fontWeight={600}>B</text>
-        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" fontSize={10} fill="#8fe6f6" fontFamily="ui-monospace, monospace">{formatQuantity(vB, 'V', 3)}</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" style={{ fontSize: 12 }} fill="#25d0ee" fontWeight={600}>B</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fe6f6" fontFamily="ui-monospace, monospace">{formatQuantity(vB, 'V', 3)}</text>
       </g>
-      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={66} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={66} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
         Equipotential surfaces cut the field lines at right angles
       </text>
-      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={364} textAnchor="middle" fontSize={11} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={364} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         r_A = {(rA * 100).toFixed(1)} cm · r_B = {(rB * 100).toFixed(1)} cm · V_A − V_B = {formatQuantity(vA - vB, 'V', 3)} · W = {formatQuantity(test * (vA - vB), 'J', 3)}
       </text>
       {/* Points A and B are placed by dragging; the source charge has its own dial. */}

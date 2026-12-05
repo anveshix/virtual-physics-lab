@@ -322,7 +322,7 @@ function Stage({ params, set, control }: StageApi) {
             <g key={i}>
               <line x1={px} y1={378} x2={px} y2={378 - (major ? 12 : mid ? 8 : 5)} stroke="#3b3320" strokeWidth={major ? 1.3 : 0.8} />
               {major && cm >= 0 ? (
-                <text x={px} y={371} textAnchor="middle" fontSize={9} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text>
+                <text x={px} y={371} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#3b3320" fontFamily="ui-monospace, monospace">{cm}</text>
               ) : null}
             </g>
           );

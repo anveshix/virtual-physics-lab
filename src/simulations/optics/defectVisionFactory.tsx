@@ -121,8 +121,8 @@ export function makeDefectStage(c: DefectConfig) {
         <ellipse cx={EYE.cx} cy={EYE.cy} rx={EYE.rx} ry={EYE.ry} fill="url(#lab-glass)" stroke="#3a5568" strokeWidth={2} />
         <path d={`M${EYE.cx + 30} ${EYE.cy - 40} Q${EYE.cx + 62} ${EYE.cy} ${EYE.cx + 30} ${EYE.cy + 40}`} fill="none" stroke="#8fd4ea" strokeWidth={5} strokeLinecap="round" />
         <line x1={EYE.retinaX} y1={EYE.cy - 60} x2={EYE.retinaX} y2={EYE.cy + 60} stroke="#ff7a90" strokeWidth={4} />
-        <text x={EYE.retinaX} y={EYE.cy + 76} textAnchor="middle" fontSize={9.5} fill="#ff7a90">retina</text>
-        <text x={EYE.cx + 46} y={EYE.cy - 50} fontSize={9.5} fill="#8fd4ea">eye lens</text>
+        <text x={EYE.retinaX} y={EYE.cy + 76} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ff7a90">retina</text>
+        <text x={EYE.cx + 46} y={EYE.cy - 50} style={{ fontSize: 12.5 }} fill="#8fd4ea">eye lens</text>
         {glasses ? (
           <g transform={`translate(${lensX} ${EYE.cy})`}>
             <path
@@ -131,14 +131,14 @@ export function makeDefectStage(c: DefectConfig) {
               stroke={power < 0 ? '#9d8cff' : '#45d68b'}
               strokeWidth={3}
             />
-            <text y={70} textAnchor="middle" fontSize={9.5} fill="#8497ad">
+            <text y={70} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
               {power.toFixed(2)} D
             </text>
           </g>
         ) : null}
         <g transform={`translate(${objX} ${EYE.cy})`}>
           <line x1={0} y1={26} x2={0} y2={-26} stroke="#ffc65c" strokeWidth={3} markerEnd="url(#lab-arrow)" />
-          <text y={44} textAnchor="middle" fontSize={9.5} fill="#ffc65c">object {(obj * 100).toFixed(0)} cm</text>
+          <text y={44} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c">object {(obj * 100).toFixed(0)} cm</text>
         </g>
         {[-20, 20].map((dy) => (
           <g key={dy}>
@@ -165,13 +165,13 @@ export function makeDefectStage(c: DefectConfig) {
           </g>
         ))}
         <circle cx={sharp ? EYE.retinaX : focusX} cy={EYE.cy} r={sharp ? 5 : 9} fill={sharp ? '#45d68b' : '#ff7a90'} opacity={sharp ? 1 : 0.45} />
-        <text x={400} y={68} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+        <text x={400} y={68} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
           {myopic ? 'Myopia — image forms in front of the retina' : 'Hypermetropia — image would form behind the retina'}
         </text>
-        <text x={400} y={392} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+        <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
           {myopic ? `far point ${(farPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)` : `near point ${(nearPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)`}
         </text>
-        <text x={400} y={352} textAnchor="middle" fontSize={11} fill={sharp ? '#45d68b' : '#ff7a90'}>
+        <text x={400} y={352} textAnchor="middle" style={{ fontSize: 12.5 }} fill={sharp ? '#45d68b' : '#ff7a90'}>
           {sharp ? 'image falls on the retina — clear vision' : 'image misses the retina — blurred vision'}
         </text>
         <Knob

@@ -176,8 +176,8 @@ function Stage({ params, set, control }: StageApi) {
         Potentiometer · internal resistance of a cell
       </text>
       <MetreBridgeWire x={A} y={WIRE_Y} length={620} jockeyCm={active} live={wireOk} showScale />
-      <text x={A - 8} y={WIRE_Y + 4} textAnchor="end" fontSize={11} fill="#8497ad">A</text>
-      <text x={748} y={WIRE_Y + 4} fontSize={11} fill="#8497ad">B</text>
+      <text x={A - 8} y={WIRE_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">A</text>
+      <text x={748} y={WIRE_Y + 4} style={{ fontSize: 12.5 }} fill="#8497ad">B</text>
 
       {/* Driver loop below the wire. */}
       <BatteryCell x={258} y={420} emf={driver} live={wireOk} label={`driver ${driver.toFixed(1)} V`} />
@@ -192,21 +192,21 @@ function Stage({ params, set, control }: StageApi) {
       {leads.map((l, n) => (
         <Lead key={n} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
-      <text x={470} y={196} textAnchor="middle" fontSize={9} fill={nulled ? '#45d68b' : '#ffc65c'}>
+      <text x={470} y={196} textAnchor="middle" style={{ fontSize: 12.5 }} fill={nulled ? '#45d68b' : '#ffc65c'}>
         {nulled ? 'null deflection' : 'move the jockey to the null'}
       </text>
 
       <g transform="translate(760 150)">
         <rect x={-96} y={-52} width={192} height={104} rx={8} fill="#0d1621" stroke="#2b3c4f" />
-        <text y={-30} textAnchor="middle" fontSize={10} fill="#8497ad">open circuit l₁ = {l1.toFixed(1)} cm</text>
-        <text y={-12} textAnchor="middle" fontSize={10} fill="#8497ad">shunted l₂ = {l2.toFixed(1)} cm</text>
-        <text y={12} textAnchor="middle" fontSize={14} fill="#25d0ee" fontFamily="ui-monospace, monospace">
+        <text y={-30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">open circuit l₁ = {l1.toFixed(1)} cm</text>
+        <text y={-12} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">shunted l₂ = {l2.toFixed(1)} cm</text>
+        <text y={12} textAnchor="middle" style={{ fontSize: 14 }} fill="#25d0ee" fontFamily="ui-monospace, monospace">
           r = {(shunt * (l1 / l2 - 1)).toFixed(3)} Ω
         </text>
-        <text y={34} textAnchor="middle" fontSize={9.5} fill="#8497ad">I = {(current * 1000).toFixed(1)} mA</text>
+        <text y={34} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">I = {(current * 1000).toFixed(1)} mA</text>
       </g>
       <PotentialKey x={600} y={466} id="ir-potential" />
-      <text x={36} y={476} fontSize={11} fill="#5e7189">
+      <text x={36} y={476} style={{ fontSize: 12.5 }} fill="#5e7189">
         k = {(k * 1000).toFixed(1)} mV/cm · null when k·l equals the cell's voltage
       </text>
       {/* The jockey is the control: which balance length it sets depends on the shunt key. */}
@@ -238,7 +238,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Shunt key K₂"
       />
     
-      <text x={16} y={488} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={488} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

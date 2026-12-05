@@ -173,7 +173,7 @@ function Stage({ params, set, control }: StageApi) {
           </g>
         ))}
       </g>
-      <text x={400} y={16} textAnchor="middle" fontSize={11} fill="#8497ad" letterSpacing={1}>
+      <text x={400} y={16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" letterSpacing={1}>
         CROSS-SECTION THROUGH THE CENTRE OF THE CAGE
       </text>
       <circle cx={400} cy={240} r={r - 14} fill="#0b121c" opacity={0.45} />
@@ -220,7 +220,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={250} textAnchor="middle" style={{ fontSize: 14 }} fill="#25d0ee" fontFamily="ui-monospace, monospace">
         {formatQuantity(eIn, 'V/m', 3)}
       </text>
-      <text x={400} y={270} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={400} y={270} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         {formatQuantity(freq, 'Hz', 3)}
       </text>
       <text x={400} y={34} textAnchor="middle" style={{ fontSize: 12 }} fill="#8497ad">
@@ -234,8 +234,8 @@ function Stage({ params, set, control }: StageApi) {
         spec={control('freq', 'slider')}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={130}
-        y={430}
+        x={62}
+        y={404}
         radius={19}
         label="Field frequency f — turn the generator"
       />
