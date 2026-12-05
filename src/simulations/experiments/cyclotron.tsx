@@ -288,20 +288,42 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <defs>
-        <radialGradient id="cyc-dee" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" stopColor="#9d8cff" stopOpacity={0.05} />
-          <stop offset="100%" stopColor="#9d8cff" stopOpacity={0.2} />
+        <radialGradient id="cyc-dee" cx="50%" cy="42%" r="70%">
+          <stop offset="0%" stopColor="#8393a8" />
+          <stop offset="70%" stopColor="#4d5b6d" />
+          <stop offset="100%" stopColor="#2f3a49" />
         </radialGradient>
+        <radialGradient id="cyc-pole" cx="50%" cy="40%" r="75%">
+          <stop offset="0%" stopColor="#3a4658" />
+          <stop offset="100%" stopColor="#10161f" />
+        </radialGradient>
+        <linearGradient id="cyc-yoke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#566274" />
+          <stop offset="100%" stopColor="#1c2430" />
+        </linearGradient>
       </defs>
-      {/* The pole piece of the magnet, behind the dees. */}
-      <circle cx={CYC.cx} cy={CYC.cy} r={R + 14} fill="#0b1220" stroke="#3a4c60" strokeWidth={1.2} strokeDasharray="5 5" />
-      <path d={left} fill="url(#cyc-dee)" stroke="#9d8cff" strokeOpacity={0.55} />
-      <path d={right} fill="url(#cyc-dee)" stroke="#9d8cff" strokeOpacity={0.55} />
+      <rect x={0} y={0} width={820} height={470} fill="#0a1019" />
+      {/* Electromagnet: a round iron yoke, its pole face just beyond the dees. */}
+      <ellipse cx={CYC.cx + 6} cy={CYC.cy + R + 22} rx={R + 40} ry={16} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <circle cx={CYC.cx} cy={CYC.cy} r={R + 34} fill="url(#cyc-yoke)" stroke="#07090d" strokeWidth={1.5} />
+      <circle cx={CYC.cx} cy={CYC.cy} r={R + 34} fill="none" stroke="#9fb3c8" strokeOpacity={0.35} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+        return (
+          <g key={i}>
+            <circle cx={CYC.cx + Math.cos(a) * (R + 22)} cy={CYC.cy + Math.sin(a) * (R + 22)} r={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+          </g>
+        );
+      })}
+      <circle cx={CYC.cx} cy={CYC.cy} r={R + 12} fill="url(#cyc-pole)" stroke="#6c7e94" strokeWidth={1.2} />
+      {/* The two dees: hollow aluminium D-shaped boxes with a bright rim. */}
+      <path d={left} fill="url(#cyc-dee)" stroke="#c8d6e6" strokeOpacity={0.7} strokeWidth={1.4} />
+      <path d={right} fill="url(#cyc-dee)" stroke="#c8d6e6" strokeOpacity={0.7} strokeWidth={1.4} />
       <rect ref={gapRef} x={CYC.cx - CYC.gap / 2} y={CYC.cy - R} width={CYC.gap} height={2 * R} fill="#ffd257" opacity={0.08} />
-      <text x={CYC.cx - R * 0.55} y={CYC.cy - R * 0.62} fontSize={11} fill="#9d8cff" textAnchor="middle">D₁</text>
-      <text x={CYC.cx + R * 0.55} y={CYC.cy - R * 0.62} fontSize={11} fill="#9d8cff" textAnchor="middle">D₂</text>
-      <text ref={(el) => { polRef.current[0] = el; }} x={CYC.cx - R * 0.55} y={CYC.cy + R * 0.7} fontSize={16} fill="#cfdcea" textAnchor="middle">−</text>
-      <text ref={(el) => { polRef.current[1] = el; }} x={CYC.cx + R * 0.55} y={CYC.cy + R * 0.7} fontSize={16} fill="#cfdcea" textAnchor="middle">+</text>
+      <text x={CYC.cx - R * 0.55} y={CYC.cy - R * 0.62} fontSize={15} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₁</text>
+      <text x={CYC.cx + R * 0.55} y={CYC.cy - R * 0.62} fontSize={15} fontWeight={700} fill="#e7eefb" textAnchor="middle">D₂</text>
+      <text ref={(el) => { polRef.current[0] = el; }} x={CYC.cx - R * 0.55} y={CYC.cy + R * 0.7} fontSize={22} fontWeight={800} fill="#ffe08a" textAnchor="middle">−</text>
+      <text ref={(el) => { polRef.current[1] = el; }} x={CYC.cx + R * 0.55} y={CYC.cy + R * 0.7} fontSize={22} fontWeight={800} fill="#ffe08a" textAnchor="middle">+</text>
       <circle cx={CYC.cx} cy={orbit[0]?.y ?? CYC.cy} r={4} fill="#25d0ee" opacity={0.8}>
         <title>Ion source</title>
       </circle>
@@ -313,7 +335,7 @@ function Stage({ params, set, control }: StageApi) {
           <circle cx={pt.x} cy={pt.y} r={1.6} fill="#7dd3fc" />
         </g>
       ))}
-      <text x={640} y={88} fontSize={9.5} fill="#7dd3fc">B out of the page</text>
+      <text x={640} y={88} fontSize={12} fill="#7dd3fc">B out of the page</text>
 
       <path
         ref={pathRef}
@@ -339,7 +361,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={410} y={48} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
         B = {b.toFixed(2)} T · R = {rDeeCm.toFixed(0)} cm · K max = {(jToEv(eMax) / 1e6).toFixed(2)} MeV
       </text>
-      <text x={612} y={226} fontSize={10} fill="#8497ad">
+      <text x={612} y={226} fontSize={12} fill="#a9bbcf">
         <tspan x={612}>{realCrossings} gap crossings to reach R</tspan>
         <tspan x={612} dy={14}>{realCrossings > MAX_HALVES ? `drawn as ${MAX_HALVES}, radii ∝ √crossings` : 'every crossing drawn'}</tspan>
         <tspan x={612} dy={14}>each half-turn takes T/2 = {formatQuantity(0.5 / f, 's', 3)}</tspan>

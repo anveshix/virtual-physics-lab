@@ -207,12 +207,12 @@ function Stage({ params, set, control }: StageApi) {
       ) : null}
       {/* Field between the plates, bowing outwards at the edges (fringing). */}
       {Array.from({ length: nLines }, (_, i) => (
-        <line key={i} x1={xl + 14} y1={lineY(i)} x2={xr - 14} y2={lineY(i)} stroke="#7dd3fc" strokeWidth={1.6} markerEnd="url(#lab-arrow-blue)" opacity={0.8} />
+        <line key={i} x1={xl + 14} y1={lineY(i)} x2={xr - 14} y2={lineY(i)} stroke="#7dd3fc" strokeWidth={1.6} markerEnd="url(#ray-head-cool)" opacity={0.8} />
       ))}
       {[top, bot].map((y, k) => {
         const dir = k === 0 ? -1 : 1;
         return (
-          <path key={k} d={`M${xl + 8} ${y + dir * 2} Q${cx} ${y + dir * fringe * 2} ${xr - 12} ${y + dir * 2}`} fill="none" stroke="#7dd3fc" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.55} markerEnd="url(#lab-arrow-blue)" />
+          <path key={k} d={`M${xl + 8} ${y + dir * 2} Q${cx} ${y + dir * fringe * 2} ${xr - 12} ${y + dir * 2}`} fill="none" stroke="#7dd3fc" strokeWidth={1.2} strokeDasharray="3 3" opacity={0.55} markerEnd="url(#ray-head-cool)" />
         );
       })}
       {plate(xr, 'r')}
