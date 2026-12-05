@@ -208,21 +208,21 @@ function Stage({ params, set, control }: StageApi) {
       {leads.map((l, k) => (
         <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-12} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
-      <PotentialKey x={36} y={112} id="gc-potential" />
+      <PotentialKey x={62} y={112} id="gc-potential" />
       <text x={410} y={118} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontWeight={600}>
         {mode === 'ammeter'
           ? `Ammeter · S = ${formatQuantity(shunt, 'Ω', 4)} · range ${range.toFixed(1)} A`
           : `Voltmeter · R = ${formatQuantity(multiplier, 'Ω', 3)} · range ${vrange.toFixed(1)} V`}
       </text>
-      <text x={410} y={436} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={420} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         coil current {((Math.min(deflection, 1)) * ig * 1e6).toFixed(1)} µA of {(ig * 1e6).toFixed(0)} µA full scale
       </text>
       <Knob
         spec={control('range', 'slider')}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={130}
-        y={428}
+        x={110}
+        y={42}
         radius={18}
         label="Desired range — turn the selector"
       />

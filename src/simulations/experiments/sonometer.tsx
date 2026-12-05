@@ -187,6 +187,16 @@ function Stage({ params, set, control }: StageApi) {
         Sonometer · steel wire driven by an electromagnet on {MAINS_HZ} Hz mains
       </text>
 
+      {/* Hollow sounding box with a metre scale strip, on which the wire is stretched. */}
+      <ellipse cx={405} cy={wireY + 56} rx={340} ry={6} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
+      <rect x={x0 - 62} y={wireY + 6} width={span + 140} height={46} rx={4} fill="url(#lab-wood)" stroke="#2b1a0c" />
+      <rect x={x0 - 2} y={wireY + 8} width={span + 4} height={8} fill="#f0e2bd" opacity={0.9} />
+      {Array.from({ length: 19 }, (_, i) => (
+        <line key={i} x1={x0 + (i / 18) * span} y1={wireY + 8} x2={x0 + (i / 18) * span} y2={wireY + (i % 2 === 0 ? 16 : 13)} stroke="#2b1a0c" strokeWidth={0.9} />
+      ))}
+      {[250, 410, 570].map((hx) => (
+        <circle key={hx} cx={hx} cy={wireY + 36} r={6} fill="#1a0f06" opacity={0.7} />
+      ))}
       {/* The wire, drawn with the envelope of its fundamental mode. */}
       <line x1={x0 - 60} y1={wireY} x2={760} y2={wireY} stroke="#c79a4d" strokeWidth={2.4} />
       {swell > 0.4 ? (
@@ -211,11 +221,11 @@ function Stage({ params, set, control }: StageApi) {
       {/* Fixed and movable bridges. */}
       {[x0, bridgeX].map((bx, i) => (
         <g key={i}>
-          <path d={`M ${bx - 9} ${wireY + 22} L ${bx} ${wireY - 4} L ${bx + 9} ${wireY + 22} Z`} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1} />
+          <path d={`M ${bx - 10} ${wireY + 8} L ${bx} ${wireY - 6} L ${bx + 10} ${wireY + 8} Z`} fill="url(#lab-brass)" stroke="#2c3a4b" strokeWidth={1} />
         </g>
       ))}
-      <line x1={x0} y1={wireY + 26} x2={bridgeX} y2={wireY + 26} className="dim-line" />
-      <text x={(x0 + bridgeX) / 2} y={wireY + 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <line x1={x0} y1={wireY + 62} x2={bridgeX} y2={wireY + 62} className="dim-line" />
+      <text x={(x0 + bridgeX) / 2} y={wireY + 80} textAnchor="middle" style={{ fontSize: 14 }} fill="#ffc65c">
         l = {m.lengthCm.toFixed(1)} cm
       </text>
 
@@ -235,9 +245,10 @@ function Stage({ params, set, control }: StageApi) {
       </g>
 
       {/* Pulley and the hanging load that sets the tension. */}
-      <circle cx={760} cy={wireY} r={16} fill="none" stroke="#94a8bd" strokeWidth={3} />
+      <circle cx={760} cy={wireY} r={16} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={3} />
+      <circle cx={760} cy={wireY} r={4} fill="url(#lab-brass)" stroke="#6f5320" />
       <line x1={776} y1={wireY} x2={776} y2={wireY + 70} stroke="#94a8bd" strokeWidth={1.6} />
-      <rect x={764} y={wireY + 70} width={24} height={10 + m.mass * 6} rx={2} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1} />
+      <rect x={764} y={wireY + 70} width={24} height={10 + m.mass * 6} rx={2} fill="url(#lab-brass)" stroke="#2c3a4b" strokeWidth={1} />
       <text x={776} y={wireY + 96 + m.mass * 6} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         {m.mass.toFixed(1)} kg
       </text>

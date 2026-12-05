@@ -203,7 +203,10 @@ function Stage({ params, set, control }: StageApi) {
         <Resistor value={`${m.r.toFixed(0)} Ω`} label="R" live={live} />
       </g>
       {/* The coil itself, drawn with the number of turns held fixed. */}
-      <SolenoidSvg x={COIL_L} y={TOP} length={COIL_R - COIL_L} radius={16} turns={16} live={live} />
+      {/* Soft-iron core running through the former, with a drop shadow on the board. */}
+      <ellipse cx={(COIL_L + COIL_R) / 2} cy={TOP + 28} rx={(COIL_R - COIL_L) / 2} ry={5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      <rect x={COIL_L - 14} y={TOP - 8} width={COIL_R - COIL_L + 28} height={16} rx={3} fill="url(#lab-metal)" stroke="#07090d" />
+      <SolenoidSvg x={COIL_L} y={TOP} length={COIL_R - COIL_L} radius={20} turns={16} live={live} />
       <text x={(COIL_L + COIL_R) / 2} y={TOP + 36} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         L = {num(params, 'l', 250).toFixed(0)} mH · back emf {m.backEmf.toFixed(2)} V
       </text>
@@ -217,7 +220,7 @@ function Stage({ params, set, control }: StageApi) {
       {leads.map((l, i) => (
         <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
-      <PotentialKey x={36} y={402} id="rl-potential" />
+      <PotentialKey x={540} y={402} id="rl-potential" />
       <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         {m.growing ? 'I = I₀(1 − e^(−tR/L))' : 'I = I₀e^(−tR/L)'} → {m.current.toFixed(4)} A at t = {m.tMs.toFixed(1)} ms = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
