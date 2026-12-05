@@ -9,7 +9,6 @@ import { num, ro } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './potential-difference.meta';
-import { BenchBoard } from '@/components/instruments/BenchBoard';
 
 export { meta };
 
@@ -112,60 +111,100 @@ function Stage({ params, set, control }: StageApi) {
   const cy = 210;
   const px = (m: number) => m * 900;
 
+  const kQ = potentialPointCharge(q, 1); // V·m, signed: V(r) = kQ / r
+  const warm = q >= 0;
+  const tone = warm ? '#ff6b7d' : '#5aa9ff';
+  const ax = cx + px(rA);
+  const bx = cx - px(rB);
+  const vA = potentialPointCharge(q, rA);
+  const vB = potentialPointCharge(q, rB);
+  // Equipotentials at equal steps of ΔV, so the rings crowd together near the charge
+  // exactly as in the textbook figure: r_n = kQ / (n ΔV).
+  const rOuter = 0.36;
+  const rings = q === 0 ? [] : Array.from({ length: 8 }, (_, i) => ({ n: i + 1, r: rOuter / (i + 1) }));
+  const dV = kQ / rOuter;
+  const maxR = 400;
+  const shade = Array.from({ length: 9 }, (_, i) => {
+    const rPx = (i / 8) * maxR;
+    const mag = Math.min(1, px(0.05) / Math.max(rPx, px(0.05)));
+    return { off: i / 8, op: 0.55 * mag };
+  });
+
   return (
     <svg viewBox="0 0 800 430" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <BenchBoard x={20} y={40} width={760} height={330} rx={12} />
-      {showSurfaces
-        ? [0.04, 0.08, 0.14, 0.2, 0.28].map((r) => (
-            <circle key={r} cx={cx} cy={cy} r={px(r)} fill="none" stroke="#2c3f52" strokeDasharray="5 6" />
-          ))
-        : null}
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
-        const rad = (a * Math.PI) / 180;
-        const r0 = px(0.03);
-        const r1 = px(0.3);
-        return (
-          <line
-            key={a}
-            x1={cx + r0 * Math.cos(rad)}
-            y1={cy + r0 * Math.sin(rad)}
-            x2={cx + (q >= 0 ? r1 : r0) * Math.cos(rad)}
-            y2={cy + (q >= 0 ? r1 : r0) * Math.sin(rad)}
-            stroke={q >= 0 ? '#3f6f8a' : '#7d5566'}
-            strokeWidth={1.2}
-            markerEnd={q >= 0 ? 'url(#lab-arrow)' : undefined}
-            markerStart={q < 0 ? 'url(#lab-arrow)' : undefined}
-            opacity={0.75}
-          />
-        );
-      })}
+      <defs>
+        <clipPath id="pd-clip"><rect x={30} y={44} width={740} height={332} rx={10} /></clipPath>
+        <radialGradient id="pd-shade" cx={cx} cy={cy} r={maxR} gradientUnits="userSpaceOnUse">
+          {shade.map((st) => (
+            <stop key={st.off} offset={st.off} stopColor={tone} stopOpacity={st.op} />
+          ))}
+        </radialGradient>
+      </defs>
+      <rect x={30} y={44} width={740} height={332} rx={10} fill="#0b121c" stroke="#1c2a3a" />
+      <g clipPath="url(#pd-clip)">
+        {/* Potential map: brighter where |V| is larger. */}
+        {q !== 0 ? <circle cx={cx} cy={cy} r={maxR} fill="url(#pd-shade)" /> : null}
+        {/* Radial field lines. */}
+        {Array.from({ length: 16 }, (_, i) => {
+          const rad = (i / 16) * Math.PI * 2;
+          const r0 = 18;
+          const r1 = 420;
+          const mid = 190;
+          const outward = q >= 0;
+          return (
+            <g key={i} stroke="#7dd3fc" strokeWidth={1.1} opacity={0.55}>
+              <line x1={cx + r0 * Math.cos(rad)} y1={cy + r0 * Math.sin(rad)} x2={cx + r1 * Math.cos(rad)} y2={cy + r1 * Math.sin(rad)} />
+              <path
+                d={outward
+                  ? `M${cx + (mid - 7) * Math.cos(rad - 0.03)} ${cy + (mid - 7) * Math.sin(rad - 0.03)} L${cx + (mid + 5) * Math.cos(rad)} ${cy + (mid + 5) * Math.sin(rad)} L${cx + (mid - 7) * Math.cos(rad + 0.03)} ${cy + (mid - 7) * Math.sin(rad + 0.03)}`
+                  : `M${cx + (mid + 7) * Math.cos(rad - 0.03)} ${cy + (mid + 7) * Math.sin(rad - 0.03)} L${cx + (mid - 5) * Math.cos(rad)} ${cy + (mid - 5) * Math.sin(rad)} L${cx + (mid + 7) * Math.cos(rad + 0.03)} ${cy + (mid + 7) * Math.sin(rad + 0.03)}`}
+                fill="none"
+              />
+            </g>
+          );
+        })}
+        {/* Equipotential surfaces seen in section. */}
+        {showSurfaces
+          ? rings.map((ring) => (
+              <g key={ring.n}>
+                <circle cx={cx} cy={cy} r={px(ring.r)} fill="none" stroke={tone} strokeOpacity={0.5} strokeDasharray="5 5" />
+                {ring.n <= 4 ? (
+                  <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={cx + px(ring.r) * Math.cos(0.9)} y={cy + px(ring.r) * Math.sin(0.9) + 4} fontSize={10} fill={tone} fontFamily="ui-monospace, monospace" textAnchor="middle">
+                    {formatQuantity(ring.n * dV, 'V', 2)}
+                  </text>
+                ) : null}
+              </g>
+            ))
+          : null}
+        {/* The equipotentials through A and B themselves. */}
+        <circle cx={cx} cy={cy} r={px(rA)} fill="none" stroke="#ffc65c" strokeWidth={1.4} />
+        <circle cx={cx} cy={cy} r={px(rB)} fill="none" stroke="#25d0ee" strokeWidth={1.4} />
+      </g>
       <g transform={`translate(${cx} ${cy})`}>
-        <ChargeGlyph q={q * 1e6} radius={15} />
+        <ChargeGlyph q={q * 1e6} radius={17} />
       </g>
-      <g transform={`translate(${cx + px(rA)} ${cy})`}>
-        <circle r={6} fill="#ffc65c" stroke="#0b121c" strokeWidth={1.5} />
-        <text y={-14} textAnchor="middle" fontSize={11} fill="#ffc65c">A</text>
-        <text y={24} textAnchor="middle" fontSize={9.5} fill="#8497ad" fontFamily="ui-monospace, monospace">
-          {formatQuantity(potentialPointCharge(q, rA), 'V', 3)}
-        </text>
+      {/* A test charge carried from A to B: the work depends only on the end points. */}
+      <path d={`M${ax} ${cy - 10} Q${cx} ${cy - 150} ${bx} ${cy - 10}`} fill="none" stroke="#eaf1f8" strokeWidth={1.4} strokeDasharray="6 5" markerEnd="url(#lab-arrow)" opacity={0.85} />
+      <g transform={`translate(${cx} ${cy - 80})`}>
+        <ChargeGlyph q={test * 1e9} radius={8} />
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={-16} textAnchor="middle" fontSize={10.5} fill="#cfdcea">test charge q: A → B</text>
       </g>
-      <g transform={`translate(${cx - px(rB)} ${cy})`}>
-        <circle r={6} fill="#25d0ee" stroke="#0b121c" strokeWidth={1.5} />
-        <text y={-14} textAnchor="middle" fontSize={11} fill="#25d0ee">B</text>
-        <text y={24} textAnchor="middle" fontSize={9.5} fill="#8497ad" fontFamily="ui-monospace, monospace">
-          {formatQuantity(potentialPointCharge(q, rB), 'V', 3)}
-        </text>
+      <g transform={`translate(${ax} ${cy})`}>
+        <circle r={7} fill="#ffc65c" stroke="#0b121c" strokeWidth={1.5} />
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" fontSize={12} fill="#ffc65c" fontWeight={600}>A</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" fontSize={10} fill="#ffd991" fontFamily="ui-monospace, monospace">{formatQuantity(vA, 'V', 3)}</text>
       </g>
-      <g transform={`translate(${cx + px(rA) / 2} ${cy - 60})`}>
-        <ChargeGlyph q={test * 1e9} radius={7} />
-        <text y={-14} textAnchor="middle" fontSize={9.5} fill="#8497ad">test charge q</text>
+      <g transform={`translate(${bx} ${cy})`}>
+        <circle r={7} fill="#25d0ee" stroke="#0b121c" strokeWidth={1.5} />
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={26} textAnchor="middle" fontSize={12} fill="#25d0ee" fontWeight={600}>B</text>
+        <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" y={40} textAnchor="middle" fontSize={10} fill="#8fe6f6" fontFamily="ui-monospace, monospace">{formatQuantity(vB, 'V', 3)}</text>
       </g>
-      <text x={400} y={66} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
+      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={66} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
         Equipotential surfaces cut the field lines at right angles
       </text>
-      <text x={400} y={356} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        r_A = {(rA * 100).toFixed(1)} cm · r_B = {(rB * 100).toFixed(1)} cm · V_A − V_B = {formatQuantity(potentialPointCharge(q, rA) - potentialPointCharge(q, rB), 'V', 3)}
+      <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={400} y={364} textAnchor="middle" fontSize={11} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+        r_A = {(rA * 100).toFixed(1)} cm · r_B = {(rB * 100).toFixed(1)} cm · V_A − V_B = {formatQuantity(vA - vB, 'V', 3)} · W = {formatQuantity(test * (vA - vB), 'J', 3)}
       </text>
       {/* Points A and B are placed by dragging; the source charge has its own dial. */}
       <DragX
