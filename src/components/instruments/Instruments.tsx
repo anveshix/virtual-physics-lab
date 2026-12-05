@@ -98,10 +98,18 @@ export function MeterFace({
 
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} className="meter">
-      <circle r={R + 9} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1.2} />
-      <circle cx={-R * 0.5} cy={-R * 0.5} r={3.2} fill="#0c141d" stroke="#4a5b6e" strokeWidth={0.8} />
-      <circle cx={R * 0.5} cy={-R * 0.5} r={3.2} fill="#0c141d" stroke="#4a5b6e" strokeWidth={0.8} />
+      <ellipse cy={R + 12} rx={R + 6} ry={7} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      {/* Bezel: machined ring, black inner lip, then the dial. */}
+      <circle r={R + 11} fill="url(#lab-bezel)" stroke="#1f2a37" strokeWidth={1.2} />
+      <circle r={R + 6.5} fill="#0c1219" />
       <circle r={R + 3} fill="url(#lab-dial)" stroke="#9fb0c2" strokeWidth={1} />
+      <path
+        d={`M ${Math.cos(degToRad(-sweep / 2 - 90)) * (R - 12)} ${Math.sin(degToRad(-sweep / 2 - 90)) * (R - 12)} A ${R - 12} ${R - 12} 0 0 1 ${Math.cos(degToRad(sweep / 2 - 90)) * (R - 12)} ${Math.sin(degToRad(sweep / 2 - 90)) * (R - 12)}`}
+        fill="none"
+        stroke="#c0392b"
+        strokeWidth={0.8}
+        opacity={0.55}
+      />
       {ticks.map((t, i) => (
         <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.major ? '#1c2836' : '#66788c'} strokeWidth={t.major ? 1.6 : 0.9} />
       ))}
@@ -109,18 +117,11 @@ export function MeterFace({
           reading with a damped swing instead of jumping — a real moving-coil
           meter never snaps. */}
       <g className="meter-needle" style={{ transform: `rotate(${angle}deg)` }}>
-        <line x1={0} y1={0} x2={0} y2={-(R - 8)} stroke="#c0392b" strokeWidth={2} strokeLinecap="round" />
+        <line x1={1.2} y1={4} x2={1.2} y2={-(R - 8)} stroke="#000" strokeWidth={2.2} strokeLinecap="round" opacity={0.18} />
+        <line x1={0} y1={7} x2={0} y2={-(R - 8)} stroke="#c0392b" strokeWidth={2} strokeLinecap="round" />
+        <circle cy={7} r={2.6} fill="#7c2018" />
       </g>
-      <circle r={3.4} fill="#1c2836" className="stage-pin" />
-      {/* a soft diagonal glass highlight over the whole dial */}
-      <path
-        d={`M ${-(R + 3) * 0.7} ${-(R + 3) * 0.55} A ${R + 3} ${R + 3} 0 0 1 ${(R + 3) * 0.15} ${-(R + 3) * 0.98}`}
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth={6}
-        strokeLinecap="round"
-        opacity={0.16}
-      />
+      <circle r={4} fill="url(#lab-bezel)" stroke="#1c2836" strokeWidth={0.8} className="stage-pin" />
       <text y={-14} textAnchor="middle" fontSize={15} fontWeight={700} fill="#1c2836">
         {symbol}
       </text>
@@ -129,8 +130,14 @@ export function MeterFace({
           {value}
         </text>
       ) : null}
+      {/* glass: a curved reflection across the upper dial */}
+      <path
+        d={`M ${-(R + 1) * 0.86} ${-(R + 1) * 0.3} A ${R + 1} ${R + 1} 0 0 1 ${(R + 1) * 0.5} ${-(R + 1) * 0.86} Q ${-(R + 1) * 0.1} ${-(R + 1) * 0.5} ${-(R + 1) * 0.86} ${-(R + 1) * 0.3} Z`}
+        fill="#ffffff"
+        opacity={0.2}
+      />
       {label ? (
-        <text y={R + 24} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={R + 28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -146,18 +153,39 @@ export interface ResistorProps extends Placed {
   live?: boolean;
 }
 
-/** The zig-zag resistor symbol with its value plate. */
+const BAND = ['#111', '#7a4a1e', '#d33', '#f08a24', '#f2d227', '#2a9d4a', '#2f6bd1', '#8b44c9', '#8a8f96', '#f4f4f4'];
+/** Colour bands for a resistance in ohms (two digits and a multiplier). */
+function bandsFor(ohms: number): string[] {
+  if (!Number.isFinite(ohms) || ohms <= 0) return [BAND[1]!, BAND[0]!, BAND[2]!];
+  let exp = Math.floor(Math.log10(ohms)) - 1;
+  let digits = Math.round(ohms / 10 ** exp);
+  if (digits >= 100) { digits = Math.round(digits / 10); exp += 1; }
+  const mult = exp < 0 ? '#c9a24a' : BAND[Math.min(exp, 9)]!;
+  return [BAND[Math.floor(digits / 10)]!, BAND[digits % 10]!, mult];
+}
+
+/** A colour-banded ceramic resistor with its value plate. */
 export function Resistor({ x = 0, y = 0, value, label, live }: ResistorProps) {
+  const ohms = typeof value === 'number' ? value : parseFloat(String(value ?? ''));
+  const bands = bandsFor(ohms);
   return (
     <g transform={`translate(${x} ${y})`} className="component">
-      <path d="M -36 0 L -24 0 L -20 -8 L -12 8 L -4 -8 L 4 8 L 12 -8 L 20 8 L 24 0 L 36 0" className={liveClass(live)} fill="none" />
+      <line x1={-36} y1={0} x2={-20} y2={0} className={liveClass(live)} />
+      <line x1={20} y1={0} x2={36} y2={0} className={liveClass(live)} />
+      <ellipse cy={11} rx={22} ry={3.5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      <rect x={-22} y={-8} width={44} height={16} rx={7} fill="url(#lab-ceramic)" stroke="#6e5f3f" strokeWidth={0.8} />
+      {bands.map((c, i) => (
+        <rect key={i} x={-13 + i * 8} y={-8} width={4} height={16} fill={c} />
+      ))}
+      <rect x={13} y={-8} width={3.4} height={16} fill="#c9a24a" />
+      <rect x={-18} y={-6} width={36} height={3} rx={1.5} fill="#fff" opacity={0.35} />
       {label ? (
         <text y={-16} textAnchor="middle" fontSize={11} fill="#b9c7d8">
           {label}
         </text>
       ) : null}
       {value !== undefined ? (
-        <text y={24} textAnchor="middle" fontSize={10.5} fill="#eaf1f8" fontFamily="ui-monospace, monospace">
+        <text y={25} textAnchor="middle" fontSize={10.5} fill="#eaf1f8" fontFamily="ui-monospace, monospace">
           {typeof value === 'number' ? `${value} Ω` : value}
         </text>
       ) : null}
@@ -176,18 +204,24 @@ export function Rheostat({
   const f = Math.max(0, Math.min(1, fraction));
   return (
     <g transform={`translate(${x} ${y})`} className="component">
-      <rect x={-44} y={-11} width={88} height={22} rx={4} fill="#1d2836" stroke="#3a5069" strokeWidth={1.2} />
+      <ellipse cy={14} rx={44} ry={4} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      <rect x={-44} y={-11} width={88} height={22} rx={5} fill="url(#lab-ceramic)" stroke="#6e5f3f" strokeWidth={1} />
       {Array.from({ length: 14 }, (_, i) => (
-        <line key={i} x1={-40 + i * 6} y1={-9} x2={-40 + i * 6} y2={9} stroke="#5e7189" strokeWidth={1.4} />
+        <line key={i} x1={-39 + i * 6} y1={-9} x2={-39 + i * 6} y2={9} stroke="url(#lab-copper)" strokeWidth={2.2} />
       ))}
-      <line x1={-48} y1={0} x2={-44} y2={0} className={liveClass(live)} />
-      <line x1={44} y1={0} x2={48} y2={0} className={liveClass(live)} />
+      <rect x={-44} y={-11} width={88} height={6} rx={3} fill="#fff" opacity={0.22} />
+      <rect x={-50} y={-3.5} width={8} height={7} rx={2} fill="#c79a4d" stroke="#6f5320" strokeWidth={0.6} />
+      <rect x={42} y={-3.5} width={8} height={7} rx={2} fill="#c79a4d" stroke="#6f5320" strokeWidth={0.6} />
+      <line x1={-56} y1={0} x2={-50} y2={0} className={liveClass(live)} />
+      <line x1={50} y1={0} x2={56} y2={0} className={liveClass(live)} />
+      <rect x={-46} y={-19} width={92} height={3.4} rx={1.7} fill="url(#lab-metal)" stroke="#44515f" strokeWidth={0.6} />
       <g transform={`translate(${-40 + f * 80} 0)`}>
-        <line x1={0} y1={-20} x2={0} y2={-11} stroke="#25d0ee" strokeWidth={2} />
-        <path d="M -5 -20 L 5 -20 L 0 -12 Z" fill="#25d0ee" className="stage-pin" />
+        <rect x={-4.5} y={-28} width={9} height={11} rx={2.5} fill="url(#lab-ebonite)" stroke="#07090d" />
+        <line x1={0} y1={-17} x2={0} y2={-9} stroke="#25d0ee" strokeWidth={2} />
+        <path d="M -4 -9 L 4 -9 L 0 -3 Z" fill="#25d0ee" className="stage-pin" />
       </g>
       {label ? (
-        <text y={26} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -195,7 +229,7 @@ export function Rheostat({
   );
 }
 
-/** A cell or battery; `gap` widens it into a multi-cell battery symbol. */
+/** A dry cell (or a battery of cells when `gap` widens it): brass cap at +, zinc case at −. */
 export function BatteryCell({
   x = 0,
   y = 0,
@@ -204,16 +238,21 @@ export function BatteryCell({
   live,
   gap = 0
 }: Placed & { emf?: number; label?: string; live?: boolean; gap?: number }) {
+  const left = -18 - gap;
+  const w = 36 + gap;
   return (
     <g transform={`translate(${x} ${y})`} className="component">
-      <line x1={-30 - gap} y1={0} x2={-8 - gap} y2={0} className={liveClass(live)} />
-      <line x1={-8 - gap} y1={-14} x2={-8 - gap} y2={14} stroke="#cfdcea" strokeWidth={2.4} />
-      <line x1={0} y1={-7} x2={0} y2={7} stroke="#cfdcea" strokeWidth={4} />
-      <line x1={0} y1={0} x2={30} y2={0} className={liveClass(live)} />
-      <text x={-14 - gap} y={-20} textAnchor="middle" fontSize={12} fill="#b9c7d8">+</text>
-      <text x={6} y={-20} textAnchor="middle" fontSize={13} fill="#b9c7d8">−</text>
+      <line x1={-30 - gap} y1={0} x2={left} y2={0} className={liveClass(live)} />
+      <line x1={18} y1={0} x2={30} y2={0} className={liveClass(live)} />
+      <ellipse cy={17} rx={w / 2 + 2} ry={3.5} fill="#000" opacity={0.4} filter="url(#lab-soft)" transform={`translate(${left + w / 2} 0)`} />
+      <rect x={left - 4} y={-5} width={5} height={10} rx={1.5} fill="url(#lab-brass)" stroke="#6f5320" strokeWidth={0.6} />
+      <rect x={left} y={-13} width={w} height={26} rx={4} fill="url(#lab-cell)" stroke="#05080c" strokeWidth={1} />
+      <rect x={left} y={-13} width={Math.min(w * 0.38, 18)} height={26} rx={4} fill="url(#lab-brass)" opacity={0.85} />
+      <rect x={left + 3} y={-11} width={w - 6} height={5} rx={2.5} fill="#fff" opacity={0.2} />
+      <text x={left + 6} y={4} fontSize={12} fontWeight={800} fill="#2b1e06" textAnchor="middle">+</text>
+      <text x={18 - 6} y={4} fontSize={13} fontWeight={800} fill="#cfdcea" textAnchor="middle">−</text>
       {label ? (
-        <text y={30} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={32} textAnchor="middle" fontSize={10.5} fill="#8497ad">
           {label}
           {emf !== undefined ? ` = ${emf.toFixed(2)} V` : ''}
         </text>
@@ -222,7 +261,7 @@ export function BatteryCell({
   );
 }
 
-/** A plug key. `closed` is model state, never a local toggle. */
+/** A knife switch on an ebonite base. `closed` is model state, never a local toggle. */
 export function Switch({
   x = 0,
   y = 0,
@@ -232,21 +271,23 @@ export function Switch({
 }: Placed & { closed: boolean; label?: string; live?: boolean }) {
   return (
     <g transform={`translate(${x} ${y})`} className="component">
-      <line x1={-26} y1={0} x2={-10} y2={0} className={liveClass(live && closed)} />
-      <line x1={10} y1={0} x2={26} y2={0} className={liveClass(live && closed)} />
-      <circle cx={-10} cy={0} r={3} fill="#cfdcea" />
-      <circle cx={10} cy={0} r={3} fill="#cfdcea" />
-      <line
-        x1={-10}
-        y1={0}
-        x2={closed ? 10 : 6}
-        y2={closed ? 0 : -14}
-        stroke={closed ? '#45d68b' : '#8497ad'}
-        strokeWidth={2.6}
-        strokeLinecap="round"
-      />
+      <line x1={-26} y1={0} x2={-14} y2={0} className={liveClass(live && closed)} />
+      <line x1={14} y1={0} x2={26} y2={0} className={liveClass(live && closed)} />
+      <rect x={-20} y={3} width={40} height={9} rx={2} fill="url(#lab-ebonite)" stroke="#07090d" strokeWidth={0.8} />
+      <ellipse cy={15} rx={20} ry={3} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      {[-12, 12].map((cx) => (
+        <g key={cx}>
+          <rect x={cx - 4} y={-4} width={8} height={8} rx={1.8} fill="url(#lab-brass)" stroke="#6f5320" strokeWidth={0.6} />
+          <circle cx={cx} cy={0} r={1.6} fill="#6f5320" />
+        </g>
+      ))}
+      <g transform={`rotate(${closed ? 0 : -52} -12 0)`}>
+        <rect x={-12} y={-2} width={25} height={4} rx={1.5} fill="url(#lab-copper)" stroke="#6e3a14" strokeWidth={0.5} />
+        <rect x={6} y={-7} width={8} height={9} rx={3} fill="url(#lab-ebonite)" stroke="#07090d" strokeWidth={0.6} />
+      </g>
+      {closed ? <circle cx={-12} cy={0} r={1.4} fill="#45d68b" /> : null}
       {label ? (
-        <text y={24} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+        <text y={28} textAnchor="middle" fontSize={10.5} fill="#8497ad">
           {label}
         </text>
       ) : null}
@@ -422,7 +463,7 @@ export function MirrorSvg({
 
 /* ── magnetism ──────────────────────────────────────────────────────────── */
 
-/** A bar magnet with N and S poles, rotatable about its centre. */
+/** A bar magnet: lacquered N (red) and S (blue) halves with a gloss band, rotatable about its centre. */
 export function BarMagnet({
   x = 0,
   y = 0,
@@ -434,10 +475,12 @@ export function BarMagnet({
   const h = height / 2;
   return (
     <g transform={`translate(${x} ${y}) rotate(${rotate})`} className="magnet">
-      <rect x={-w} y={-h} width={w} height={height} rx={3} fill="#ff6b7d" stroke="#8f2f3c" strokeWidth={1.2} />
-      <rect x={0} y={-h} width={w} height={height} rx={3} fill="#5aa9ff" stroke="#2c5c92" strokeWidth={1.2} />
-      <text x={-w / 2} y={5} textAnchor="middle" fontSize={15} fontWeight={700} fill="#2a0d12">N</text>
-      <text x={w / 2} y={5} textAnchor="middle" fontSize={15} fontWeight={700} fill="#0b2138">S</text>
+      <ellipse cy={h + 8} rx={w} ry={4} fill="#000" opacity={0.35} filter="url(#lab-soft)" />
+      <rect x={-w} y={-h} width={w} height={height} rx={Math.min(h * 0.4, 8)} fill="url(#lab-north)" stroke="#5a0e1a" strokeWidth={1} />
+      <rect x={0} y={-h} width={w} height={height} rx={Math.min(h * 0.4, 8)} fill="url(#lab-south)" stroke="#0e2a5c" strokeWidth={1} />
+      <rect x={-w + 4} y={-h + 3} width={width - 8} height={height * 0.2} rx={height * 0.1} fill="#fff" opacity={0.3} />
+      <text x={-w / 2} y={height * 0.17} textAnchor="middle" fontSize={height * 0.5} fontWeight={800} fill="#fff">N</text>
+      <text x={w / 2} y={height * 0.17} textAnchor="middle" fontSize={height * 0.5} fontWeight={800} fill="#fff">S</text>
     </g>
   );
 }
@@ -457,7 +500,9 @@ export function CoilLoop({
   const live = Math.abs(current) > 1e-9;
   return (
     <g className="coil">
-      <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke={live ? '#25d0ee' : '#94a8bd'} strokeWidth={2.4} />
+      <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#7a4219" strokeWidth={5} />
+      <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="url(#lab-copper)" strokeWidth={3.4} />
+      {live ? <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#25d0ee" strokeWidth={1} opacity={0.8} /> : null}
       <text y={-radius - 10} textAnchor="middle" fontSize={10} fill="#8497ad">
         N = {turns}
       </text>
@@ -468,7 +513,7 @@ export function CoilLoop({
   );
 }
 
-/** A solenoid drawn as a spiral of `turns` loops. */
+/** A solenoid: copper windings on a clear former, rear half of each turn behind, front half over it. */
 export function SolenoidSvg({
   x = 0,
   y = 0,
@@ -479,20 +524,22 @@ export function SolenoidSvg({
 }: Placed & { length: number; radius: number; turns: number; live?: boolean }) {
   const n = Math.max(3, Math.min(Math.round(turns), 40));
   const step = length / n;
+  const rx = Math.max(step * 0.34, 2.5);
   return (
     <g transform={`translate(${x} ${y})`} className="solenoid">
+      <rect x={0} y={-radius} width={length} height={radius * 2} fill="#bfe6f7" opacity={0.09} stroke="#9fd8f2" strokeOpacity={0.4} />
       {Array.from({ length: n }, (_, i) => (
-        <ellipse
-          key={i}
-          cx={i * step + step / 2}
-          cy={0}
-          rx={step * 0.34}
-          ry={radius}
-          fill="none"
-          stroke={live ? '#25d0ee' : '#94a8bd'}
-          strokeWidth={2}
-        />
+        <ellipse key={`b${i}`} cx={i * step + step / 2} cy={0} rx={rx} ry={radius} fill="none" stroke="#7a4219" strokeWidth={3.4} opacity={0.8} />
       ))}
+      {Array.from({ length: n }, (_, i) => {
+        const cx = i * step + step / 2;
+        return (
+          <g key={`f${i}`}>
+            <path d={`M${cx} ${-radius} A${rx} ${radius} 0 0 1 ${cx} ${radius}`} fill="none" stroke="url(#lab-copper)" strokeWidth={3.6} />
+            <path d={`M${cx + 0.8} ${-radius + 3} A${rx - 0.8} ${radius - 3} 0 0 1 ${cx + 0.8} ${radius - 3}`} fill="none" stroke="#ffe3bd" strokeWidth={0.9} opacity={0.5} />
+          </g>
+        );
+      })}
       <line x1={-18} y1={0} x2={0} y2={0} className={liveClass(live)} />
       <line x1={length} y1={0} x2={length + 18} y2={0} className={liveClass(live)} />
     </g>
@@ -501,7 +548,7 @@ export function SolenoidSvg({
 
 /* ── electrostatics ─────────────────────────────────────────────────────── */
 
-/** A point charge; the sign and size are read from the model, never assumed. */
+/** A charged metal sphere: gloss and shading, coloured by sign (read from the model, never assumed). */
 export function ChargeGlyph({
   x = 0,
   y = 0,
@@ -512,8 +559,10 @@ export function ChargeGlyph({
   const positive = q >= 0;
   return (
     <g transform={`translate(${x} ${y})`} className="charge">
-      <circle r={radius} fill={positive ? '#ff6b7d' : '#5aa9ff'} stroke={positive ? '#8f2f3c' : '#2c5c92'} strokeWidth={1.4} />
-      <text y={5} textAnchor="middle" fontSize={radius * 1.2} fontWeight={700} fill="#0b1119">
+      <circle r={radius + 5} fill={positive ? '#ff6b7d' : '#5aa9ff'} opacity={0.14} />
+      <circle r={radius} fill={positive ? 'url(#lab-sphere-pos)' : 'url(#lab-sphere-neg)'} stroke={positive ? '#5a0e1a' : '#0e2a5c'} strokeWidth={1.2} />
+      <ellipse cx={-radius * 0.32} cy={-radius * 0.42} rx={radius * 0.34} ry={radius * 0.2} fill="#fff" opacity={0.55} transform={`rotate(-30 ${-radius * 0.32} ${-radius * 0.42})`} />
+      <text y={radius * 0.4} textAnchor="middle" fontSize={radius * 1.15} fontWeight={800} fill="#fff" stroke="#00000055" strokeWidth={0.8}>
         {positive ? '+' : '−'}
       </text>
       {label ? (

@@ -81,6 +81,68 @@ export function SvgDefs() {
       >
         <path d="M0 0 L10 5 L0 10 z" fill="#6ee7ff" />
       </marker>
+      {/* Materials for the bench instruments: bench laminate, bezels, copper, ceramic, charged spheres. */}
+      <linearGradient id="lab-metal-h" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stopColor="#dfe8f1" />
+        <stop offset="40%" stopColor="#97a8bb" />
+        <stop offset="100%" stopColor="#566577" />
+      </linearGradient>
+      <linearGradient id="lab-bench" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#2f3b4a" />
+        <stop offset="100%" stopColor="#151c25" />
+      </linearGradient>
+      <linearGradient id="lab-sheen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.07" />
+        <stop offset="60%" stopColor="#ffffff" stopOpacity="0" />
+      </linearGradient>
+      <linearGradient id="lab-bezel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#e3ebf3" />
+        <stop offset="35%" stopColor="#8d9db0" />
+        <stop offset="70%" stopColor="#4a5767" />
+        <stop offset="100%" stopColor="#aebccb" />
+      </linearGradient>
+      <linearGradient id="lab-copper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ffcf94" />
+        <stop offset="45%" stopColor="#d9843a" />
+        <stop offset="100%" stopColor="#8a4a1c" />
+      </linearGradient>
+      <linearGradient id="lab-ceramic" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#f2e3c6" />
+        <stop offset="50%" stopColor="#cdb98f" />
+        <stop offset="100%" stopColor="#8f7d58" />
+      </linearGradient>
+      <linearGradient id="lab-cell" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#5b6c80" />
+        <stop offset="40%" stopColor="#28323f" />
+        <stop offset="100%" stopColor="#10161e" />
+      </linearGradient>
+      <linearGradient id="lab-ebonite" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#3a4452" />
+        <stop offset="100%" stopColor="#12171e" />
+      </linearGradient>
+      <linearGradient id="lab-north" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#ff9aa8" />
+        <stop offset="50%" stopColor="#e5384f" />
+        <stop offset="100%" stopColor="#8f1426" />
+      </linearGradient>
+      <linearGradient id="lab-south" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#9fc9ff" />
+        <stop offset="50%" stopColor="#3b82e0" />
+        <stop offset="100%" stopColor="#173f85" />
+      </linearGradient>
+      <radialGradient id="lab-sphere-pos" cx="0.35" cy="0.3" r="0.8">
+        <stop offset="0%" stopColor="#ffd0d6" />
+        <stop offset="35%" stopColor="#ff5a70" />
+        <stop offset="100%" stopColor="#7a1020" />
+      </radialGradient>
+      <radialGradient id="lab-sphere-neg" cx="0.35" cy="0.3" r="0.8">
+        <stop offset="0%" stopColor="#d3e6ff" />
+        <stop offset="35%" stopColor="#4f94ee" />
+        <stop offset="100%" stopColor="#102f66" />
+      </radialGradient>
+      <filter id="lab-soft" x="-30%" y="-60%" width="160%" height="220%">
+        <feGaussianBlur stdDeviation="5" />
+      </filter>
       <filter id="lab-glow" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="3" result="b" />
         <feMerge>

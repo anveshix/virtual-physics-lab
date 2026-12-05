@@ -181,6 +181,11 @@ const X_PLATE1 = 400;
 const X_SCREEN = 700;
 const Y_MID = 240;
 const SCALE = 1400;
+const TABLE = 372;
+const TUBE_T = Y_MID - 100;
+const TUBE_B = Y_MID + 100;
+const MAG_X0 = 452;
+const MAG_X1 = 612;
 
 /** A point on the (straight → curved → straight) beam at arc-fraction t ∈ [0, 1]. */
 function pointOnBeam(t: number, y1: number, y2: number): { x: number; y: number } {
@@ -220,7 +225,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
   const balanced = Math.abs(yScreen) < 2e-4;
 
   const y1 = Y_MID - yIn * SCALE;
-  const y2Clamped = Math.max(30, Math.min(450, Y_MID - yScreen * SCALE));
+  const y2Clamped = Math.max(TUBE_T + 8, Math.min(TUBE_B - 8, Y_MID - yScreen * SCALE));
 
   const beamRef = useRef<SVGPathElement>(null);
   useEffect(() => {
@@ -253,34 +258,88 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={70} y={205} width={70} height={70} rx={8} fill="url(#lab-case)" stroke="#3a4c60" />
-      <text x={105} y={244} textAnchor="middle" fontSize={10} fill="#8497ad">{txt('gun', lang)}</text>
-      <text x={105} y={292} textAnchor="middle" fontSize={10} className="label-mono">{vAcc.toFixed(0)} V</text>
-      <rect x={290} y={170} width={120} height={14} rx={3} fill="url(#lab-plate)" stroke="#5c7085" />
-      <rect x={290} y={296} width={120} height={14} rx={3} fill="url(#lab-plate)" stroke="#5c7085" />
-      {Array.from({ length: 6 }, (_, i) => (
-        <text key={i} x={305 + i * 20} y={190} fontSize={11} fill="#ff6b7d" fontWeight={700}>+</text>
+      <defs>
+        <radialGradient id="c2m-screen-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#d9ffb0" stopOpacity={0.95} />
+          <stop offset="45%" stopColor="#7dff6a" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="#7dff6a" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id="c2m-phosphor" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1f5a2b" />
+          <stop offset="100%" stopColor="#47b45a" />
+        </linearGradient>
+        <linearGradient id="c2m-tube" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#bfe6f7" stopOpacity={0.28} />
+          <stop offset="18%" stopColor="#7fb7d4" stopOpacity={0.08} />
+          <stop offset="85%" stopColor="#7fb7d4" stopOpacity={0.06} />
+          <stop offset="100%" stopColor="#bfe6f7" stopOpacity={0.25} />
+        </linearGradient>
+      </defs>
+      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      <rect x={0} y={TABLE} width={800} height={160} fill="url(#lab-bench)" />
+      <rect x={0} y={TABLE} width={800} height={3} fill="#7d93aa" opacity={0.6} />
+
+      {/* Cradle stands under the evacuated tube. */}
+      {[150, 560].map((x) => (
+        <g key={x}>
+          <ellipse cx={x} cy={TABLE + 10} rx={44} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+          <path d={`M${x - 36} ${TABLE + 4} L${x - 22} ${TUBE_B + 2} L${x + 22} ${TUBE_B + 2} L${x + 36} ${TABLE + 4} Z`} fill="url(#lab-ebonite)" stroke="#07090d" />
+        </g>
       ))}
-      {Array.from({ length: 6 }, (_, i) => (
-        <text key={`n${i}`} x={305 + i * 20} y={308} fontSize={12} fill="#5aa9ff" fontWeight={700}>−</text>
+
+      {/* Helmholtz-style magnet coils, back half behind the tube. */}
+      {[MAG_X0, MAG_X1].map((x) => (
+        <g key={`c${x}`}>
+          <ellipse cx={x} cy={Y_MID} rx={16} ry={118} fill="none" stroke="#7a4417" strokeWidth={11} opacity={0.9} />
+          <ellipse cx={x} cy={Y_MID} rx={16} ry={118} fill="none" stroke="url(#lab-copper)" strokeWidth={7} />
+        </g>
       ))}
-      <text x={350} y={160} textAnchor="middle" fontSize={10} fill="#8497ad">E = {(eField / 1000).toFixed(0)} kV/m</text>
-      <g opacity={0.85}>
-        {Array.from({ length: 6 }, (_, i) =>
+
+      {/* Glass tube, with a rounded bulb at the screen end and a bright rim. */}
+      <path d={`M${X0 - 40} ${TUBE_T} L${X_SCREEN - 6} ${TUBE_T} L${X_SCREEN - 6} ${TUBE_B} L${X0 - 40} ${TUBE_B} Z`} fill="url(#c2m-tube)" stroke="#9fd8f2" strokeOpacity={0.55} strokeWidth={1.6} />
+      <rect x={X0 - 36} y={TUBE_T + 3} width={X_SCREEN - X0 + 26} height={4} rx={2} fill="#fff" opacity={0.28} />
+
+      {/* Electron gun: heated cathode, Wehnelt cylinder and anode with a pinhole. */}
+      <rect x={X0 - 40} y={Y_MID - 26} width={44} height={52} rx={6} fill="url(#lab-metal-h)" stroke="#3a4c60" />
+      <rect x={X0 - 22} y={Y_MID - 7} width={14} height={14} rx={2} fill="#ff8a3d" style={{ filter: 'drop-shadow(0 0 6px #ff8a3d)' }} />
+      <rect x={X0 + 6} y={Y_MID - 40} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
+      <rect x={X0 + 6} y={Y_MID + 6} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
+      <text x={X0 - 18} y={Y_MID + 54} textAnchor="middle" fontSize={11} fill="#a9bbcf">{txt('gun', lang)}</text>
+      <text x={X0 - 18} y={Y_MID + 70} textAnchor="middle" fontSize={11} className="label-mono">{vAcc.toFixed(0)} V</text>
+
+      {/* Deflection plates inside the tube, with charges on the facing surfaces. */}
+      <rect x={X_PLATE0} y={Y_MID - 66} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />
+      <rect x={X_PLATE0} y={Y_MID + 56} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />
+      {Array.from({ length: 6 }, (_, i) => (
+        <g key={i}>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID - 50} fontSize={13} fill="#ff6b7d" fontWeight={800}>+</text>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID + 52} fontSize={14} fill="#5aa9ff" fontWeight={800}>−</text>
+        </g>
+      ))}
+      {Array.from({ length: 5 }, (_, i) => (
+        <line key={`e${i}`} x1={X_PLATE0 + 18 + i * 16} y1={Y_MID - 44} x2={X_PLATE0 + 18 + i * 16} y2={Y_MID + 44} stroke="#7dd3fc" strokeWidth={1} strokeDasharray="3 4" opacity={0.55} />
+      ))}
+      <text x={(X_PLATE0 + X_PLATE1) / 2} y={96} textAnchor="middle" fontSize={13} fill="#ffb3bd" fontWeight={600}>E = {(eField / 1000).toFixed(0)} kV/m ↓</text>
+
+      {/* Magnet field region: out-of-screen dots between the coils. */}
+      <g opacity={0.9}>
+        {Array.from({ length: 4 }, (_, i) =>
           Array.from({ length: 3 }, (_, j) => (
-            <circle key={`${i}-${j}`} cx={470 + i * 34} cy={200 + j * 40} r={7} fill="none" stroke="#9d8cff" strokeWidth={1.2} />
-          ))
-        )}
-        {Array.from({ length: 6 }, (_, i) =>
-          Array.from({ length: 3 }, (_, j) => (
-            <circle key={`d${i}-${j}`} cx={470 + i * 34} cy={200 + j * 40} r={1.8} fill="#9d8cff" />
+            <g key={`${i}-${j}`}>
+              <circle cx={MAG_X0 + 32 + i * 32} cy={Y_MID - 52 + j * 52} r={7} fill="none" stroke="#b6a8ff" strokeWidth={1.4} />
+              <circle cx={MAG_X0 + 32 + i * 32} cy={Y_MID - 52 + j * 52} r={2.2} fill="#b6a8ff" />
+            </g>
           ))
         )}
       </g>
-      <text x={555} y={176} textAnchor="middle" fontSize={10} fill="#9d8cff">B = {(bField * 1000).toFixed(2)} mT {txt('outOfScreen', lang)}</text>
-      <rect x={696} y={40} width={14} height={400} rx={3} fill="url(#lab-metal)" stroke="#5c7085" />
-      <text x={703} y={32} textAnchor="middle" fontSize={10} fill="#8497ad">{txt('screen', lang)}</text>
-      <line x1={120} y1={240} x2={700} y2={240} className="dim-line" />
+      <text x={(MAG_X0 + MAG_X1) / 2} y={96} textAnchor="middle" fontSize={13} fill="#b6a8ff" fontWeight={600}>B = {(bField * 1000).toFixed(2)} mT ⊙ {txt('outOfScreen', lang)}</text>
+
+      {/* Phosphor screen at the far end with its bloom where the beam lands. */}
+      <rect x={X_SCREEN - 6} y={TUBE_T} width={14} height={TUBE_B - TUBE_T} rx={3} fill="url(#c2m-phosphor)" stroke="#2a6a36" />
+      <circle cx={X_SCREEN + 1} cy={y2Clamped} r={22} fill="url(#c2m-screen-glow)" />
+      <circle cx={X_SCREEN + 1} cy={y2Clamped} r={5} fill="#f2ffd9" />
+      <line x1={X_SCREEN - 30} y1={Y_MID} x2={X_SCREEN + 22} y2={Y_MID} stroke="#fff" strokeOpacity={0.35} strokeDasharray="3 3" />
+      <text x={X_SCREEN + 1} y={TUBE_B + 22} textAnchor="middle" fontSize={12} fill="#a9bbcf">{txt('screen', lang)}</text>
       <path ref={beamRef} d="M120 240 L700 240" fill="none" stroke="#ffd257" strokeWidth={2.6} strokeLinecap="round" opacity={0.55} style={{ filter: 'drop-shadow(0 0 6px #ffd25788)' }} />
       {/* A stream of electrons, spaced along the live beam path and re-timed every frame from the true speed v. */}
       {Array.from({ length: ELECTRON_COUNT }, (_, i) => (
@@ -294,7 +353,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
           style={{ filter: 'drop-shadow(0 0 5px #6ee7ffaa)' }}
         />
       ))}
-      <text x={400} y={56} textAnchor="middle" fontSize={12.5} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={50} textAnchor="middle" fontSize={15} fill="#eaf1f8" fontWeight={600}>
         {balanced ? txt('balanced', lang) : txt('deflected', lang)}
       </text>
       {/* The magnet's field is set on the apparatus, beside the deflection region. */}
@@ -303,7 +362,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
         params={params}
         onChange={(key, value) => set(key, value)}
         x={400}
-        y={432}
+        y={436}
         radius={19}
         label={txt('magKnob', lang)}
       />
