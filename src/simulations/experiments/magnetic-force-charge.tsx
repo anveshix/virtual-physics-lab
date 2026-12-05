@@ -188,13 +188,25 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 440" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={30} y={50} width={740} height={300} rx={12} fill="#0b121c" stroke="#1c2a3a" />
+      <defs>
+        <radialGradient id="mfc-chamber" cx="50%" cy="50%" r="70%">
+          <stop offset="0%" stopColor="#13243a" />
+          <stop offset="100%" stopColor="#060b13" />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={0} width={800} height={440} fill="#0a1019" />
+      {/* Pole faces above and below the evacuated chamber, which is seen through a glass window. */}
+      <rect x={20} y={20} width={760} height={34} rx={6} fill="#27323f" stroke="#07090d" />
+      <rect x={20} y={346} width={760} height={34} rx={6} fill="#27323f" stroke="#07090d" />
+      <rect x={30} y={58} width={740} height={284} rx={14} fill="url(#mfc-chamber)" stroke="#9fb3c8" strokeOpacity={0.6} strokeWidth={3} />
+      <rect x={36} y={64} width={728} height={272} rx={10} fill="none" stroke="#fff" strokeOpacity={0.12} />
+      {[44, 756].flatMap((x) => [70, 330].map((y) => <circle key={`${x}${y}`} cx={x} cy={y} r={4} fill="url(#lab-metal-h)" stroke="#07090d" />))}
       {angle >= 89.5 ? (
         // Field into the page: a grid of ⊗ across the region.
         <g stroke="#7dd3fc" strokeWidth={1.4} fill="none" opacity={0.6}>
           {Array.from({ length: 5 }, (_, row) =>
             Array.from({ length: 11 }, (_, col) => (
-              <g key={`${row}-${col}`} transform={`translate(${130 + col * 54} ${100 + row * 42})`}>
+              <g key={`${row}-${col}`} transform={`translate(${130 + col * 54} ${108 + row * 46})`}>
                 <circle r={8} />
                 <path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" />
               </g>
@@ -205,19 +217,19 @@ function Stage({ params, set, control }: StageApi) {
         // Field along the axis of the helix: lines left to right.
         <g stroke="#7dd3fc" strokeWidth={1.4} opacity={0.55}>
           {Array.from({ length: 6 }, (_, i) => (
-            <line key={i} x1={60} y1={95 + i * 46} x2={740} y2={95 + i * 46} markerEnd="url(#lab-arrow-blue)" />
+            <line key={i} x1={60} y1={100 + i * 44} x2={740} y2={95 + i * 46} markerEnd="url(#ray-head-cool)" />
           ))}
         </g>
       )}
-      <text x={400} y={72} textAnchor="middle" fontSize={12} fontWeight={600} fill="#7dd3fc">
+      <text x={400} y={46} textAnchor="middle" style={{ fontSize: 14 }} fontWeight={600} fill="#e7f4ff">
         B = {b.toFixed(2)} T {angle >= 89.5 ? '(into the page)' : '(along the axis →)'}
       </text>
-      <path ref={pathRef} d={d} fill="none" stroke="#45d68b" strokeWidth={3} opacity={0.95} />
+      <path ref={pathRef} d={d} fill="none" stroke="#45d68b" strokeWidth={3.5} opacity={0.95} style={{ filter: 'drop-shadow(0 0 6px #45d68b)' }} />
       <circle ref={dotRef} cx={cx} cy={cy + sense * pxR} r={6} fill={sign < 0 ? '#ff7a90' : '#25d0ee'} stroke="#0b121c" strokeWidth={1.5} />
-      <text x={400} y={372} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={400} y={404} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">
         {p.label}, {sign < 0 ? 'negative' : 'positive'} · r = {(r * 100).toFixed(3)} cm · T = {formatQuantity(period, 's', 3)} · {angle >= 89.5 ? 'circular path' : `helix, pitch ${formatQuantity(v * Math.cos(degToRad(angle)) * period, 'm', 3)}`}
       </text>
-      <text x={400} y={400} textAnchor="middle" fontSize={11} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={426} textAnchor="middle" style={{ fontSize: 14 }} fill="#eaf1f8" fontWeight={600}>
         Lorentz force F = qvB sin θ = {formatQuantity(lorentzForce(p.q, v, b, angle), 'N', 3)}, always perpendicular to v
       </text>
       {/* The accelerator and the entry angle are set on the apparatus. */}
@@ -226,7 +238,7 @@ function Stage({ params, set, control }: StageApi) {
         params={params}
         onChange={(key, value) => set(key, value)}
         x={70}
-        y={300}
+        y={400}
         radius={18}
         label="Particle speed v — turn the accelerator"
       />
@@ -235,7 +247,7 @@ function Stage({ params, set, control }: StageApi) {
         params={params}
         onChange={(key, value) => set(key, value)}
         x={730}
-        y={300}
+        y={400}
         radius={18}
         label="Angle of entry to the field"
       />
