@@ -3,7 +3,6 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { BarMagnet } from '@/components/instruments/Instruments';
 import { useReducedMotion } from '@/hooks/useAnimation';
 import { lorentzForce, gyroradius } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
@@ -13,7 +12,6 @@ import { num, ro } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './magnetic-force-charge.meta';
-import { BenchBoard } from '@/components/instruments/BenchBoard';
 
 export { meta };
 
@@ -132,7 +130,7 @@ function Stage({ params, set, control }: StageApi) {
   const pathRef = useRef<SVGPathElement | null>(null);
   const dotRef = useRef<SVGCircleElement | null>(null);
 
-  const pxR = Math.min(Math.max(r * 1e5, 24), 150);
+  const pxR = Math.min(Math.max(r * 1e5, 48), 150);
   const pitchPx = angle >= 89.5 ? 0 : Math.min((v * Math.cos(degToRad(angle)) * period) * 1e5, 320);
   const cx = 400 - pitchPx / 2;
   const cy = 200;
@@ -141,7 +139,7 @@ function Stage({ params, set, control }: StageApi) {
   let d = '';
   for (let k = 0; k <= steps; k += 1) {
     const t = (k / steps) * Math.PI * 2;
-    const x = cx + (pitchPx * k) / steps + pxR * Math.sin(t) * 0.28;
+    const x = cx + (pitchPx * k) / steps + pxR * Math.sin(t) * (pitchPx === 0 ? 1 : 0.28);
     const y = cy + sense * pxR * Math.cos(t);
     d += `${k === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)} `;
   }
@@ -190,14 +188,31 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 440" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <BenchBoard x={30} y={50} width={740} height={300} rx={12} />
-      <BarMagnet x={60} y={80} width={120} height={38} rotate={-90} />
-      <BarMagnet x={620} y={80} width={120} height={38} rotate={90} />
-      {Array.from({ length: 5 }, (_, i) => (
-        <line key={i} x1={640} y1={130 + i * 42} x2={170} y2={130 + i * 42} stroke="#3f6f8a" strokeWidth={1.1} markerEnd="url(#lab-arrow)" opacity={0.4} />
-      ))}
-      <text x={400} y={72} textAnchor="middle" fontSize={10} fill="#5e93ad">B = {b.toFixed(2)} T, into the region shown</text>
-      <path ref={pathRef} d={d} fill="none" stroke="#45d68b" strokeWidth={2} opacity={0.85} />
+      <rect x={30} y={50} width={740} height={300} rx={12} fill="#0b121c" stroke="#1c2a3a" />
+      {angle >= 89.5 ? (
+        // Field into the page: a grid of ⊗ across the region.
+        <g stroke="#7dd3fc" strokeWidth={1.4} fill="none" opacity={0.6}>
+          {Array.from({ length: 5 }, (_, row) =>
+            Array.from({ length: 11 }, (_, col) => (
+              <g key={`${row}-${col}`} transform={`translate(${130 + col * 54} ${100 + row * 42})`}>
+                <circle r={8} />
+                <path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" />
+              </g>
+            ))
+          )}
+        </g>
+      ) : (
+        // Field along the axis of the helix: lines left to right.
+        <g stroke="#7dd3fc" strokeWidth={1.4} opacity={0.55}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <line key={i} x1={60} y1={95 + i * 46} x2={740} y2={95 + i * 46} markerEnd="url(#lab-arrow-blue)" />
+          ))}
+        </g>
+      )}
+      <text x={400} y={72} textAnchor="middle" fontSize={12} fontWeight={600} fill="#7dd3fc">
+        B = {b.toFixed(2)} T {angle >= 89.5 ? '(into the page)' : '(along the axis →)'}
+      </text>
+      <path ref={pathRef} d={d} fill="none" stroke="#45d68b" strokeWidth={3} opacity={0.95} />
       <circle ref={dotRef} cx={cx} cy={cy + sense * pxR} r={6} fill={sign < 0 ? '#ff7a90' : '#25d0ee'} stroke="#0b121c" strokeWidth={1.5} />
       <text x={400} y={372} textAnchor="middle" fontSize={10.5} fill="#5e7189">
         {p.label}, {sign < 0 ? 'negative' : 'positive'} · r = {(r * 100).toFixed(3)} cm · T = {formatQuantity(period, 's', 3)} · {angle >= 89.5 ? 'circular path' : `helix, pitch ${formatQuantity(v * Math.cos(degToRad(angle)) * period, 'm', 3)}`}

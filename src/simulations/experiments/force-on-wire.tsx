@@ -2,7 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { BarMagnet, BatteryCell, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Switch } from '@/components/instruments/Instruments';
 import { forceOnWire } from '@/physics-engine/magnetism';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { degToRad } from '@/physics-engine/units';
@@ -11,7 +11,6 @@ import { num, ro } from './_shared';
 import { StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './force-on-wire.meta';
-import { BenchBoard } from '@/components/instruments/BenchBoard';
 
 export { meta };
 
@@ -107,52 +106,69 @@ function Stage({ params, set, control }: StageApi) {
   const angle = num(params, 'angle', 90);
   const reverse = Boolean(params.reverse);
   const force = forceOnWire(b, current, length, angle);
-  const wireLen = length * 620;
+  const half = Math.min(length * 100 * 4, 125); // 8 px per cm of wire, kept inside the panel
   const rad = degToRad(angle);
-  const dx = (wireLen / 2) * Math.cos(rad);
-  const dy = (wireLen / 2) * Math.sin(rad) * 0.35;
-  const arrow = Math.min(force * 260, 90);
+  const dx = half * Math.cos(rad);
+  const dy = half * Math.sin(rad);
+  const arrow = 45 + Math.min(force * 260, 60);
   const dir = reverse ? -1 : 1;
+  const cx = 400;
+  const cy = 200;
+  const green = reverse ? '#ff7a90' : '#45d68b';
 
   return (
     <svg viewBox="0 0 800 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <BenchBoard x={120} y={80} width={560} height={240} rx={10} />
-      <BarMagnet x={78} y={130} width={160} height={44} rotate={-90} />
-      <BarMagnet x={638} y={130} width={160} height={44} rotate={90} />
+      <rect x={120} y={60} width={560} height={280} rx={10} fill="#0b121c" stroke="#1c2a3a" />
+      {/* Poles of the magnet: the field runs from N to S across the gap. */}
+      <rect x={50} y={90} width={70} height={220} rx={6} fill="#ff6b7d" opacity={0.9} />
+      <rect x={680} y={90} width={70} height={220} rx={6} fill="#5aa9ff" opacity={0.9} />
+      <text x={85} y={208} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff">N</text>
+      <text x={715} y={208} textAnchor="middle" fontSize={34} fontWeight={700} fill="#fff">S</text>
       {Array.from({ length: 7 }, (_, i) => (
-        <line key={i} x1={690 - i * 2} y1={110 + i * 30} x2={620 - i * 2} y2={110 + i * 30} stroke="#3f6f8a" strokeWidth={1.2} markerEnd="url(#lab-arrow)" opacity={0.55} />
+        <line key={i} x1={128} y1={92 + i * 36} x2={672} y2={92 + i * 36} stroke="#7dd3fc" strokeWidth={1.5} markerEnd="url(#lab-arrow-blue)" opacity={0.5} />
       ))}
-      <text x={400} y={104} textAnchor="middle" fontSize={10} fill="#5e93ad">magnetic field B = {b.toFixed(2)} T (N → S)</text>
-      <line x1={400 - dx} y1={200 - dy} x2={400 + dx} y2={200 + dy} stroke="#ffc65c" strokeWidth={5} strokeLinecap="round" />
-      <line x1={400 - dx} y1={200 - dy} x2={140} y2={120} stroke="#6f8296" strokeWidth={2} />
-      <line x1={400 + dx} y1={200 + dy} x2={660} y2={120} stroke="#6f8296" strokeWidth={2} />
+      {/* Key: the three vectors Fleming's left-hand rule relates. */}
+      <g fontSize={12} fontWeight={600}>
+        <text x={140} y={84} fill="#7dd3fc">B  (N → S)  {b.toFixed(2)} T</text>
+        <text x={330} y={84} fill={green}>I  {(reverse ? -current : current).toFixed(1)} A</text>
+        <text x={430} y={84} fill="#ff7a90">F  ⟂ to both</text>
+        <text x={560} y={84} fill="#cfdcea">θ = {angle.toFixed(0)}° · L = {(length * 100).toFixed(0)} cm</text>
+      </g>
+      {/* The wire, with leads down to the supply. */}
+      <line x1={cx - dx} y1={cy - dy} x2={300} y2={345} stroke="#6f8296" strokeWidth={1.6} />
+      <line x1={cx + dx} y1={cy + dy} x2={500} y2={345} stroke="#6f8296" strokeWidth={1.6} />
+      <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#ffc65c" strokeWidth={7} strokeLinecap="round" />
+      <circle cx={cx - dx} cy={cy - dy} r={5} fill="#cfdcea" />
+      <circle cx={cx + dx} cy={cy + dy} r={5} fill="#cfdcea" />
       {current > 0 ? (
         <g>
-          <line x1={400 - dx * 0.6} y1={200 - dy * 0.6} x2={400 + dx * 0.6} y2={200 + dy * 0.6} stroke={reverse ? '#ff7a90' : '#45d68b'} strokeWidth={2} strokeDasharray="6 5" markerEnd="url(#lab-arrow)" />
-          <text x={400 + dx * 0.7} y={200 + dy * 0.7 - 10} fontSize={11} fill={reverse ? '#ff7a90' : '#45d68b'}>
-            I = {(reverse ? -current : current).toFixed(1)} A
-          </text>
+          <line
+            x1={reverse ? cx + dx * 0.7 : cx - dx * 0.7} y1={reverse ? cy + dy * 0.7 : cy - dy * 0.7}
+            x2={reverse ? cx - dx * 0.7 : cx + dx * 0.7} y2={reverse ? cy - dy * 0.7 : cy + dy * 0.7}
+            stroke={green} strokeWidth={2.4} strokeDasharray="7 5" markerEnd="url(#lab-arrow)"
+          />
         </g>
       ) : null}
       {force > 1e-9 ? (
-        <g transform={`translate(400 200)`}>
-          <line x1={0} y1={0} x2={0} y2={dir * arrow} stroke="#ff7a90" strokeWidth={3.4} markerEnd="url(#lab-arrow)" />
-          <text x={10} y={dir * arrow} fontSize={11} fill="#ff7a90" fontFamily="ui-monospace, monospace">
-            F = {formatQuantity(force, 'N', 3)}
+        <g transform={`translate(${cx} ${cy})`}>
+          {/* Out of (or into) the page, drawn obliquely as in a textbook figure. */}
+          <line x1={0} y1={0} x2={-0.7 * dir * arrow} y2={0.7 * dir * arrow} stroke="#ff7a90" strokeWidth={4} markerEnd="url(#lab-arrow)" />
+          <text x={-0.7 * dir * arrow + (dir > 0 ? -10 : 10)} y={0.7 * dir * arrow + (dir > 0 ? 18 : -8)} textAnchor={dir > 0 ? 'end' : 'start'} stroke="#0b121c" strokeWidth={3} paintOrder="stroke" fontSize={13} fontWeight={600} fill="#ff97a4" fontFamily="ui-monospace, monospace">
+            F = {formatQuantity(force, 'N', 3)} {dir > 0 ? '(out of page)' : '(into page)'}
           </text>
         </g>
       ) : (
-        <text x={400} y={260} textAnchor="middle" fontSize={11} fill="#8497ad">no force — wire parallel to the field</text>
+        <text x={cx} y={260} textAnchor="middle" fontSize={13} fill="#9fb3c8">no force — wire parallel to the field</text>
       )}
-      <g transform="translate(400 380)">
-        <BatteryCell x={-200} y={0} emf={current} live={current > 0} />
-        <Switch x={-60} y={0} closed={current > 0} live={current > 0} label="K" />
-        <text x={40} y={5} fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-          θ = {angle.toFixed(0)}° · L = {(length * 100).toFixed(0)} cm
-        </text>
+      <g transform="translate(0 395)">
+        <polyline points="300,-50 300,0 320,0" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />
+        <BatteryCell x={350} y={0} emf={current} live={current > 0} />
+        <line x1={380} y1={0} x2={444} y2={0} className={current > 0 ? 'lead lead-live' : 'lead'} />
+        <Switch x={470} y={0} closed={current > 0} live={current > 0} label="K" />
+        <polyline points="496,0 500,0 500,-50" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />
       </g>
-      <text x={400} y={462} textAnchor="middle" fontSize={10.5} fill="#5e7189">
+      <text x={400} y={452} textAnchor="middle" fontSize={11} fill="#8fa3b8">
         Fleming’s left-hand rule · F = BIL sin θ
       </text>
       {/* The commutator switch that reverses the current through the wire. */}
@@ -160,8 +176,8 @@ function Stage({ params, set, control }: StageApi) {
         spec={control('reverse', 'toggle')} states={{ on: 'REVERSED', off: 'NORMAL' }}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={400}
-        y={418}
+        x={640}
+        y={395}
         label="Reverse the current"
       />
         </svg>
