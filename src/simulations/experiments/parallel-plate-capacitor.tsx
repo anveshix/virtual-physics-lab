@@ -151,45 +151,65 @@ function Stage({ params, set, control }: StageApi) {
   const connected = Boolean(params.connected ?? true);
   const r = parallelPlateCapacitor({ area: areaCm2 * 1e-4, separation: sepMm / 1000, kappa, voltage });
 
-  const plateW = 60 + (areaCm2 / 2000) * 220;
-  const gap = 26 + (sepMm / 20) * 150;
+  // Plates stand upright, facing each other: area sets their height, separation the gap.
+  const plateH = 120 + (areaCm2 / 2000) * 160;
+  const gap = 36 + (sepMm / 20) * 200;
   const cx = 400;
-  const cy = 236;
-  const charges = Math.min(Math.round((r.charge * 1e9) / 0.6) + 3, 16);
+  const cy = 246;
+  const top = cy - plateH / 2;
+  const bot = cy + plateH / 2;
+  const xl = cx - gap / 2; // inner face of the + plate
+  const xr = cx + gap / 2; // inner face of the − plate
+  const T = 12; // plate thickness
+  const batteryY = 420;
+  const nCharge = Math.min(Math.round((r.charge * 1e9) / 0.6) + 3, 14);
+  const nLines = 7;
+  const lineY = (i: number) => top + 14 + (i * (plateH - 28)) / (nLines - 1);
+  const chargeY = (i: number) => top + 12 + (i * (plateH - 24)) / Math.max(nCharge - 1, 1);
+  const fringe = Math.min(34, 10 + gap * 0.18);
 
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <line x1={cx} y1={cy - gap / 2 - 12} x2={cx} y2={cy - gap / 2 - 92} className="lead lead-live" />
-      <line x1={cx} y1={cy + gap / 2 + 12} x2={cx} y2={cy + gap / 2 + 92} className="lead lead-live" />
-      <BatteryCell x={cx} y={cy + gap / 2 + 132} emf={voltage} live />
+      {/* Circuit: + plate to the battery's + terminal, − plate to its − terminal. */}
+      <polyline points={`${xl - T / 2},${bot} ${xl - T / 2},${batteryY} ${cx - 30},${batteryY}`} fill="none" className="lead lead-live" />
+      <polyline points={`${xr + T / 2},${bot} ${xr + T / 2},${batteryY} ${cx + 30},${batteryY}`} fill="none" className="lead lead-live" />
+      <BatteryCell x={cx} y={batteryY} emf={voltage} live />
       {kappa > 1.001 ? (
-        <rect x={cx - plateW / 2} y={cy - gap / 2 + 3} width={plateW} height={gap - 6} fill="#25d0ee" opacity={0.09} stroke="#25d0ee" strokeOpacity={0.35} />
+        <rect x={xl} y={top} width={gap} height={plateH} fill="#25d0ee" opacity={0.1 + Math.min(kappa, 20) * 0.006} stroke="#25d0ee" strokeOpacity={0.4} strokeDasharray="4 3" />
       ) : null}
-      <rect x={cx - plateW / 2} y={cy - gap / 2 - 12} width={plateW} height={12} rx={2} fill="url(#lab-plate)" stroke="#5c7085" />
-      <rect x={cx - plateW / 2} y={cy + gap / 2} width={plateW} height={12} rx={2} fill="url(#lab-plate)" stroke="#5c7085" />
-      {Array.from({ length: charges }, (_, i) => {
-        const x = cx - plateW / 2 + 10 + (i * (plateW - 20)) / Math.max(charges - 1, 1);
+      {/* Field between the plates, bowing outwards at the edges (fringing). */}
+      {Array.from({ length: nLines }, (_, i) => (
+        <line key={i} x1={xl + 14} y1={lineY(i)} x2={xr - 14} y2={lineY(i)} stroke="#7dd3fc" strokeWidth={1.3} markerEnd="url(#lab-arrow-blue)" opacity={0.65} />
+      ))}
+      {[top, bot].map((y, k) => {
+        const dir = k === 0 ? -1 : 1;
         return (
-          <g key={i}>
-            <text x={x} y={cy - gap / 2 - 18} textAnchor="middle" fontSize={12} fill="#ff6b7d" fontWeight={700}>+</text>
-            <text x={x} y={cy + gap / 2 + 28} textAnchor="middle" fontSize={13} fill="#5aa9ff" fontWeight={700}>−</text>
-          </g>
+          <path key={k} d={`M${xl + 8} ${y + dir * 2} Q${cx} ${y + dir * fringe * 2} ${xr - 12} ${y + dir * 2}`} fill="none" stroke="#7dd3fc" strokeWidth={1} strokeDasharray="3 3" opacity={0.4} markerEnd="url(#lab-arrow-blue)" />
         );
       })}
-      {Array.from({ length: 5 }, (_, i) => {
-        const x = cx - plateW / 3 + (i * (plateW * 2)) / 6;
-        return (
-          <line key={i} x1={x} y1={cy - gap / 2 + 6} x2={x} y2={cy + gap / 2 - 6} stroke="#7dd3fc" strokeWidth={1.2} markerEnd="url(#lab-arrow-blue)" opacity={0.6} />
-        );
-      })}
-      <line x1={cx - plateW / 2 - 60} y1={cy - gap / 2 - 6} x2={cx - plateW / 2 - 20} y2={cy - gap / 2 - 6} className="dim-line" />
-      <line x1={cx - plateW / 2 - 60} y1={cy + gap / 2 + 6} x2={cx - plateW / 2 - 20} y2={cy + gap / 2 + 6} className="dim-line" />
-      <line x1={cx - plateW / 2 - 40} y1={cy - gap / 2 - 6} x2={cx - plateW / 2 - 40} y2={cy + gap / 2 + 6} className="dim-line" />
-      <text x={cx - plateW / 2 - 46} y={cy + 4} textAnchor="end" fontSize={10} className="measure-text">
+      <rect x={xl - T} y={top} width={T} height={plateH} rx={2} fill="url(#lab-plate)" stroke="#ff6b7d" strokeOpacity={0.7} />
+      <rect x={xr} y={top} width={T} height={plateH} rx={2} fill="url(#lab-plate)" stroke="#5aa9ff" strokeOpacity={0.7} />
+      {Array.from({ length: nCharge }, (_, i) => (
+        <g key={i}>
+          <text x={xl + 8} y={chargeY(i) + 5} textAnchor="middle" fontSize={15} fill="#ff6b7d" fontWeight={700}>+</text>
+          <text x={xr - 8} y={chargeY(i) + 5} textAnchor="middle" fontSize={16} fill="#5aa9ff" fontWeight={700}>−</text>
+        </g>
+      ))}
+      <text x={xl - T - 10} y={cy} textAnchor="end" fontSize={11} fill="#ff97a4">+Q</text>
+      <text x={xr + T + 10} y={cy} fontSize={11} fill="#8fc0ff">−Q</text>
+      {/* Separation d, measured between the inner faces. */}
+      <line x1={xl} y1={top - 22} x2={xr} y2={top - 22} className="dim-line" />
+      <line x1={xl} y1={top - 28} x2={xl} y2={top - 16} className="dim-line" />
+      <line x1={xr} y1={top - 28} x2={xr} y2={top - 16} className="dim-line" />
+      <text x={cx} y={top - 32} textAnchor="middle" fontSize={10} className="measure-text">
         d = {sepMm.toFixed(1)} mm
       </text>
-      <text x={cx + plateW / 2 + 12} y={cy - gap / 2 + 4} fontSize={10} className="measure-text">
+      {/* Area A, shown as the plate height. */}
+      <line x1={xr + T + 56} y1={top} x2={xr + T + 56} y2={bot} className="dim-line" />
+      <line x1={xr + T + 50} y1={top} x2={xr + T + 62} y2={top} className="dim-line" />
+      <line x1={xr + T + 50} y1={bot} x2={xr + T + 62} y2={bot} className="dim-line" />
+      <text x={xr + T + 68} y={cy + 4} fontSize={10} className="measure-text">
         A = {areaCm2} cm²
       </text>
       <text x={400} y={54} textAnchor="middle" fontSize={13} fill="#eaf1f8" fontWeight={600}>
@@ -201,7 +221,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={400} y={446} textAnchor="middle" fontSize={10} fill="#5e7189">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
-      <text x={cx} y={cy + 4} textAnchor="middle" fontSize={10} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={cx} y={466} textAnchor="middle" fontSize={10} fill="#5e7189" fontFamily="ui-monospace, monospace">
         ε₀ = {formatNumber(CONSTANTS.EPSILON_0, 4)} F/m
       </text>
       {/* The plate separation dial and the battery link sit with the capacitor. */}
