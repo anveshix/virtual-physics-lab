@@ -8,13 +8,26 @@ import { CONSTANTS } from '@/physics-engine/constants';
 import { coulombForce, potentialEnergyPair, electricFieldPointCharge } from '@/physics-engine/electrostatics';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
 import { formatQuantity, spokenQuantity, quantityParts } from '@/utils/format';
-import { col, num, ro, bool, singleSeriesGraph } from './_shared';
+import { col, num, ro, bool, str, singleSeriesGraph } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 import { makeFieldScene } from '@/lab/scenes/field';
 
 import { meta } from './coulombs-law.meta';
 
 export { meta };
+
+/** Dielectric media offered in the drop-down, with relative permittivity κ (room temperature). */
+const MEDIA = [
+  { value: 'vacuum', label: 'Vacuum', kappa: 1 },
+  { value: 'oil', label: 'Mineral oil', kappa: 2.3 },
+  { value: 'glass', label: 'Glass', kappa: 6 },
+  { value: 'ethanol', label: 'Ethanol', kappa: 24.3 },
+  { value: 'water', label: 'Water', kappa: 80 }
+] as const;
+
+const mediumOf = (params: ParamValues) =>
+  MEDIA.find((m) => m.value === str(params, 'medium', 'vacuum')) ?? MEDIA[0];
+const kappaOf = (params: ParamValues): number => mediumOf(params).kappa;
 
 const definition: ExperimentDefinition = {
   id: meta.id,
@@ -70,21 +83,16 @@ const definition: ExperimentDefinition = {
       stage: { x: 34, y: 86, length: 30 }
     },
     {
-      kind: 'slider',
-      key: 'kappa',
-      label: 'Medium permittivity',
-      symbol: '\\kappa',
-      unit: '×ε₀',
-      min: 1,
-      max: 80,
-      step: 0.5,
-      initial: 1,
-      hint: '1 = vacuum · 80 ≈ water'
+      kind: 'select',
+      key: 'medium',
+      label: 'Medium',
+      initial: 'vacuum',
+      options: MEDIA.map((m) => ({ value: m.value, label: `${m.label} (κ = ${m.kappa})` }))
     },
     { kind: 'toggle', key: 'showField', label: 'Show field lines of q₁', initial: true },
     { kind: 'toggle', key: 'showVectors', label: 'Show force vectors', initial: true }
   ],
-  defaults: { q1: 4, q2: 4, r: 30, kappa: 1, showField: true, showVectors: true }
+  defaults: { q1: 4, q2: 4, r: 30, medium: 'vacuum', showField: true, showVectors: true }
 };
 
 const education: EducationPack = {
@@ -109,12 +117,12 @@ const education: EducationPack = {
     { symbol: 'E', name: 'Electric field', unit: 'N C⁻¹', note: 'Equivalent to V m⁻¹' }
   ],
   procedure: [
-    'Set both charges to +4 μC and leave the medium as vacuum (κ = 1).',
+    'Set both charges to +4 μC and leave the medium as Vacuum (κ = 1).',
     'Set the separation to 20 cm, note the force and press Record reading.',
     'Repeat at 30, 40, 60 and 80 cm, recording each trial.',
     'Check that F₁/F₂ equals (r₂/r₁)² for consecutive trials — the table computes the ratio.',
     'Reverse the sign of q₂ and confirm that the force turns negative and the arrows point inwards.',
-    'Raise κ to 80 and confirm the force falls by the same factor while the direction is unchanged.'
+    'Choose Water (κ = 80) from the Medium list, then try Glass, Ethanol and Mineral oil, and confirm the force falls by the same factor while the direction is unchanged.'
   ],
   precautions: [
     'The point-charge approximation holds only when the separation is much larger than the size of the charged bodies.',
@@ -129,7 +137,7 @@ const education: EducationPack = {
   ],
   tips: [
     'Keep q₁ = q₂ and sweep r for the cleanest view of the inverse-square law on the graph.',
-    'Try κ = 80 to model water and watch the force fall by two orders of magnitude.'
+    'Pick Water (κ = 80) to model water and watch the force fall by two orders of magnitude.'
   ],
   viva: [
     {
@@ -163,7 +171,7 @@ function compute(params: ParamValues): ModelOutput {
   const q1uC = num(params, 'q1', 4);
   const q2uC = num(params, 'q2', 4);
   const rCm = num(params, 'r', 30);
-  const kappa = num(params, 'kappa', 1);
+  const kappa = kappaOf(params);
 
   const q1 = q1uC * 1e-6;
   const q2 = q2uC * 1e-6;
@@ -181,7 +189,7 @@ function compute(params: ParamValues): ModelOutput {
     validateRange('q1', 'Charge q₁', q1uC, -10, 10),
     validateRange('q2', 'Charge q₂', q2uC, -10, 10),
     validateRange('r', 'Separation', rCm, 2, 100),
-    validateRange('kappa', 'Relative permittivity', kappa, 1, 80)
+    validateRange('medium', 'Relative permittivity', kappa, 1, 80)
   );
   if (rCm < 5 && (Math.abs(q1uC) > 5 || Math.abs(q2uC) > 5)) {
     issues.push({
@@ -218,8 +226,8 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: rM, y: mag },
       markers: mag > 0 ? [{ x: rM, y: mag, label: `${formatQuantity(mag, 'N', 3)}`, color: '#ffc65c' }] : []
     }),
-    description: `Two point charges, ${q1uC.toFixed(1)} microcoulomb and ${q2uC.toFixed(1)} microcoulomb, separated by ${rCm.toFixed(1)} centimetres in a medium of relative permittivity ${kappa.toFixed(1)}. The force between them is ${spokenQuantity(mag, 'newton', 3)} and is ${force < 0 ? 'attractive' : 'repulsive'}.`,
-    result: `With q₁ = ${q1uC.toFixed(1)} μC, q₂ = ${q2uC.toFixed(1)} μC and r = ${rCm.toFixed(1)} cm in a medium of κ = ${kappa.toFixed(1)}, the electrostatic force is ${formatQuantity(mag, 'N', 3)} and is ${force < 0 ? 'attractive' : force > 0 ? 'repulsive' : 'zero'}. The potential energy of the pair is ${formatQuantity(energy, 'J', 3)}.`
+    description: `Two point charges, ${q1uC.toFixed(1)} microcoulomb and ${q2uC.toFixed(1)} microcoulomb, separated by ${rCm.toFixed(1)} centimetres in ${mediumOf(params).label.toLowerCase()} (relative permittivity ${kappa.toFixed(1)}). The force between them is ${spokenQuantity(mag, 'newton', 3)} and is ${force < 0 ? 'attractive' : 'repulsive'}.`,
+    result: `With q₁ = ${q1uC.toFixed(1)} μC, q₂ = ${q2uC.toFixed(1)} μC and r = ${rCm.toFixed(1)} cm in ${mediumOf(params).label.toLowerCase()} (κ = ${kappa.toFixed(1)}), the electrostatic force is ${formatQuantity(mag, 'N', 3)} and is ${force < 0 ? 'attractive' : force > 0 ? 'repulsive' : 'zero'}. The potential energy of the pair is ${formatQuantity(energy, 'J', 3)}.`
   };
 }
 
@@ -255,7 +263,7 @@ function Stage({ params, set, control }: StageApi) {
   const q1uC = num(params, 'q1', 4);
   const q2uC = num(params, 'q2', 4);
   const rCm = num(params, 'r', 30);
-  const kappa = num(params, 'kappa', 1);
+  const kappa = kappaOf(params);
   const showVectors = bool(params, 'showVectors', true);
 
   const q1 = q1uC * 1e-6;
@@ -334,7 +342,7 @@ function Stage({ params, set, control }: StageApi) {
           : 'Repulsion — like charges'}
       </text>
       <text x={400} y={84} textAnchor="middle" fontSize={11} fill="#8497ad" fontFamily="ui-monospace, monospace">
-        κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
+        {mediumOf(params).label} · κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
       </text>
       {/* The separation is set by dragging q₂ itself: the handle sits under it. */}
       <DragX
@@ -399,7 +407,7 @@ const scene = makeFieldScene({
         { x: g.x2, y: g.y, q: num(params, 'q2', 4) * 1e-6 }
       ],
       pxPerMetre: g.pxPerMetre,
-      kappa: num(params, 'kappa', 1),
+      kappa: kappaOf(params),
       bounds: { x: 30, y: 70, w: W - 60, h: 300 }
     };
   }
@@ -416,7 +424,7 @@ export default function CoulombsLawExperiment() {
       viewportOverlay={(params) => {
         const q1 = num(params, 'q1', 4) * 1e-6;
         const q2 = num(params, 'q2', 4) * 1e-6;
-        const f = coulombForce(q1, q2, num(params, 'r', 30) / 100) / num(params, 'kappa', 1);
+        const f = coulombForce(q1, q2, num(params, 'r', 30) / 100) / kappaOf(params);
         return (
           <>
             <ViewPill label="F" {...quantityParts(Math.abs(f), 'N', 3)} />
@@ -428,7 +436,7 @@ export default function CoulombsLawExperiment() {
         const q1 = num(p, 'q1', 4) * 1e-6;
         const q2 = num(p, 'q2', 4) * 1e-6;
         const rM = num(p, 'r', 30) / 100;
-        const kappa = num(p, 'kappa', 1);
+        const kappa = kappaOf(p);
         const force = coulombForce(q1, q2, rM) / kappa;
         const ks = rows
           .map((row) => {
