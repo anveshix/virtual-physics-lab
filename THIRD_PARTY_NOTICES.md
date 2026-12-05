@@ -1,6 +1,6 @@
 # Third-party notices
 
-The lab uses the third-party code and fonts below. The code is MIT-licensed (ogl is public domain under the Unlicense); the fonts use the SIL Open Font License 1.1. The project's own code has no licence yet (see README → *License*).
+The lab uses the third-party code and fonts below. The code is MIT-licensed, except ogl (public domain under the Unlicense) and simple-statistics (ISC, used only in tests); the Karpathy guideline text is declared MIT by its author without a separate licence file. The fonts use the SIL Open Font License 1.1. The project's own code has no licence yet (see README → *License*).
 
 | Component | Version | How it is used | Copyright |
 |---|---|---|---|
@@ -10,8 +10,20 @@ The lab uses the third-party code and fonts below. The code is MIT-licensed (ogl
 | anime.js (animejs) | 4.5.0 (`package-lock.json`) | Bundled into both builds; page reveal animations (`src/lab/fx/motion.ts`) | © 2025 Julian Garnier |
 | ogl | 1.0.11 (`package-lock.json`) | Bundled into both builds; WebGL background and home-page field hero (`src/lab/fx/AuroraBackdrop.tsx`, `FieldHero.tsx`). Unlicense (public domain) — listed for completeness | Nathan Gordon and contributors |
 | Inter, Space Grotesk, JetBrains Mono (via `@fontsource-variable/*`) | 5.3.0 packages | Latin, Latin-extended and Greek subsets (`src/styles/fonts.css`): served as files by the Vite build, embedded as base64 in the portable file | © 2016 The Inter Project Authors; © 2020 The Space Grotesk Project Authors; © 2020 The JetBrains Mono Project Authors |
+| andrej-karpathy-skills (multica-ai, author forrestchang) | commit `2c60614` | **Text copied unchanged, not shipped**: the coding guidelines in `CLAUDE.md` and `.claude/skills/karpathy-guidelines/SKILL.md`. Declared MIT in its README, `plugin.json` and `SKILL.md`; the repository has no separate licence file | © forrestchang |
+| simple-statistics | 8.0.0 (`package-lock.json`, devDependency) | **Tests only, not shipped**: reference answers that check the notebook's least-squares fit (`src/physics-engine/physics.test.ts`) | © 2014 Tom MacWright |
 
 The `portable/` build also embeds licence headers from its bundled code (for example `@license MIT`); those headers stay in the file.
+
+## Ideas acknowledged
+
+These projects shaped features of the lab. **No code was copied from them**: their ideas were reimplemented from scratch (for the GPL projects this is required, as this repository is not GPL-licensed). They are credited in the app on the About page (`src/data/credits.ts`).
+
+| Project | Licence | What the lab took |
+|---|---|---|
+| [PhET *Least-Squares Regression*](https://github.com/phetsims/least-squares-regression), University of Colorado Boulder | GPL-3.0 | Plot your own data with a best-fit line and its goodness of fit: the notebook graph (`src/components/lab-notebook/NotebookGraph.tsx`) |
+| [Concord Consortium *Lab*](https://github.com/concord-consortium/lab) | MIT | Graph recorded readings with axes the student chooses |
+| [CircuitJS](https://github.com/pfalstad/circuitjs1), Paul Falstad | GPL-2.0 | Leads coloured by node potential and moving current dots (`src/components/bench/CircuitBench.tsx`, `Wire.tsx`) |
 
 ---
 
@@ -199,3 +211,20 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+### simple-statistics (tests only)
+ISC License
+
+Copyright (c) 2014, Tom MacWright
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.

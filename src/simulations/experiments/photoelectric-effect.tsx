@@ -6,6 +6,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { MeterFace } from '@/components/instruments/Instruments';
 import { photoelectricEffect } from '@/physics-engine/quantum';
 import { CONSTANTS, HC_EV_NM } from '@/physics-engine/constants';
+import { linearFit } from '@/physics-engine/numerical';
 import { wavelengthToRgb } from '@/physics-engine/optics';
 import { formatQuantity } from '@/utils/format';
 import { col, num, ro, singleSeriesGraph } from './_shared';
@@ -242,6 +243,7 @@ export default function PhotoelectricEffectExperiment() {
         const r = photoelectricEffect({ frequency: freq, workFunctionEv: phi, intensity: num(p, 'intensity', 5), stoppingVoltage: 0 });
         return {
           title: 'Observation table — stopping potential against frequency',
+          graph: { x: 'f', y: 'v0', slope: 'h/e' },
           columns: [
             col('l', 'λ', 'nm', 0),
             col('f', 'ν', '×10¹⁴ Hz', 3),
@@ -249,8 +251,20 @@ export default function PhotoelectricEffectExperiment() {
             col('v0', 'V₀', 'V', 3),
             col('ke', 'K max', 'eV', 3)
           ],
-          capture: () => ({ l: lambdaNm, f: freq / 1e14, ep: r.photonEnergyEv, v0: r.stoppingPotential, ke: r.maxKineticEnergyEv }),
-          comparison: { label: 'h from the slope (h/e × e)', unit: '×10⁻³⁴ J s', experimental: CONSTANTS.H_PLANCK / 1e-34, theoretical: CONSTANTS.H_PLANCK / 1e-34, precision: 3 },
+          // Below threshold nothing is emitted, so there is no stopping potential to
+          // read: a dash, not a zero that would drag the V₀–ν line off h/e.
+          capture: () => ({ l: lambdaNm, f: freq / 1e14, ep: r.photonEnergyEv, v0: r.emits ? r.stoppingPotential : '—', ke: r.emits ? r.maxKineticEnergyEv : '—' }),
+          comparison: {
+            label: 'h from the slope (h/e × e)', unit: '×10⁻³⁴ J s', experimental: Number.NaN, theoretical: CONSTANTS.H_PLANCK / 1e-34, precision: 3,
+            // The slope of the student's V₀–ν line (V per 10¹⁴ Hz) times e.
+            // Rows below threshold hold "—" and are left out.
+            fromRows: (rows) => {
+              const pts = rows
+                .map((r) => ({ x: Number(r.f), y: Number(r.v0) }))
+                .filter((q) => Number.isFinite(q.x) && Number.isFinite(q.y));
+              return (linearFit(pts).slope * CONSTANTS.E_CHARGE) / 1e14 / 1e-34;
+            }
+          },
           extraFoot: [{ label: 'hc', value: `${(HC_EV_NM).toFixed(1)} eV·nm — use hν = hc/λ` }],
           captureHint: 'Change the wavelength, then record the stopping potential.'
         };

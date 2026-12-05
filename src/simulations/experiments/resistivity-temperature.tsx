@@ -3,16 +3,18 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
-import { BatteryCell, MeterFace, Resistor } from '@/components/instruments/Instruments';
+import { BatteryCell, MeterFace, Resistor, Lead } from '@/components/instruments/Instruments';
+import { PotentialKey } from '@/components/instruments/potential';
 import { loopCurrent, resistanceAtTemperature } from '@/physics-engine/circuits';
 import { CONSTANTS } from '@/physics-engine/constants';
 import { celsiusToKelvin } from '@/physics-engine/units';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
 import { spokenQuantity } from '@/utils/format';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistivity-temperature.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -184,6 +186,7 @@ function compute(params: ParamValues): ModelOutput {
 function Stage({ params, set, control }: StageApi) {
   const m = model(params);
   const hot = Math.max(0, Math.min(1, (m.tempC - 20) / 180));
+  const live = m.current > 1e-4;
   const bathColour = `rgb(${Math.round(40 + hot * 190)}, ${Math.round(70 - hot * 20)}, ${Math.round(120 - hot * 70)})`;
 
   return (
@@ -198,9 +201,18 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={300} y={250} width={220} height={130} rx={6} fill="#0b1119" stroke="#3a5069" strokeWidth={1.4} />
       <rect x={306} y={262} width={208} height={112} rx={4} fill={bathColour} opacity={0.45} />
       <g transform="translate(410 316)">
-        <Resistor value={`${m.resistance.toFixed(2)} Ω`} label={m.sample.label} live={m.current > 1e-4} />
+        <Resistor value={`${m.resistance.toFixed(2)} Ω`} label={m.sample.label} live={live} />
       </g>
 
+      {/* Measuring circuit: the leads dip into the bath to the sample's
+          terminals, one colour per node — the sample is where V drops. */}
+      <BatteryCell x={280} y={200} emf={m.emf} live label="V" />
+      <g transform="translate(560 200)">
+        <MeterFace deflection={Math.min(m.current / 0.5, 1)} symbol="A" scale={0.58} value={`${m.current.toFixed(3)} A`} />
+      </g>
+      <Lead d="M 272 200 H 180 V 316 H 386" live={live} flow={live ? m.current : undefined} potential={1} width={2.2} />
+      <Lead d="M 434 316 H 640 V 200 H 590" live={live} flow={live ? m.current : undefined} potential={0} width={2.2} />
+      <Lead d="M 530 200 H 280" live={live} flow={live ? m.current : undefined} potential={0} width={2.2} />
       {/* Thermometer standing in the bath. */}
       <g transform="translate(492 236)">
         <rect x={-5} y={0} width={10} height={122} rx={5} fill="#0b1119" stroke="#8497ad" strokeWidth={1} />
@@ -209,22 +221,18 @@ function Stage({ params, set, control }: StageApi) {
         <text x={14} y={12} fontSize={10} fill="#8497ad">{m.tempC.toFixed(0)} °C</text>
       </g>
 
-      {/* Measuring circuit. */}
-      <path d="M 180 200 L 640 200" className="lead lead-live" fill="none" />
-      <path d="M 180 200 L 180 316 L 300 316 M 520 316 L 640 316 L 640 200" className="lead lead-live" fill="none" />
-      <BatteryCell x={280} y={200} emf={m.emf} live label="V" />
-      <g transform="translate(560 200)">
-        <MeterFace deflection={Math.min(m.current / 0.5, 1)} symbol="A" scale={0.58} value={`${m.current.toFixed(3)} A`} />
-      </g>
+      <PotentialKey x={36} y={402} id="rt-potential" />
 
       <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        R₀ = {m.r0.toFixed(2)} Ω at 20 °C → R = {m.resistance.toFixed(3)} Ω at {m.tempC.toFixed(0)} °C · α = {Number.isFinite(m.alphaMeasured) ? `${m.alphaMeasured.toFixed(5)} °C⁻¹` : 'undefined at the reference temperature'}
+        R₀ = {m.r0.toFixed(2)} Ω at 20 °C → R = {m.resistance.toFixed(3)} Ω at {m.tempC.toFixed(0)} °C · {Number.isFinite(m.alphaMeasured) ? `α = ${(m.alphaMeasured * 1000).toFixed(3)} ×10⁻³ °C⁻¹` : 'change the temperature to measure α'}
       </text>
 
       <Knob spec={control('temp', 'slider')} params={params} onChange={set} x={130} y={68} radius={20} label="Temperature of the bath — turn the dial" />
       <Knob spec={control('r0', 'slider')} params={params} onChange={set} x={270} y={68} radius={19} label="Resistance at 20 °C — turn the dial" />
       <Knob spec={control('emf', 'slider')} params={params} onChange={set} x={400} y={68} radius={19} label="Supply voltage — turn the dial" />
       <StageSegmented spec={control('sample', 'segmented')} params={params} onChange={set} x={620} y={68} segmentWidth={78} label="Sample" />
+    
+      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }
@@ -249,22 +257,23 @@ export default function ResistivityTemperatureExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — resistance against temperature',
+          graph: { x: 't', y: 'r', slope: 'αR₀' },
           columns: [
             col('sample', 'Sample', '', 0),
             col('t', 'T', '°C', 0),
             col('v', 'V', 'V', 3),
             col('i', 'I', 'A', 4),
             col('r', 'R = V/I', 'Ω', 3, true),
-            col('alpha', 'α', '°C⁻¹', 5, true)
+            col('alpha', 'α', '×10⁻³ °C⁻¹', 3, true)
           ],
-          capture: () => ({ sample: m.sample.label, t: m.tempC, v: m.voltage, i: m.current, r: 0, alpha: 0 }),
+          capture: () => ({ sample: m.sample.label, t: m.tempC, v: m.voltage, i: m.current, r: 0, alpha: 0, r0: m.r0 }),
           derive: (row) => {
             const r = Number(row.v) / Number(row.i);
             const t = Number(row.t);
-            return { ...row, r, alpha: t === REF_C ? Number.NaN : (r - m.r0) / (m.r0 * (t - REF_C)) };
+            return { ...row, r, alpha: t === REF_C ? Number.NaN : ((r - Number(row.r0)) / (Number(row.r0) * (t - REF_C))) * 1000 };
           },
           comparison: m.sample.kind === 'metal'
-            ? { label: 'temperature coefficient', unit: '×10⁻³ °C⁻¹', experimental: m.alphaMeasured * 1000, theoretical: m.sample.alpha * 1000, precision: 3 }
+            ? { label: 'temperature coefficient', unit: '×10⁻³ °C⁻¹', experimental: Number.NaN, fromRows: meanOf('alpha'), theoretical: m.sample.alpha * 1000, precision: 3 }
             : undefined,
           captureHint: 'Let the bath steady at each temperature before recording.'
         };

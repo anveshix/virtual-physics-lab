@@ -6,7 +6,7 @@ import { SeriesLoop, ResistanceBox, VoltmeterBranch } from '@/components/instrum
 import { loopCurrent, resistivityFromWire, wireResistance } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity, quantityParts } from '@/utils/format';
-import { col, num, bool, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, bool, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistivity-vi-graph.meta';
@@ -182,19 +182,22 @@ function compute(params: ParamValues): ModelOutput {
 
 function Stage({ params, set, control }: StageApi) {
   const m = model(params);
+  const terminalV = m.emf - m.current * 0.4;
+  const top = m.closed ? terminalV : m.emf; // the + node, as SeriesLoop colours it
   return (
     <SeriesLoop
       emf={m.emf}
       current={m.current}
-      terminalV={m.emf - m.current * 0.4}
+      terminalV={terminalV}
+      loadV={m.voltage}
       rheostatFraction={Math.min(m.rheostat / 40, 1)}
       closed={m.closed}
       extraLead={
         <>
-          <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} label="wire under test" live={m.current > 0} />
-          <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} />
+          <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} live={m.current > 0} />
+          <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} potentials={[top / m.emf, (top - m.voltage) / m.emf]} />
           <text x={400} y={392} textAnchor="middle" fontSize={10} fill="#8497ad">
-            {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
+            Wire under test: {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
           </text>
 
           {/* Every control lives on the apparatus, in the clear top margin. */}
@@ -228,27 +231,29 @@ export default function ResistivityViGraphExperiment() {
       }}
       notebook={({ params: p }) => {
         const m = model(p);
-        const rho = resistivityFromWire(m.resistance, m.radius, m.lengthM);
         return {
           title: 'Observation table — V–I readings for the wire under test',
+          graph: { x: 'i', y: 'v', slope: 'R' },
           columns: [
             col('rheo', 'Rheostat', 'Ω', 1),
             col('v', 'V', 'V', 3),
             col('i', 'I', 'A', 4),
             col('r', 'R = V/I', 'Ω', 3, true),
-            col('rho', 'ρ = RA/L', 'Ω m', 9, true)
+            col('rho', 'ρ = RA/L', '×10⁻⁷ Ω m', 3, true)
           ],
-          capture: () => ({ rheo: m.rheostat, v: m.voltage, i: m.current, r: 0, rho: 0 }),
+          // A and L ride along unseen, so a reading keeps its own wire's geometry.
+          capture: () => ({ rheo: m.rheostat, v: m.voltage, i: m.current, r: 0, rho: 0, area: m.area, len: m.lengthM }),
           derive: (row) => {
             const v = Number(row.v);
             const i = Number(row.i);
             const r = Math.abs(i) < 1e-12 ? Number.NaN : v / i;
-            return { ...row, r, rho: (r * m.area) / m.lengthM };
+            return { ...row, r, rho: ((r * Number(row.area)) / Number(row.len)) * 1e7 };
           },
           comparison: {
             label: `resistivity of ${m.wire.label.toLowerCase()}`,
             unit: '×10⁻⁷ Ω m',
-            experimental: rho * 1e7,
+            experimental: Number.NaN,
+            fromRows: meanOf('rho'),
             theoretical: m.wire.rho * 1e7,
             precision: 3
           },

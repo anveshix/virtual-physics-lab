@@ -165,6 +165,7 @@ export default function MalusLawExperiment() {
         const i0 = (p.unpolarised ?? false) ? num(p, 'i0', 100) / 2 : num(p, 'i0', 100);
         return {
           title: 'Observation table — Malus’s law',
+          graph: { x: 'c2', y: 'i', slope: 'I₀' },
           columns: [col('t', 'θ', '°', 0), col('c2', 'cos²θ', '—', 4), col('i', 'I', 'cd', 2), col('r', 'I/I₀', '—', 3, true)],
           capture: () => ({ t: theta, c2: Math.cos((theta * Math.PI) / 180) ** 2, i: malusIntensity(i0, theta), r: 0 }),
           derive: (row) => ({ ...row, r: i0 > 0 ? Number(row.i) / i0 : Number.NaN }),

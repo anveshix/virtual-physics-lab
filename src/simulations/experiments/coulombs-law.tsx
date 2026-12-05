@@ -439,9 +439,11 @@ export default function CoulombsLawExperiment() {
             return Math.abs(a * b) < 1e-18 ? Number.NaN : (f * r * r) / (a * b);
           })
           .filter((v) => Number.isFinite(v));
-        const meanK = ks.length ? ks.reduce((a, b) => a + b, 0) / ks.length : Number.NaN;
+        // In ×10⁹ N m² C⁻², the unit the comparison prints (it printed k × 10⁹ before).
+        const meanK = ks.length ? ks.reduce((a, b) => a + b, 0) / ks.length / 1e9 : Number.NaN;
         return {
           title: "Observation table \u2014 verification of Coulomb's law",
+          graph: { x: 'r', y: 'f', fit: false },
           columns: [
             col('q1', 'q\u2081', '\u03bcC', 1),
             col('q2', 'q\u2082', '\u03bcC', 1),

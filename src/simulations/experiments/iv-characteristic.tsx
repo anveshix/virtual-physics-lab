@@ -489,6 +489,7 @@ export default function IvCharacteristicExperiment() {
         const r = readBench(p);
         return {
           title: `Observation table — I–V characteristic (${str(p, 'device', 'silicon')})`,
+          graph: { x: 'v', y: 'i', fit: false },
           columns: [
             { key: 'v', label: 'V', unit: 'V', precision: 3 },
             { key: 'i', label: 'I', unit: 'mA', precision: 4 },

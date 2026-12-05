@@ -2182,6 +2182,16 @@ html[data-motion="off"] *::after {
   font-size: 0.78rem;
   color: var(--ink-2);
 }
+/* Column heads are physics symbols — β, λ, d against D — so their case is
+   meaning, not style; uppercasing turned β into B and d into D. */
+.notebook-table th {
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.notebook-used {
+  color: var(--ink-4);
+  font-size: 0.72rem;
+}
 /* The plotted line needs no halo to be seen; the halo blurred the points. */
 .chart-series {
   filter: none;
@@ -2986,4 +2996,230 @@ html[data-contrast="high"] .hbtn[aria-pressed="true"] {
     flex: none;
     height: clamp(230px, 62vw, 380px);
   }
+}
+
+/* ── Notebook graph ─────────────────────────────────────────────────────────
+ * The student's own readings plotted, with the least-squares line. Closed by
+ * default except on practicals whose procedure asks for this graph.
+ */
+.notebook-graph {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+.notebook-graph > summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 4px;
+}
+.notebook-graph > summary .muted {
+  font-weight: 400;
+}
+.notebook-graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-2) var(--sp-3);
+  margin: var(--sp-3) 0;
+}
+.notebook-graph-controls label,
+.notebook-graph-fit {
+  display: grid;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: var(--ink-4);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.notebook-graph-controls select {
+  min-height: 36px;
+  min-width: 9.5rem;
+  padding: 7px 10px;
+  border-radius: var(--r-1);
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.notebook-graph-fit .switch-btn {
+  min-width: 96px;
+  min-height: 36px;
+}
+.notebook-fit {
+  margin-top: var(--sp-3);
+}
+.notebook-fit-note {
+  font-size: 0.78rem;
+  margin: var(--sp-2) 0 0;
+}
+
+/* Observation-table cells share the readout ink, but must stay table cells:
+   the legacy `.readout { display: grid }` stacked every value into column 1. */
+.notebook-table td.readout {
+  display: table-cell;
+  vertical-align: middle;
+}
+/* The scroller must contain its absolutely positioned children (the sr-only
+   "Remove" header) or they escape its clip and widen the page on phones. */
+.notebook .table-scroll {
+  position: relative;
+}
+
+/* ── Acknowledgements (About) ─────────────────────────────────────────────── */
+.credit-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--sp-4);
+}
+.credit-group {
+  padding: var(--sp-4);
+  border-radius: var(--r-3);
+}
+.credit-group h3 {
+  font-size: 0.95rem;
+  margin-bottom: var(--sp-3);
+}
+.credits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-3);
+}
+.credits li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--sp-2);
+  min-width: 0;
+}
+.credits a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.credit-licence {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  padding: 1px 7px;
+  align-self: start;
+}
+.credit-by,
+.credit-gave {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+}
+.credit-by {
+  color: var(--ink-3);
+}
+.credit-gave {
+  color: var(--ink-2);
+}
+
+/* A select sizes to its longest option; in the narrow control grid that pushed
+   the page sideways at 320 px. The closed select truncates, the list does not. */
+.control select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ── home: three.js glass hero palette ──────────────────────────────────────
+ * The landing page gets its own aurora identity — violet / mint / rose, with
+ * no generic blue — while the rest of the app keeps its established accent.
+ * Everything here is scoped to .home so it cannot leak onto other routes. */
+.home {
+  --primary: #b69cff;
+  --primary-2: #8a6bff;
+  --primary-ink: #160a33;
+  --accent: #5ef0c8;
+  --violet: #b69cff;
+  --ray: #ffd27a;
+  --grad: linear-gradient(120deg, #b69cff 0%, #ff9ed6 55%, #5ef0c8 100%);
+  --grad-soft: linear-gradient(
+    120deg,
+    rgba(182, 156, 255, 0.18),
+    rgba(255, 158, 214, 0.16) 55%,
+    rgba(94, 240, 200, 0.14)
+  );
+  --link: #b69cff;
+}
+.home a {
+  color: var(--link);
+}
+.home a:hover {
+  color: #d6c6ff;
+  text-decoration: none;
+}
+.home ::selection {
+  background: rgba(182, 156, 255, 0.35);
+}
+.home :focus-visible {
+  outline-color: var(--primary);
+}
+
+/* Primary action in the violet family. */
+.home .btn-primary {
+  --btn-bg: linear-gradient(180deg, #c4adff, #8a6bff);
+  --btn-line: #d9c9ff;
+  --btn-ink: #160a33;
+  box-shadow: inset 0 1px #ffffff45, 0 8px 22px rgba(138, 107, 255, 0.35);
+}
+.home .btn-primary:hover:not(:disabled) {
+  --btn-bg: linear-gradient(180deg, #d2c0ff, #9a7dff);
+}
+.home .hero-chip {
+  border-color: rgba(182, 156, 255, 0.4);
+  background: rgba(182, 156, 255, 0.08);
+  color: var(--ink-2);
+}
+
+/* Stat figures: white→violet instead of white→blue. */
+.home .hero-stat b {
+  background: linear-gradient(180deg, #ffffff, #c9b8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Calm the last blue in the hero field viz. */
+.home .field-charge.is-neg {
+  background: radial-gradient(circle at 35% 30%, #cdbcff, #8a6bff 60%, #5a3ad6);
+  box-shadow:
+    0 0 0 6px rgba(138, 107, 255, 0.18),
+    0 0 26px rgba(138, 107, 255, 0.7);
+}
+.home .field-hero {
+  box-shadow:
+    inset 0 0 0 1px rgba(182, 156, 255, 0.16),
+    0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+/* The card accent line under each experiment thumbnail: violet→rose. */
+.home .exp-card-thumb:after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(182, 156, 255, 0.7) 30%,
+    rgba(255, 158, 214, 0.6) 70%,
+    transparent
+  );
+  box-shadow: 0 0 6px rgba(182, 156, 255, 0.5);
+}
+
+/* A little life on the hero visual — gentle, and still reduced-motion safe. */
+.home .hero-visual {
+  transition: transform var(--ease-out) 0.5s, box-shadow 0.5s;
+}
+.home .hero-visual:hover {
+  transform: translateY(-4px);
+}
+.home .section-head h2 {
+  letter-spacing: -0.02em;
 }

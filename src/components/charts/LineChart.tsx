@@ -251,7 +251,11 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
               />
               {m.label ? (
                 <text
-                  x={sx(m.x) + 8}
+                  // Near the right edge the label goes on the marker's left,
+                  // so "operating point" is never clipped by the plot frame.
+                  {...(sx(m.x) + 8 + m.label.length * 6.6 > W - PAD.right
+                    ? { x: sx(m.x) - 8, textAnchor: "end" as const }
+                    : { x: sx(m.x) + 8 })}
                   y={sy(m.y) - 8}
                   className="chart-marker-label"
                   fill={m.color ?? "#ffc65c"}

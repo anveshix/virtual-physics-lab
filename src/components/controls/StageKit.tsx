@@ -307,6 +307,18 @@ export interface StageSegmentedProps extends HandleProps<SegmentedControl> {
 }
 
 /**
+ * The text a segment can show: the whole label when it fits, else its first
+ * word ("Tungsten filament" → "Tungsten"). The full label stays the radio's
+ * accessible name and its tooltip, so nothing is lost — only clipping is.
+ */
+export function fitSegmentLabel(label: string, width: number, charW = 6.4): string {
+  const room = Math.max(1, Math.floor((width - 10) / charW));
+  if (label.length <= room) return label;
+  const word = label.split(/[\s(]/)[0];
+  return word.length <= room ? word : `${word.slice(0, Math.max(1, room - 1))}…`;
+}
+
+/**
  * A mode selector mounted on the apparatus — the plug-key equivalent of a rotary
  * mode switch. Exposed as a radio group so it is reachable by keyboard.
  */
@@ -374,8 +386,9 @@ export function StageSegmented({
               className={`segment-cell${active ? ' is-active' : ''}`}
               rx={i === 0 ? 5 : 0}
             />
+            <title>{o.label}</title>
             <text x={segmentWidth / 2} y={4} textAnchor="middle" className={active ? 'stage-ctl-value' : 'stage-ctl-label'}>
-              {o.label}
+              {fitSegmentLabel(o.label, segmentWidth)}
             </text>
           </g>
         );

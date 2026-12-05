@@ -1,6 +1,13 @@
-import { Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { AuroraBackdrop } from "@/lab/fx/AuroraBackdrop";
+
+// Three.js is heavy; only pull it in for the Home page, where the glassmorphism
+// hero lives. Everywhere else the lighter ogl AuroraBackdrop stays in play, and
+// experiment pages (which need the GPU for the apparatus) get neither.
+const GlassBackdrop = lazy(() =>
+  import("@/lab/fx/GlassBackdrop").then((m) => ({ default: m.default })),
+);
 import { BRAND } from "@/app/branding/brand";
 import { Icons } from "@/components/common/Icons";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
@@ -66,11 +73,20 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   // On an experiment the GPU and the student's attention belong to the
   // apparatus: no animated backdrop at all, just a calm, flat dark bench.
   const onExperiment = /\/simulators\/physics\/[^/]+/.test(pathname);
+  const isHome = pathname === "/" || pathname === "";
 
   return (
     <div className={`app${onExperiment ? " is-experiment" : ""}`}>
-      {/* High contrast means nothing glowing behind the text, either. */}
-      {onExperiment || prefs.contrast ? null : <AuroraBackdrop />}
+      {/* High contrast means nothing glowing behind the text, either. The
+          Home page gets the richer three.js glass hero; every other route keeps
+          the lighter ogl aurora; experiment pages get a calm, flat bench. */}
+      {onExperiment || prefs.contrast ? null : isHome ? (
+        <Suspense fallback={null}>
+          <GlassBackdrop />
+        </Suspense>
+      ) : (
+        <AuroraBackdrop />
+      )}
       <a className="skip-link" href="#main">
         Skip to content
       </a>

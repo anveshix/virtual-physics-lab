@@ -6,7 +6,7 @@ import { AngleArc, Ray } from '@/components/instruments/Instruments';
 import { criticalAngle, fresnelReflectance, snellRefraction } from '@/physics-engine/optics';
 import { degToRad } from '@/physics-engine/units';
 import { mergeIssues, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSegmented, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 import { chainRays, makeRayScene, type SceneRay } from '@/lab/scenes/rays';
 
@@ -391,7 +391,8 @@ export default function TotalInternalReflectionExperiment() {
           comparison: {
             label: `refractive index of ${m.core.label.toLowerCase()}`,
             unit: '—',
-            experimental: m.nFromIc,
+            experimental: Number.NaN,
+            fromRows: meanOf('n'),
             theoretical: m.core.n,
             precision: 4
           },

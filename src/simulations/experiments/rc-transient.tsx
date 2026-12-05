@@ -3,14 +3,16 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
-import { BatteryCell, MeterFace, Resistor, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Lead, MeterFace, Resistor, TwoWayKey } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { rcCharge, rcDischarge } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
 import { spokenQuantity, formatQuantity } from '@/utils/format';
-import { col, num, ro, str } from './_shared';
+import { col, num, ro, str, timeConstantFromRows } from './_shared';
 import { Knob, StageSegmented, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './rc-transient.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -151,13 +153,41 @@ function compute(params: ParamValues): ModelOutput {
     },
     issues,
     description: `A ${spokenQuantity(m.c, 'farad', 3)} capacitor is ${m.charging ? 'charging through' : 'discharging through'} a ${spokenQuantity(m.r, 'ohm', 3)} resistor from a ${m.v0.toFixed(1)} volt supply. After ${m.t.toFixed(1)} second the capacitor holds ${m.voltage.toFixed(3)} volt.`,
-    result: `The time constant is τ = RC = ${m.tau.toFixed(3)} s. At t = ${m.t.toFixed(1)} s the capacitor is at ${m.voltage.toFixed(3)} V, which is ${(m.fraction * 100).toFixed(1)}% of the supply — consistent with V = V₀(1 − e^(−t/RC)) for charging.`
+    result: `The time constant is τ = RC = ${m.tau.toFixed(3)} s. At t = ${m.t.toFixed(1)} s the capacitor is at ${m.voltage.toFixed(3)} V, which is ${(m.fraction * 100).toFixed(1)}% of the supply — consistent with ${m.charging ? 'V = V₀(1 − e^(−t/RC)) for charging' : 'V = V₀e^(−t/RC) for discharging'}.`
   };
 }
 
 function Stage({ params, set, control }: StageApi) {
   const m = model(params);
   const fill = Math.max(0, Math.min(1, m.fraction));
+
+  const TOP = 210;
+  const BOT = 380;
+  const LEFT = 150;
+  const RIGHT = 660;
+  const RES_X = 430;
+  const CAP_Y = 300; // lower plate; the upper plate is 14 above
+  const BYPASS_X = 270;
+  const METER_X = 560;
+  const METER_Y = 293;
+  const KEY_O = { x: 300, y: BOT };
+  const KEY_A = { x: 240, y: BOT };
+  const KEY_B = { x: BYPASS_X, y: 340 };
+  const I = m.current; // + while charging, − while C discharges
+  const live = Math.abs(I) > 1e-9;
+  const charge = m.charging ? I : 0;
+  const bypass = m.charging ? 0 : I;
+  const leads: { d: string; v: number; flow?: number }[] = [
+    { d: `M202 ${TOP} H${LEFT} V${BOT} H${KEY_A.x}`, v: m.v0, flow: charge },
+    { d: `M${KEY_O.x} ${BOT} H${RES_X - 24}`, v: m.charging ? m.v0 : 0, flow: I },
+    { d: `M${RES_X + 24} ${BOT} H${RIGHT} V${CAP_Y}`, v: m.voltage, flow: I },
+    { d: `M${RIGHT} 336 H${METER_X} V${METER_Y + 32}`, v: m.voltage, flow: 0 },
+    { d: `M${RIGHT} ${CAP_Y - 14} V${TOP} H${BYPASS_X}`, v: 0, flow: I },
+    { d: `M${BYPASS_X} ${TOP} H210`, v: 0, flow: charge },
+    { d: `M${BYPASS_X} ${TOP} V${KEY_B.y}`, v: 0, flow: bypass },
+    { d: `M${RIGHT} 250 H${METER_X} V${METER_Y - 32}`, v: 0, flow: 0 }
+  ];
+  const P = potentialScale([m.v0, m.voltage, 0]);
 
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
@@ -167,31 +197,31 @@ function Stage({ params, set, control }: StageApi) {
         RC circuit · {m.charging ? 'charging' : 'discharging'} · τ = {m.tau.toFixed(2)} s
       </text>
 
-      <path d="M 150 380 L 150 210 L 660 210 L 660 380 L 150 380" className="lead lead-live" fill="none" strokeWidth={2.2} />
-
-      <BatteryCell x={230} y={210} emf={m.v0} live label="V₀" />
-      <Switch x={370} y={210} closed live label={m.charging ? 'K → charge' : 'K → discharge'} />
-      <g transform="translate(520 210)">
-        <Resistor value={formatQuantity(m.r, 'Ω', 3)} label="R" live />
+      <BatteryCell x={210} y={TOP} emf={m.v0} live={m.charging} label="V₀" />
+      <TwoWayKey o={KEY_O} a={KEY_A} b={KEY_B} toA={m.charging} label={m.charging ? 'K → charge' : 'K → discharge'} labelAt={{ x: 272, y: 404 }} />
+      <g transform={`translate(${RES_X} ${BOT})`}>
+        <Resistor value={formatQuantity(m.r, 'Ω', 3)} label="R" live={live} />
       </g>
-
       {/* Capacitor with a fill bar showing how charged it actually is. */}
-      <g transform="translate(660 295)">
-        <line x1={0} y1={-40} x2={0} y2={-14} className="lead lead-live" />
+      <g transform={`translate(${RIGHT} ${CAP_Y})`}>
         <line x1={-26} y1={-14} x2={26} y2={-14} stroke="#cfdcea" strokeWidth={3.4} />
         <line x1={-26} y1={0} x2={26} y2={0} stroke="#cfdcea" strokeWidth={3.4} />
         <rect x={-26} y={-13} width={52} height={12} fill="#25d0ee" opacity={0.18} />
         <rect x={-26} y={-13} width={52 * fill} height={12} fill="#25d0ee" opacity={0.75} />
-        <line x1={0} y1={0} x2={0} y2={26} className="lead lead-live" />
         <text x={36} y={-4} fontSize={10.5} fill="#8497ad">C = {num(params, 'c', 100).toFixed(0)} µF</text>
       </g>
-
-      <g transform="translate(300 320)">
-        <MeterFace deflection={fill} symbol="V" scale={0.62} value={`${m.voltage.toFixed(2)} V`} label="across C" />
-      </g>
-
+      <text x={METER_X - 40} y={METER_Y + 4} textAnchor="end" fontSize={10.5} fill="#8497ad">
+        V across C
+      </text>
+      <MeterFace x={METER_X} y={METER_Y} deflection={fill} symbol="V" scale={0.62} value={`${m.voltage.toFixed(2)} V`} />
+      {/* One lead per node, coloured by potential. On discharge the key
+          swaps the cell for the bypass, so C drives the current back round. */}
+      {leads.map((l, i) => (
+        <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <PotentialKey x={36} y={402} id="rc-potential" />
       <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
-        V = V₀(1 − e^(−t/RC)) → {m.voltage.toFixed(3)} V at t = {m.t.toFixed(1)} s = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
+        {m.charging ? 'V = V₀(1 − e^(−t/RC))' : 'V = V₀e^(−t/RC)'} → {m.voltage.toFixed(3)} V at t = {m.t.toFixed(1)} s = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
 
       <Knob spec={control('emf', 'slider')} params={params} onChange={set} x={120} y={62} radius={19} label="Supply voltage — turn the dial" />
@@ -199,6 +229,8 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('c', 'slider')} params={params} onChange={set} x={380} y={62} radius={19} label="Capacitance — turn the dial" />
       <Knob spec={control('t', 'slider')} params={params} onChange={set} x={510} y={62} radius={19} label="Stopwatch — turn the dial to step through time" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={set} x={670} y={62} segmentWidth={66} label="Key position" />
+    
+      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }
@@ -223,18 +255,22 @@ export default function RcTransientExperiment() {
         const m = model(p);
         return {
           title: 'Observation table — voltage against time',
+          graph: { x: 't', y: 'v', fit: false },
           columns: [
             col('mode', 'Phase', '', 0),
             col('t', 't', 's', 2),
             col('v', 'V', 'V', 3),
             col('frac', 'V/V₀', '—', 3, true)
           ],
-          capture: () => ({ mode: m.charging ? 'charging' : 'discharging', t: m.t, v: m.voltage, frac: 0 }),
-          derive: (row) => ({ ...row, frac: Number(row.v) / m.v0 }),
+          capture: () => ({ mode: m.charging ? 'charging' : 'discharging', t: m.t, v: m.voltage, frac: 0, v0: m.v0 }),
+          derive: (row) => ({ ...row, frac: Number(row.v) / Number(row.v0) }),
           comparison: {
             label: 'time constant',
             unit: 's',
-            experimental: m.tau,
+            experimental: Number.NaN,
+            // τ = −t/ln y from each reading.
+            fromRows: (rows) =>
+              timeConstantFromRows(rows, (r) => (r.mode === 'charging' ? 1 - Number(r.frac) : Number(r.frac))),
             theoretical: m.r * m.c,
             precision: 3
           },

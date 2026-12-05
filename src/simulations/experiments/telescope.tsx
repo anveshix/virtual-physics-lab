@@ -5,7 +5,7 @@ import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { LensSvg, Ray } from '@/components/instruments/Instruments';
 import { telescopeNearPoint, telescopeNormalAdjustment } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './telescope.meta';
@@ -279,7 +279,8 @@ export default function TelescopeExperiment() {
           comparison: {
             label: 'tube length',
             unit: 'cm',
-            experimental: m.tube,
+            experimental: Number.NaN,
+            fromRows: meanOf('L'),
             theoretical: m.fo + m.fe,
             precision: 2
           },

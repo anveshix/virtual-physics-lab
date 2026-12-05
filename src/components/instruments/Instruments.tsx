@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { degToRad } from '@/physics-engine/units';
+import { potentialColor } from './potential';
 
 /* ── shared bits ────────────────────────────────────────────────────────── */
 
@@ -17,12 +18,31 @@ const liveClass = (live?: boolean) => `lead${live ? ' lead-live' : ''}`;
  * animation duration comes from the model's current magnitude, so a heavier
  * current visibly moves faster, and it reverses with `flow < 0`.
  */
-export function Lead({ d, live, flow, width }: { d: string; live?: boolean; flow?: number; width?: number }) {
+export function Lead({
+  d,
+  live,
+  flow,
+  width,
+  potential
+}: {
+  d: string;
+  live?: boolean;
+  flow?: number;
+  width?: number;
+  /** The lead's node potential as a fraction of the circuit's span, 0…1. */
+  potential?: number;
+}) {
   const animating = live && flow !== undefined && Math.abs(flow) > 1e-9;
   const period = animating ? Math.max(0.25, Math.min(3, 1.6 / Math.sqrt(Math.abs(flow!)))) : undefined;
   return (
     <>
-      <path d={d} className={liveClass(live)} fill="none" strokeWidth={width} />
+      <path
+        d={d}
+        className={liveClass(live)}
+        fill="none"
+        strokeWidth={width}
+        style={potential === undefined ? undefined : { stroke: potentialColor(potential) }}
+      />
       {animating ? (
         <path
           d={d}
@@ -227,6 +247,42 @@ export function Switch({
       />
       {label ? (
         <text y={24} textAnchor="middle" fontSize={10.5} fill="#8497ad">
+          {label}
+        </text>
+      ) : null}
+    </g>
+  );
+}
+
+/**
+ * A two-way key: the blade pivots at `o` and rests on contact `a` or `b`.
+ * Drawn as bare contacts so the leads that meet them carry their own colour.
+ */
+export function TwoWayKey({
+  o,
+  a,
+  b,
+  toA,
+  label,
+  labelAt
+}: {
+  o: { x: number; y: number };
+  a: { x: number; y: number };
+  b: { x: number; y: number };
+  toA: boolean;
+  label?: string;
+  labelAt?: { x: number; y: number };
+}) {
+  const to = toA ? a : b;
+  return (
+    <g className="component two-way-key">
+      <line x1={o.x} y1={o.y} x2={to.x} y2={to.y} stroke="#45d68b" strokeWidth={2.8} strokeLinecap="round" />
+      {[a, b].map((c, i) => (
+        <circle key={i} cx={c.x} cy={c.y} r={3.4} fill="#cfdcea" />
+      ))}
+      <circle cx={o.x} cy={o.y} r={4} fill="#cfdcea" stroke="#45d68b" strokeWidth={1.2} />
+      {label && labelAt ? (
+        <text x={labelAt.x} y={labelAt.y} textAnchor="middle" fontSize={10.5} fill="#8497ad">
           {label}
         </text>
       ) : null}

@@ -5,7 +5,7 @@ import { SvgDefs } from '@/components/shell/Viewport';
 import { Ray, AngleArc } from '@/components/instruments/Instruments';
 import { traceSlab } from '@/physics-engine/optics';
 import { degToRad } from '@/physics-engine/units';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 import { chainRays, makeRayScene } from '@/lab/scenes/rays';
 
@@ -246,7 +246,7 @@ export default function GlassSlabExperiment() {
             const r = degToRad(Number(row.r));
             return { ...row, n: Math.abs(Math.sin(r)) < 1e-9 ? Number.NaN : Math.sin(degToRad(Number(row.i))) / Math.sin(r) };
           },
-          comparison: { label: 'refractive index', unit: '—', experimental: Math.sin(degToRad(i)) / Math.sin(degToRad(tr.refractedDeg)), theoretical: n, precision: 3 }
+          comparison: { label: 'refractive index', unit: '—', experimental: Number.NaN, fromRows: meanOf('n'), theoretical: n, precision: 3 }
         };
       }}
     />

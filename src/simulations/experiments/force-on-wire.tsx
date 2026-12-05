@@ -180,6 +180,7 @@ export default function ForceOnWireExperiment() {
         const angle = num(p, 'angle', 90);
         return {
           title: 'Observation table — force on a current-carrying wire',
+          graph: { x: 'i', y: 'f', slope: 'BL sin θ' },
           columns: [
             { key: 'i', label: 'I', unit: 'A', precision: 2 },
             { key: 'b', label: 'B', unit: 'T', precision: 3 },

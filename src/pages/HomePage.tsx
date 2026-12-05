@@ -57,7 +57,7 @@ export default function HomePage() {
   const units = UNITS.filter((u) => byUnit(u.slug).length > 0);
 
   return (
-    <div ref={page}>
+    <div ref={page} className="home">
       <section className="hero">
         <div className="shell-width hero-inner">
           <div className="hero-copy">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatNumber, formatQuantity, formatReading, spokenQuantity } from './format';
+import { formatNumber, formatQuantity, formatWithError, formatReading, spokenQuantity } from './format';
 
 describe('formatReading', () => {
   it('leaves everyday magnitudes as fixed-point', () => {
@@ -49,6 +49,25 @@ describe('formatQuantity', () => {
     expect(formatQuantity(8.988e9, 'N m² C⁻²', 4)).toBe('8.988×10⁹ N m² C⁻²');
     expect(formatQuantity(12.34, 'mm')).toBe('12.3 mm');
     expect(formatQuantity(4.41e-5, '\u03a9 m')).toBe('4.41×10⁻⁵ Ω m');
+  });
+});
+
+describe('formatWithError', () => {
+  it('rounds the error to two figures and the value to match', () => {
+    expect(formatWithError(10.0312, 0.1234)).toBe('10.03 ± 0.12');
+    expect(formatWithError(-2.5, 0.031)).toBe('-2.500 ± 0.031');
+    expect(formatWithError(1234.5, 56)).toBe('1235 ± 56');
+  });
+  it('factors out a power of ten for very large or small values', () => {
+    expect(formatWithError(6.582e-34, 2.1e-35)).toBe('(6.58 ± 0.21)×10⁻³⁴');
+    expect(formatWithError(2.998e8, 4.2e6)).toBe('(2.998 ± 0.042)×10⁸');
+  });
+  it('falls back to significant figures without a usable error', () => {
+    expect(formatWithError(19.98001998, 2.3e-7)).toBe('19.98');
+    expect(formatWithError(-0.00002, 0.0037)).toBe('0.0000 ± 0.0037');
+    expect(formatWithError(9.80665, Number.NaN)).toBe('9.807');
+    expect(formatWithError(9.80665, 0)).toBe('9.807');
+    expect(formatWithError(Number.NaN, 1)).toBe('—');
   });
 });
 

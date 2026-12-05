@@ -121,6 +121,10 @@ No licence has been chosen for this repository yet. Until one is added, the defa
 
 Third-party libraries and fonts keep their own licences (MIT, the Unlicense, and SIL OFL 1.1 for the fonts). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Acknowledgements
+
+The notebook graph learns from PhET's *Least-Squares Regression* and the Concord Consortium's *Lab*; the circuit bench's potential-coloured leads and current dots follow Paul Falstad's CircuitJS. Their ideas were reimplemented, not copied. simple-statistics checks the fit in tests. Full credits are on the in-app About page and in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md#ideas-acknowledged).
+
 ## Author
 
 **anveshix** — [github.com/anveshix](https://github.com/anveshix)

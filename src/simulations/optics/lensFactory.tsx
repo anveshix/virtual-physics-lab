@@ -5,7 +5,7 @@ import { lensImage, lensPower } from '@/physics-engine/optics';
 import { OpticsBench, benchGeometry, xOf, yOf, FocalMarks, type BenchRay } from '@/components/instruments/OpticsBench';
 import { LensSvg } from '@/components/instruments/Instruments';
 import { ApparatusView } from '@/components/instruments/ApparatusView';
-import { col, num, ro } from '../experiments/_shared';
+import { col, num, ro, meanOf } from '../experiments/_shared';
 import { DragX, DragY, type StageApi } from '@/components/controls/StageKit';
 import { formatFixed } from '@/utils/format';
 import { makeRayScene } from '@/lab/scenes/rays';
@@ -253,6 +253,7 @@ export const lensNotebook = (c: LensConfig) => {
     const img = lensImage(uCm / 100, fCm / 100, hCm / 100);
     return {
       title: `Observation table — ${c.meta.shortTitle}`,
+      graph: { x: 'u', y: 'v', fit: false },
       columns: [
         col('u', 'u', 'cm', 1),
         col('v', 'v', 'cm', 2),
@@ -262,12 +263,17 @@ export const lensNotebook = (c: LensConfig) => {
       ],
       capture: () => ({ u: uCm, v: img.imageDistance * 100, m: img.magnification, hi: img.imageHeight * 100, f: 0 }),
       derive: (row: ObservationRow) => {
-        const u = -Math.abs(Number(row.u));
+        // Lens formula 1/v − 1/u = 1/f with u = −|u| gives f = |u|v/(|u| + v).
+        const u = Math.abs(Number(row.u));
         const v = Number(row.v);
         const denom = u + v;
         return { ...row, f: Math.abs(denom) < 1e-9 ? Number.NaN : (u * v) / denom };
       },
-      comparison: { label: 'focal length', unit: 'cm', experimental: Math.abs(fCm), theoretical: Math.abs(fCm), precision: 2 },
+      comparison: {
+        label: 'focal length', unit: 'cm', experimental: Number.NaN, theoretical: Math.abs(fCm), precision: 2,
+        // Mean of f = uv/(u+v) over the recorded trials, not the lens setting.
+        fromRows: meanOf('f', 1, true)
+      },
       extraFoot: [{ label: 'Expected f', value: `${formatFixed(fCm, 2)} cm from the lens setting` }],
       captureHint: 'Change the object distance before each reading.'
     };

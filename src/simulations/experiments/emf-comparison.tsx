@@ -3,7 +3,7 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
 import { BatteryCell, MeterFace, MetreBridgeWire, Switch } from '@/components/instruments/Instruments';
-import { num, ro } from './_shared';
+import { num, ro, meanOf } from './_shared';
 import { DragX, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './emf-comparison.meta';
@@ -171,14 +171,13 @@ export default function EmfComparisonExperiment() {
         return {
           title: 'Observation table — comparison of EMFs',
           columns: [
-            { key: 'n', label: 'Reading', unit: '—', precision: 0 },
             { key: 'l1', label: 'l₁', unit: 'cm', precision: 1 },
             { key: 'l2', label: 'l₂', unit: 'cm', precision: 1 },
             { key: 'ratio', label: 'l₁/l₂', unit: '—', precision: 4, derived: true }
           ],
-          capture: () => ({ n: 1, l1, l2, ratio: 0 }),
+          capture: () => ({ l1, l2, ratio: 0 }),
           derive: (row) => ({ ...row, ratio: Number(row.l1) / Number(row.l2) }),
-          comparison: { label: 'ε₁/ε₂', unit: '—', experimental: l1 / l2, theoretical: emf1 / emf2, precision: 4 }
+          comparison: { label: 'ε₁/ε₂', unit: '—', experimental: Number.NaN, fromRows: meanOf('ratio'), theoretical: emf1 / emf2, precision: 4 }
         };
       }}
     />

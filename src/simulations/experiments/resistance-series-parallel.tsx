@@ -3,13 +3,15 @@ import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
 import { BenchBoard } from '@/components/instruments/BenchBoard';
-import { BatteryCell, MeterFace, MetreBridgeWire, Resistor, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Lead, MeterFace, MetreBridgeWire, Resistor, Switch } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { metreBridgeBalanceLength, parallelResistance, seriesResistance } from '@/physics-engine/circuits';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
-import { col, num, ro, str, singleSeriesGraph } from './_shared';
+import { col, num, ro, str, singleSeriesGraph, meanOf } from './_shared';
 import { DragX, Knob, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './resistance-series-parallel.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -168,6 +170,23 @@ function Stage({ params, set, control }: StageApi) {
   const m = model(params);
   const balanced = Math.abs(m.deflection) < 0.02;
   const jockeyX = 130 + (m.balance / 100) * 640;
+  // Node potentials for an ideal 2 V cell: A at E, C at 0, B set by R and S,
+  // and the jockey l/100 of the way down the wire. G feels V_jockey − V_B.
+  const E = 2;
+  const vB = (E * m.known) / (m.trueR + m.known);
+  const vJ = E * (1 - m.balance / 100);
+  const P = potentialScale([E, 0]);
+  const iG = balanced ? 0 : m.deflection; // only the direction and pace of the dots matter
+  const leads: { d: string; v: number; flow: number }[] = [
+    { d: 'M130 250 V160 H254', v: E, flow: 1 },
+    { d: 'M326 160 H574', v: vB, flow: 1 },
+    { d: 'M646 160 H770 V250', v: 0, flow: 1 },
+    { d: 'M130 250 V370 H250', v: E, flow: -1 },
+    { d: 'M310 370 H404', v: 0, flow: -1 },
+    { d: 'M456 370 H770 V250', v: 0, flow: -1 },
+    { d: `M${jockeyX} 224 V219 H455 V216`, v: vJ, flow: iG },
+    { d: 'M455 174 V160', v: vB, flow: iG }
+  ];
 
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
@@ -178,27 +197,26 @@ function Stage({ params, set, control }: StageApi) {
         Metre bridge · {MODE_LABEL[m.mode] ?? m.mode}
       </text>
 
-      {/* Bridge frame: the two gaps sit above the wire. */}
-      <path d="M 130 250 L 130 175 L 770 175 L 770 250" className="lead" fill="none" />
-      <g transform="translate(290 175)">
+      {/* Bridge: A → R → B → S → C on top, the wire below, G from B down to the jockey. */}
+      <g transform="translate(290 160)">
         <Resistor value={`${m.trueR.toFixed(2)} Ω`} label="left gap" live />
       </g>
-      <g transform="translate(610 175)">
+      <g transform="translate(610 160)">
         <Resistor value={`${m.known.toFixed(1)} Ω`} label="S · box" live />
       </g>
 
       <MetreBridgeWire x={130} y={250} length={640} jockeyCm={m.balance} live={!balanced} showScale />
-      <text x={jockeyX} y={214} textAnchor="middle" fontSize={11} fill="#ffc65c" fontFamily="ui-monospace, monospace">
-        l = {m.balance.toFixed(1)} cm
-      </text>
 
-      <BatteryCell x={280} y={370} emf={2} live label="E" />
+      <BatteryCell x={280} y={370} emf={E} live label="E" />
       <Switch x={430} y={370} closed live label="K" />
-      <g transform="translate(600 366)">
-        <MeterFace deflection={m.deflection} symbol="G" scale={0.58} zeroCentre value={balanced ? 'null' : `${(m.deflection * 30).toFixed(0)} div`} />
+      <g transform="translate(455 195)">
+        <MeterFace deflection={m.deflection} symbol="G" scale={0.4} zeroCentre value={balanced ? 'null' : `${(m.deflection * 30).toFixed(0)} div`} />
       </g>
-      <path d={`M ${jockeyX} 276 L ${jockeyX} 330 L 600 330`} className={`lead${balanced ? '' : ' lead-live'}`} fill="none" />
-      <path d="M 130 250 L 130 370 L 250 370 M 310 370 L 400 370 M 460 370 L 770 370 L 770 250" className="lead" fill="none" />
+      {leads.map((l, k) => (
+        <Lead key={k} d={l.d} live={Math.abs(l.flow) > 1e-9} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <text x={447} y={154} textAnchor="end" fontSize={10} fill="#8497ad">B</text>
+      <PotentialKey x={36} y={410} id="rsp-potential" />
 
       <text x={410} y={444} textAnchor="middle" fontSize={10.5} fill="#5e7189">
         R/S = l/(100−l) → {m.measuredR.toFixed(3)}/{m.known.toFixed(1)} · R₁ = {m.r1.toFixed(1)} Ω · R₂ = {m.r2.toFixed(1)} Ω
@@ -219,6 +237,8 @@ function Stage({ params, set, control }: StageApi) {
         mapping={{ toValue: (dx) => (dx / 640) * 100, invert: (l) => 130 + (l / 100) * 640 }}
         label="Jockey — drag along the bridge wire to find the null point"
       />
+    
+      <text x={16} y={458} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }
@@ -259,7 +279,8 @@ export default function ResistanceSeriesParallelExperiment() {
           comparison: {
             label: MODE_LABEL[m.mode] ?? m.mode,
             unit: 'Ω',
-            experimental: m.measuredR,
+            experimental: Number.NaN,
+            fromRows: meanOf('r'),
             theoretical: expected,
             precision: 3
           },

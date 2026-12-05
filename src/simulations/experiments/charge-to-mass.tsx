@@ -7,7 +7,7 @@ import { CONSTANTS } from '@/physics-engine/constants';
 import { velocityAfterAcceleration } from '@/physics-engine/electrostatics';
 import { gyroradius } from '@/physics-engine/magnetism';
 import { formatQuantity, spokenQuantity } from '@/utils/format';
-import { num, ro, singleSeriesGraph } from './_shared';
+import { num, ro, singleSeriesGraph, meanOf } from './_shared';
 import { Knob, type StageApi } from '@/components/controls/StageKit';
 import { useRafLoop } from '@/hooks/useAnimation';
 import { useLang, type Lang } from '@/i18n';
@@ -24,24 +24,24 @@ const definition: ExperimentDefinition = {
   controls: [
     { kind: 'slider', key: 'vAcc', label: 'Accelerating voltage', symbol: 'V', unit: 'V', min: 100, max: 5000, step: 10, initial: 2000 },
     { kind: 'slider', key: 'eField', label: 'Deflecting field', symbol: 'E', unit: 'kV/m', min: 0, max: 200, step: 1, initial: 60 },
-    { kind: 'slider', key: 'bField', label: 'Magnetic field', symbol: 'B', unit: 'mT', min: 0, max: 5, step: 0.01, initial: 1.6, precision: 2, hint: 'At the balance field B = E/\u221a(4V\u00b7(e/m)) \u2248 1.60 mT the beam is undeflected and e/m = E\u00b2/(4VB\u00b2).' },
+    { kind: 'slider', key: 'bField', label: 'Magnetic field', symbol: 'B', unit: 'mT', min: 0, max: 5, step: 0.01, initial: 2.26, precision: 2, hint: 'At the balance field B = E/\u221a(2V\u00b7(e/m)) \u2248 2.26 mT the beam is undeflected and e/m = E\u00b2/(2VB\u00b2).' },
     { kind: 'slider', key: 'length', label: 'Deflection length', symbol: 'l', unit: 'cm', min: 2, max: 12, step: 0.5, initial: 5, precision: 1 },
     { kind: 'slider', key: 'screen', label: 'Field to screen', symbol: 'L', unit: 'cm', min: 10, max: 40, step: 1, initial: 20 }
   ],
-  defaults: { vAcc: 2000, eField: 60, bField: 1.6, length: 5, screen: 20 }
+  defaults: { vAcc: 2000, eField: 60, bField: 2.26, length: 5, screen: 20 }
 };
 
 const education: EducationPack = {
   theory: [
     'An electron gun accelerates electrons from rest through a potential difference V, so each electron leaves with kinetic energy eV. Its speed is therefore fixed by V and by the unknown ratio e/m.',
     'The beam then passes between charged plates that bend it electrically, and through a magnetic field that bends it the other way. When the two deflections cancel, the beam travels straight and e/m can be found from the balance condition.',
-    'The balance condition is eE = evB, which gives v = E/B. Combining this with ½mv² = eV eliminates v and gives e/m = E²/(4VB²).',
+    'The balance condition is eE = evB, which gives v = E/B. Combining this with ½mv² = eV eliminates v and gives e/m = E²/(2VB²).',
     'J. J. Thomson used exactly this method in 1897. The value he obtained was about a thousand times larger than that of the hydrogen ion, which is what suggested that the electron is a universal constituent of matter.'
   ],
   formulas: [
     { tex: '\\frac{1}{2} m v^2 = eV', caption: 'Energy gained in the accelerating field.' },
     { tex: 'eE = evB', caption: 'Balance of electric and magnetic forces.' },
-    { tex: '\\frac{e}{m} = \\frac{E^2}{4VB^2}', caption: 'Specific charge from the balance condition, since \u00bdmv\u00b2 = eV.' },
+    { tex: '\\frac{e}{m} = \\frac{E^2}{2VB^2}', caption: 'Specific charge from the balance condition, since \u00bdmv\u00b2 = eV.' },
     { tex: 'r = \\frac{mv}{eB}', caption: 'Radius of the circular path when only the magnetic field acts.' }
   ],
   variables: [
@@ -71,7 +71,7 @@ const education: EducationPack = {
   ],
   viva: [
     { q: 'Why is the beam undeflected at balance?', a: 'Because the electric force eE and the magnetic force evB are equal and opposite, so the net transverse force is zero.' },
-    { q: 'Derive e/m = E²/(4VB²).', a: 'From eE = evB, v = E/B. Substituting into ½mv² = eV gives v² = 2V(e/m), so E²/B² = 2V(e/m) and e/m = E²/(4VB²).' },
+    { q: 'Derive e/m = E²/(2VB²).', a: 'From eE = evB, v = E/B. Substituting into ½mv² = eV gives v² = 2V(e/m), so E²/B² = 2V(e/m) and e/m = E²/(2VB²).' },
     { q: 'What is the accepted value of e/m for the electron?', a: 'About 1.759 × 10¹¹ C/kg.' },
     { q: 'Why does the method become inaccurate at high accelerating voltage?', a: 'Because the electron speed becomes a significant fraction of c and relativistic mass increase matters.' },
     { q: 'What did Thomson conclude from the large value of e/m?', a: 'That the electron is much lighter than any ion and is a universal constituent of atoms.' }
@@ -128,13 +128,13 @@ function buildSpeech(lang: Lang, vAcc: number, v: number, qmMeasured: number, qm
 function compute(params: ParamValues): ModelOutput {
   const vAcc = num(params, 'vAcc', 2000);
   const eField = num(params, 'eField', 60) * 1000;
-  const bField = num(params, 'bField', 1.14) / 1000;
+  const bField = num(params, 'bField', 2.26) / 1000;
   const length = num(params, 'length', 5) / 100;
   const screen = num(params, 'screen', 20) / 100;
 
   const qmTrue = CONSTANTS.E_CHARGE / CONSTANTS.M_E;
   const v = velocityAfterAcceleration(CONSTANTS.E_CHARGE, vAcc, CONSTANTS.M_E);
-  const qmMeasured = bField === 0 ? Number.POSITIVE_INFINITY : (eField * eField) / (4 * vAcc * bField * bField);
+  const qmMeasured = bField === 0 ? Number.POSITIVE_INFINITY : (eField * eField) / (2 * vAcc * bField * bField);
   const fE = CONSTANTS.E_CHARGE * eField;
   const fB = CONSTANTS.E_CHARGE * v * bField;
   const netForce = fE - fB;
@@ -169,7 +169,7 @@ function compute(params: ParamValues): ModelOutput {
     }),
     description: `Electrons accelerated through ${vAcc} volts travel at ${spokenQuantity(v, 'metres per second', 3)}. The electric and magnetic deflections are ${spokenQuantity(fE, 'newton', 3)} and ${spokenQuantity(fB, 'newton', 3)}, so the beam lands ${spokenQuantity(yScreen * 1000, 'millimetre', 3)} from the undeflected line.`,
     result: Math.abs(yScreen) < 2e-4
-      ? `The beam is undeflected, so eE = evB and e/m = E²/(4VB²) = ${formatQuantity(qmMeasured, 'C/kg', 4)}, within ${(((qmMeasured - qmTrue) / qmTrue) * 100).toFixed(2)}% of the accepted ${formatQuantity(qmTrue, 'C/kg', 4)}.`
+      ? `The beam is undeflected, so eE = evB and e/m = E²/(2VB²) = ${formatQuantity(qmMeasured, 'C/kg', 4)}, within ${(((qmMeasured - qmTrue) / qmTrue) * 100).toFixed(2)}% of the accepted ${formatQuantity(qmTrue, 'C/kg', 4)}.`
       : `The beam is deflected by ${formatQuantity(yScreen * 1000, 'mm', 3)}. Adjust the magnetic field until the deflection is zero, then read e/m from the measurement panel.`
   };
 }
@@ -207,7 +207,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
   const { lang } = useLang();
   const vAcc = num(params, 'vAcc', 2000);
   const eField = num(params, 'eField', 60) * 1000;
-  const bField = num(params, 'bField', 1.14) / 1000;
+  const bField = num(params, 'bField', 2.26) / 1000;
   const v = velocityAfterAcceleration(CONSTANTS.E_CHARGE, vAcc, CONSTANTS.M_E);
   const netForce = CONSTANTS.E_CHARGE * (eField - v * bField);
   const length = num(params, 'length', 5) / 100;
@@ -389,10 +389,10 @@ export default function ChargeToMassExperiment() {
       viewportOverlay={(params) => {
         const vAcc = num(params, 'vAcc', 2000);
         const eField = num(params, 'eField', 60) * 1000;
-        const bField = num(params, 'bField', 1.6) / 1000;
+        const bField = num(params, 'bField', 2.26) / 1000;
         const v = velocityAfterAcceleration(CONSTANTS.E_CHARGE, vAcc, CONSTANTS.M_E);
         const qmTrue = CONSTANTS.E_CHARGE / CONSTANTS.M_E;
-        const qmMeasured = bField === 0 ? Number.POSITIVE_INFINITY : (eField * eField) / (4 * vAcc * bField * bField);
+        const qmMeasured = bField === 0 ? Number.POSITIVE_INFINITY : (eField * eField) / (2 * vAcc * bField * bField);
         const balanced = Math.abs(qmMeasured - qmTrue) / qmTrue < 0.02;
         return (
           <StageOverlay
@@ -404,8 +404,7 @@ export default function ChargeToMassExperiment() {
       notebook={({ params: p }) => {
         const vAcc = num(p, 'vAcc', 2000);
         const eField = num(p, 'eField', 60) * 1000;
-        const bField = num(p, 'bField', 1.14) / 1000;
-        const qm = (eField * eField) / (4 * vAcc * bField * bField);
+        const bField = num(p, 'bField', 2.26) / 1000;
         return {
           title: 'Observation table — determination of e/m',
           columns: [
@@ -421,7 +420,7 @@ export default function ChargeToMassExperiment() {
             const B = Number(row.b) / 1000;
             return { ...row, qm: B === 0 ? Number.NaN : (E * E) / (2 * V * B * B) / 1e11 };
           },
-          comparison: { label: 'specific charge', unit: '×10¹¹ C/kg', experimental: qm / 1e11, theoretical: CONSTANTS.E_CHARGE / CONSTANTS.M_E / 1e11, precision: 3 },
+          comparison: { label: 'specific charge', unit: '×10¹¹ C/kg', experimental: Number.NaN, fromRows: meanOf('qm'), theoretical: CONSTANTS.E_CHARGE / CONSTANTS.M_E / 1e11, precision: 3 },
           captureHint: 'Adjust B until the beam is undeflected, then record.'
         };
       }}

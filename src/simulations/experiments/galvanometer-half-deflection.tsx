@@ -16,7 +16,7 @@ import {
 import { galvanometerResistanceHalfDeflection } from '@/physics-engine/circuits';
 import { useConnect } from '@/lab/interaction/useConnect';
 import { useSound } from '@/lab/audio';
-import { num, ro, str, bool } from './_shared';
+import { num, ro, str, bool, meanOf } from './_shared';
 import { makeCircuitScene } from '@/lab/scenes/circuit';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
@@ -141,9 +141,9 @@ const definition: ExperimentDefinition = {
       hint: 'The coil resistance is what you are measuring — it is not marked on the case'
     },
     { kind: 'slider', key: 'emf', label: 'Battery emf', symbol: '\\varepsilon', unit: 'V', min: 1, max: 6, step: 0.1, initial: 3, precision: 1, onStage: true },
-    { kind: 'slider', key: 'seriesR', label: 'High resistance in series', symbol: 'R', unit: 'Ω', min: 1000, max: 20000, step: 100, initial: 10000, onStage: true },
-    { kind: 'slider', key: 'shunt', label: 'Shunt across the galvanometer', symbol: 'S', unit: 'Ω', min: 5, max: 500, step: 1, initial: 55, onStage: true },
-    { kind: 'slider', key: 'divisions', label: 'Full-scale deflection', symbol: 'n', unit: 'div', min: 10, max: 60, step: 1, initial: 30, onStage: true },
+    { kind: 'slider', key: 'seriesR', label: 'High resistance R', symbol: 'R', unit: 'Ω', min: 1000, max: 20000, step: 100, initial: 10000, onStage: true },
+    { kind: 'slider', key: 'shunt', label: 'Shunt S', symbol: 'S', unit: 'Ω', min: 5, max: 500, step: 1, initial: 55, onStage: true },
+    { kind: 'slider', key: 'divisions', label: 'Full scale', symbol: 'n', unit: 'div', min: 10, max: 60, step: 1, initial: 30, onStage: true },
     { kind: 'toggle', key: 'k1Closed', label: 'Key K₁ closed', initial: true, onStage: true },
     { kind: 'toggle', key: 'shuntClosed', label: 'Shunt key K₂ closed', initial: false, onStage: true, hint: 'Close after full-scale deflection is set, then adjust S for half deflection' },
     {
@@ -424,7 +424,8 @@ export default function GalvanometerHalfDeflectionExperiment() {
           comparison: {
             label: 'galvanometer resistance',
             unit: 'Ω',
-            experimental: r.measuredG,
+            experimental: Number.NaN,
+            fromRows: meanOf('g'),
             theoretical: r.trueG,
             precision: 2
           },

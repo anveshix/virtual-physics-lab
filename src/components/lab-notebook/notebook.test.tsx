@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, cleanup, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { NotebookSpec } from '@/types/lab';
+import type { NotebookSpec, ObservationRow } from '@/types/lab';
 import type { NotebookRow } from '@/hooks/useNotebook';
 import { notebookCsv } from './csv';
-import { LabNotebook } from './LabNotebook';
+import { LabNotebook, signedPercent } from './LabNotebook';
 
 const spec: NotebookSpec = {
   title: 'Observation table — V–I characteristic',
@@ -142,5 +142,56 @@ describe('the notebook table', () => {
     expect(screen.getByLabelText(/would not start the download/i)).toBeInTheDocument();
     URL.createObjectURL = original;
     cleanup();
+  });
+});
+
+describe('comparison from the student’s rows', () => {
+  it('uses fromRows over the live value', () => {
+    const own = { ...spec, comparison: { ...spec.comparison!, experimental: 999, fromRows: () => 20.5 } };
+    render(
+      <LabNotebook spec={own} rows={rows} title="Ohm" slug="ohm" conclusion="" onRecord={() => {}} onRemove={() => {}} onAnnotate={() => {}} onConclusion={() => {}} onClear={() => {}} />
+    );
+    expect(screen.getByText(/20\.50/)).toBeInTheDocument();
+    expect(screen.queryByText(/999/)).toBeNull();
+    cleanup();
+  });
+
+  it('exports the fit lines after the comparison', () => {
+    const csv = notebookCsv({ title: 'Ohm', spec, rows, conclusion: '', comparison: spec.comparison, fit: [['Slope = R (Ω)', '19.88 ± 0.18']] });
+    expect(csv.split('\r\n')).toContain('Slope = R (Ω),19.88 ± 0.18');
+  });
+
+  it('averages only readings taken on the present setup', () => {
+    // R = 20 Ω now; the third reading was taken on a 50 Ω load.
+    const mean = { ...spec, comparison: { ...spec.comparison!, fromRows: (rs: ObservationRow[]) => rs.reduce((a, r) => a + Number(r.r), 0) / rs.length } };
+    const stamped: NotebookRow[] = [
+      { ...rows[0], __ref: 20 },
+      { ...rows[1], __ref: 20 },
+      { __n: 3, __t: 0, __note: '', __settings: '', v: 5, i: 0.1, r: 0, __ref: 50 }
+    ];
+    render(
+      <LabNotebook spec={mean} rows={stamped} title="Ohm" slug="ohm" conclusion="" onRecord={() => {}} onRemove={() => {}} onAnnotate={() => {}} onConclusion={() => {}} onClear={() => {}} />
+    );
+    expect(screen.getByText(/2 of 3 readings, present setup/)).toBeInTheDocument();
+    // Unfiltered, the mean would be (20 + 20 + 50)/3 = 30.00 Ω.
+    expect(document.querySelector('.notebook-compare dd')!.textContent).toBe('20.00 Ω');
+    cleanup();
+  });
+
+  it('shows a bare dash, without a unit, when there is nothing to average', () => {
+    const none = { ...spec, comparison: { ...spec.comparison!, fromRows: () => Number.NaN } };
+    render(
+      <LabNotebook spec={none} rows={rows} title="Ohm" slug="ohm" conclusion="" onRecord={() => {}} onRemove={() => {}} onAnnotate={() => {}} onConclusion={() => {}} onClear={() => {}} />
+    );
+    const dd = document.querySelector('.notebook-compare dd')!;
+    expect(dd.textContent).toBe('—');
+    cleanup();
+  });
+
+  it('never prints a negative zero percentage', () => {
+    expect(signedPercent(-0.0001)).toBe('0.00 %');
+    expect(signedPercent(1.234)).toBe('+1.23 %');
+    expect(signedPercent(-2.5)).toBe('-2.50 %');
+    expect(signedPercent(Number.NaN)).toBe('—');
   });
 });

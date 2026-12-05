@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { BRAND, documentTitle } from "@/app/branding/brand";
 import { EXPERIMENT_COUNT, EXPERIMENTS } from "@/experiments/registry";
 import { UNITS } from "@/data/units";
+import { CREDITS, type Credit } from "@/data/credits";
 import { UnitTile } from "@/components/common/Catalogue";
 import { Icons } from "@/components/common/Icons";
 import { useReveal } from "@/lab/fx/motion";
@@ -28,6 +29,42 @@ const PRINCIPLES: [ReactNode, string, string][] = [
     "Record trials, plot them and export a CSV for your practical file. Saved in this browser only.",
   ],
 ];
+
+const CREDIT_GROUPS: [Credit["use"], string][] = [
+  ["idea", "Ideas we learned from"],
+  ["shipped", "Software inside the lab"],
+  ["build", "Used to build and check it"],
+];
+
+/** Who this lab stands on, and exactly what each project gave it. */
+function Acknowledgements() {
+  return (
+    <section className="section section-tight" aria-labelledby="about-credits">
+      <div className="section-head" data-reveal>
+        <h2 id="about-credits">Acknowledgements</h2>
+      </div>
+      <div className="credit-groups">
+        {CREDIT_GROUPS.map(([use, title]) => (
+          <div key={use} className="credit-group glass-lite" data-reveal>
+            <h3>{title}</h3>
+            <ul className="credits">
+              {CREDITS.filter((c) => c.use === use).map((c) => (
+                <li key={c.name}>
+                  <a href={c.url} target="_blank" rel="noreferrer">
+                    {c.name}
+                  </a>
+                  <span className="credit-licence">{c.licence}</span>
+                  <span className="credit-by">{c.by}</span>
+                  <span className="credit-gave">{c.gave}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function AboutPage() {
   useEffect(() => {
@@ -92,9 +129,13 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <Acknowledgements />
+
       <p className="footnote">
-        Keyboard operable, screen-reader labelled and reduced-motion aware. All
-        code, artwork and text are original.
+        Keyboard operable, screen-reader labelled and reduced-motion aware. The
+        lab’s code, artwork and text are original; ideas from GPL projects are
+        reimplemented, never copied. Licence texts are in
+        THIRD_PARTY_NOTICES.md.
       </p>
     </div>
   );
