@@ -2,11 +2,13 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
-import { BatteryCell, MeterFace, MetreBridgeWire, Switch } from '@/components/instruments/Instruments';
+import { BatteryCell, Lead, MeterFace, MetreBridgeWire, Switch } from '@/components/instruments/Instruments';
+import { PotentialKey, potentialScale } from '@/components/instruments/potential';
 import { num, ro, meanOf } from './_shared';
 import { DragX, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './emf-comparison.meta';
+import { FLOW_DISCLOSURE } from '@/lab/motion';
 
 export { meta };
 
@@ -103,7 +105,32 @@ function Stage({ params, set, control }: StageApi) {
   const l1 = num(params, 'l1', 80);
   const l2 = num(params, 'l2', 64);
   const wireOk = driver > Math.max(emf1, emf2);
-  const twoWay = 'M250 430 H330 M330 430 L390 404 M330 430 V456';
+  const k = driver / 100; // V per cm along the wire
+  // The galvanometer compares E₁ (key thrown to E₁) with the wire at the jockey; ±8 cm is full scale.
+  const off = (emf1 - k * l1) / (k * 8);
+  const deflection = Math.max(-1, Math.min(1, off));
+  const nulled = Math.abs(off) < 0.02;
+  const iG = nulled ? 0 : -off;
+
+  const WIRE_Y = 282;
+  const A = 120;
+  const jx = A + (l1 / 100) * 620;
+  const vA = 100 * k;
+  const P = potentialScale([vA, 0]);
+  const leads: { d: string; v: number; flow: number }[] = [
+    // Driver loop: + → A … wire … B → K₁ → −.
+    { d: `M${A} ${WIRE_Y} V420 H228`, v: vA, flow: -1 },
+    { d: 'M288 420 H354', v: 0, flow: -1 },
+    { d: `M406 420 H740 V${WIRE_Y}`, v: 0, flow: -1 },
+    // Cell loop: both + terminals to A; the two-way key picks which − goes to G and the jockey.
+    { d: `M${A} ${WIRE_Y} V150 H150`, v: vA, flow: 0 },
+    { d: 'M150 150 H178', v: vA, flow: 0 },
+    { d: 'M150 150 V96 H178', v: vA, flow: 0 },
+    { d: 'M238 150 H320', v: vA - emf1, flow: iG },
+    { d: 'M238 96 H320', v: vA - emf2, flow: 0 },
+    { d: 'M400 123 H442', v: vA - emf1, flow: iG },
+    { d: `M470 151 V214 H${jx} V${WIRE_Y - 30}`, v: vA - k * l1, flow: iG }
+  ];
 
   return (
     <svg viewBox="0 0 900 520" className="svg-lab" preserveAspectRatio="xMidYMid meet">
@@ -111,28 +138,41 @@ function Stage({ params, set, control }: StageApi) {
       <text x={450} y={34} textAnchor="middle" fontSize={14} fill="#eaf1f8" fontWeight={600}>
         Potentiometer comparison of two cells
       </text>
-      <MetreBridgeWire x={120} y={282} length={620} jockeyCm={l1} live={wireOk} showScale />
-      <g transform={`translate(${120 + (l2 / 100) * 620} 0)`}>
-        <line x1={0} y1={274} x2={0} y2={254} stroke="#9d8cff" strokeWidth={2} strokeDasharray="4 3" />
-        <text y={248} textAnchor="middle" fontSize={10} fill="#9d8cff" fontFamily="ui-monospace, monospace">l₂ = {l2.toFixed(1)}</text>
+      <MetreBridgeWire x={A} y={WIRE_Y} length={620} jockeyCm={l1} live={wireOk} showScale />
+      <text x={A - 8} y={WIRE_Y + 4} textAnchor="end" fontSize={11} fill="#8497ad">A</text>
+      <text x={748} y={WIRE_Y + 4} fontSize={11} fill="#8497ad">B</text>
+      <g transform={`translate(${A + (l2 / 100) * 620} 0)`}>
+        <line x1={0} y1={WIRE_Y - 8} x2={0} y2={WIRE_Y - 30} stroke="#9d8cff" strokeWidth={2} strokeDasharray="4 3" />
+        <text y={WIRE_Y - 40} textAnchor="middle" fontSize={10} fill="#9d8cff" fontFamily="ui-monospace, monospace">l₂ = {l2.toFixed(1)}</text>
       </g>
-      <text x={120 + (l1 / 100) * 620} y={248} textAnchor="middle" fontSize={10} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+      <text x={jx + 10} y={WIRE_Y - 34} textAnchor="start" fontSize={10} fill="#ffc65c" fontFamily="ui-monospace, monospace">
         l₁ = {l1.toFixed(1)}
       </text>
-      <BatteryCell x={70} y={380} emf={driver} live={wireOk} label="driver" />
-      <text x={70} y={416} textAnchor="middle" fontSize={9} fill="#8497ad">{driver.toFixed(1)} V</text>
-      <BatteryCell x={250} y={430} emf={emf1} live label="E₁" />
-      <BatteryCell x={250} y={490} emf={emf2} live label="E₂" />
-      <path d={twoWay} fill="none" className="lead lead-live" strokeWidth={2} />
-      <circle cx={390} cy={404} r={4} fill="#ffc65c" />
-      <circle cx={330} cy={456} r={4} fill="#4a5c72" />
-      <text x={410} y={408} fontSize={10} fill="#8497ad">two-way key selects E₁</text>
-      <Switch x={560} y={380} closed live={wireOk} label="K" />
-      <MeterFace x={700} y={430} scale={0.55} deflection={0} symbol="G" zeroCentre value="null" />
-      <text x={700} y={482} textAnchor="middle" fontSize={9} fill="#45d68b">null deflection</text>
-      <text x={450} y={510} textAnchor="middle" fontSize={11} fill="#5e7189">
-        ε₁/ε₂ = l₁/l₂ = {l1.toFixed(1)}/{l2.toFixed(1)} = {(l1 / l2).toFixed(4)} · gradient {(driver / 100).toFixed(4)} V/cm
+
+      {/* Driver loop below the wire. */}
+      <BatteryCell x={258} y={420} emf={driver} live={wireOk} label="driver" />
+      <Switch x={380} y={420} closed live label={'K\u2081'} />
+
+      {/* The two cells, with a two-way key thrown to E₁. */}
+      <BatteryCell x={208} y={150} emf={emf1} live label="E₁" />
+      <BatteryCell x={208} y={96} emf={emf2} live label="E₂" />
+      <circle cx={320} cy={150} r={4} fill="#ffc65c" />
+      <circle cx={320} cy={96} r={4} fill="#4a5c72" />
+      <circle cx={400} cy={123} r={4} fill="#ffc65c" />
+      <line x1={400} y1={123} x2={320} y2={150} stroke="#ffc65c" strokeWidth={2.4} strokeLinecap="round" />
+      <text x={360} y={190} textAnchor="middle" fontSize={9.5} fill="#8497ad">two-way key → E₁</text>
+      {leads.map((l, n) => (
+        <Lead key={n} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
+      ))}
+      <MeterFace x={470} y={123} scale={0.55} deflection={deflection} symbol="G" zeroCentre value={nulled ? 'null' : `${(deflection * 30).toFixed(0)} div`} />
+      <text x={470} y={170} textAnchor="middle" fontSize={9} fill={nulled ? '#45d68b' : '#ffc65c'}>
+        {nulled ? 'null deflection' : 'move the jockey to the null'}
       </text>
+      <text x={450} y={490} textAnchor="middle" fontSize={11} fill="#8fa3b8">
+        ε₁/ε₂ = l₁/l₂ = {l1.toFixed(1)}/{l2.toFixed(1)} = {(l1 / l2).toFixed(4)} · gradient {k.toFixed(4)} V/cm
+      </text>
+      <PotentialKey x={690} y={470} id="emf-potential" />
+      <text x={16} y={510} fontSize={9} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
       {/* Two jockeys on the potentiometer wire: one for each cell. */}
       <DragX
         spec={control('l1', 'slider')}
