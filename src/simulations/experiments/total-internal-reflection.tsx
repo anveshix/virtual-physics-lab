@@ -2,6 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
 import { AngleArc, Ray } from '@/components/instruments/Instruments';
 import { criticalAngle, fresnelReflectance, snellRefraction } from '@/physics-engine/optics';
 import { degToRad } from '@/physics-engine/units';
@@ -163,7 +164,7 @@ type Pt = { x: number; y: number };
 function blockGeometry(params: ParamValues) {
   const m = model(params);
   const cx = 380;
-  const cy = 280;
+  const cy = 258;
   const L = 180;
   const iRad = degToRad(m.i);
   const rRad = Number.isFinite(m.r) ? degToRad(m.r) : 0;
@@ -229,6 +230,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <RoomBackdrop />
       <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         {m.core.label} (n₁ = {m.core.n.toFixed(3)}) → n₂ = {m.n2.toFixed(3)} · i_c = {m.ic.toFixed(2)}°
       </text>
@@ -303,7 +305,7 @@ function Stage({ params, set, control }: StageApi) {
       </g>
       )}
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={458} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
         {m.tir ? `i = ${m.i.toFixed(1)}° > i_c — total internal reflection` : `n₁ sin i = n₂ sin r → refracted at ${m.r.toFixed(2)}°`} · n = 1/sin i_c = {m.nFromIc.toFixed(4)}
       </text>
 

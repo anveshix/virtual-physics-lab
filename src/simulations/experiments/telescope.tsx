@@ -2,6 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
 import { LensSvg, Ray } from '@/components/instruments/Instruments';
 import { telescopeNearPoint, telescopeNormalAdjustment } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive } from '@/physics-engine/validation';
@@ -167,6 +168,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <RoomBackdrop />
       <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         Astronomical telescope · {m.atNearPoint ? 'image at the near point' : 'normal adjustment'} · m = {m.magnification.toFixed(2)}×
       </text>
@@ -235,10 +237,10 @@ function Stage({ params, set, control }: StageApi) {
         m = β/α = {m.beta.toFixed(2)}°/{m.alpha.toFixed(2)}° = {Math.abs(m.magnification).toFixed(2)}× · L = {m.tube.toFixed(1)} cm
       </text>
 
-      <Knob spec={control('fo', 'slider')} params={params} onChange={set} x={110} y={92} radius={20} label="Focal length of the objective — turn the dial" />
-      <Knob spec={control('fe', 'slider')} params={params} onChange={set} x={240} y={92} radius={19} label="Focal length of the eyepiece — turn the dial" />
-      <Knob spec={control('alpha', 'slider')} params={params} onChange={set} x={580} y={92} radius={19} label="Angle subtended by the object — turn the dial" />
-      <StageSwitch spec={control('nearPoint', 'toggle')} states={{ on: 'ON', off: 'OFF' }} params={params} onChange={set} x={710} y={92} label="Near point" />
+      <Knob spec={control('fo', 'slider')} params={params} onChange={set} x={90} y={92} radius={20} label="Focal length of the objective — turn the dial" />
+      <Knob spec={control('fe', 'slider')} params={params} onChange={set} x={300} y={92} radius={19} label="Focal length of the eyepiece — turn the dial" />
+      <Knob spec={control('alpha', 'slider')} params={params} onChange={set} x={540} y={92} radius={19} label="Angle subtended by the object — turn the dial" />
+      <StageSwitch spec={control('nearPoint', 'toggle')} states={{ on: 'ON', off: 'OFF' }} params={params} onChange={set} x={730} y={92} label="Near point" />
     </svg>
   );
 }

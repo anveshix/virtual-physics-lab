@@ -2,6 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
 import { AngleArc, Ray } from '@/components/instruments/Instruments';
 import { criticalAngle, fresnelReflectance, snellRefraction } from '@/physics-engine/optics';
 import { degToRad } from '@/physics-engine/units';
@@ -188,6 +189,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <RoomBackdrop />
       <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
         {m.reversed ? `${m.medium.label} → air` : `Air → ${m.medium.label}`} · n = {m.medium.n.toFixed(3)}
       </text>

@@ -275,15 +275,47 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
         Prism · A = {m.apex.toFixed(0)}° · i = {m.i.toFixed(1)}° · δ = {Number.isFinite(m.deviation) ? `${m.deviation.toFixed(2)}°` : 'TIR'}
       </text>
 
+      {/* Drawing board with a sheet of white paper, as the practical is done. */}
+      <defs>
+        <radialGradient id="prism-paper" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stopColor="#1d2a3b" />
+          <stop offset="100%" stopColor="#0c131d" />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={0} width={820} height={470} fill="#070c14" />
+      <rect x={160} y={150} width={600} height={226} rx={10} fill="url(#lab-wood)" stroke="#2b1a0c" />
+      <rect x={176} y={164} width={568} height={198} rx={4} fill="url(#prism-paper)" stroke="#31465e" />
+      {[130, 170, 210, 250, 290].map((yy) => (
+        <line key={yy} x1={176} y1={yy + 60} x2={744} y2={yy + 60} stroke="#1b2a3c" strokeWidth={0.8} />
+      ))}
+      {[0, 1, 2, 3].map((k) => (
+        <circle key={k} cx={k % 2 ? 740 : 180} cy={k < 2 ? 168 : 358} r={3.5} fill="url(#lab-brass)" stroke="#6f5320" />
+      ))}
+      <polygon
+        points={`${apexPt.x + 6},${apexPt.y + 8} ${baseL.x + 8},${baseL.y + 8} ${baseR.x + 8},${baseR.y + 8}`}
+        fill="#000"
+        opacity={0.5}
+        filter="url(#lab-soft)"
+      />
       <polygon
         points={`${apexPt.x},${apexPt.y} ${baseL.x},${baseL.y} ${baseR.x},${baseR.y}`}
         fill="url(#lab-glass)"
-        stroke="#8fc7e8"
-        strokeWidth={1.4}
+        stroke="#bfe6f7"
+        strokeWidth={2}
+        strokeLinejoin="round"
+        style={{ filter: 'drop-shadow(0 0 8px #6ee7ff55)' }}
+      />
+      <polygon
+        points={`${apexPt.x},${apexPt.y + 14} ${baseL.x + 16},${baseL.y - 6} ${baseR.x - 16},${baseR.y - 6}`}
+        fill="none"
+        stroke="#fff"
+        strokeOpacity={0.22}
+        strokeWidth={1.2}
+        strokeLinejoin="round"
       />
 
       {/* Normal at the point of incidence. */}

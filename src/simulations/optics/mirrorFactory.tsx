@@ -255,7 +255,7 @@ export function makeMirrorStage(config: MirrorConfig) {
               params={params}
               onChange={(key, value) => set(key, value)}
               x={g.originX}
-              y={g.axisY + 96}
+              y={g.axisY + 120}
               length={g.originX - xOf(g, -60)}
               mapping={{ toValue: (dx) => -dx / g.scale, invert: (u) => xOf(g, -u) }}
               label="Object distance u — drag along the bench"
