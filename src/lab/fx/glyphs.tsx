@@ -42,6 +42,9 @@ type GlyphKind =
 
 const BY_SLUG: Record<string, GlyphKind> = {
   "coulombs-law": "charges",
+  "gauss-law": "cage",
+  "electric-dipole": "charges",
+  "capacitor-combinations": "capacitor",
   "electric-field-charges": "charges",
   "potential-difference": "potential",
   "faraday-cage": "cage",
