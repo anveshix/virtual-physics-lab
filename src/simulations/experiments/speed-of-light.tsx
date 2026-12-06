@@ -218,7 +218,7 @@ function Stage({ params, set, control }: StageApi) {
       <line x1={100} y1={110} x2={140} y2={110} stroke="#45d68b" strokeWidth={1.2} strokeDasharray="4 3" />
       <text x={96} y={114} textAnchor="end" style={{ fontSize: 12.5 }} fill="#45d68b">zero</text>
       <circle cx={120} cy={110 - spotPx} r={5} fill="#ffd257" filter="url(#lab-glow)" />
-      <text x={144} y={114 - spotPx} style={{ fontSize: 12.5 }} fill="#ffd257" fontFamily="ui-monospace, monospace">
+      <text x={144} y={Math.max(70, 114 - spotPx)} style={{ fontSize: 12.5 }} fill="#ffd257" fontFamily="ui-monospace, monospace">
         s = {(m.shift * 1000).toFixed(4)} mm
       </text>
 

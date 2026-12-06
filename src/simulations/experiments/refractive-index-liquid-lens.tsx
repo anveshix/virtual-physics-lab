@@ -239,7 +239,7 @@ function Stage({ params, set, control }: StageApi) {
 
       <line x1={640} y1={lensY} x2={640} y2={lensY - 45 * scale} className="dim-line" />
       <line x1={632} y1={lensY} x2={648} y2={lensY} stroke="#5e7189" strokeWidth={1.2} />
-      <text x={654} y={lensY - m.needle * scale / 2} style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={632} y={lensY - m.needle * scale / 2} textAnchor="end" style={{ fontSize: 13 }} fill="#a9bbcf">
         h = {m.needle.toFixed(2)} cm
       </text>
 

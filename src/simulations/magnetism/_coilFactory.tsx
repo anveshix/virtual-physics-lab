@@ -237,7 +237,7 @@ export function makeCoilStage(c: CoilConfig) {
             </text>
           </g>
         ) : null}
-        <text x={400} y={68} textAnchor="middle" style={{ fontSize: 15 }} fill="#eaf1f8" fontWeight={600}>
+        <text x={400} y={36} textAnchor="middle" style={{ fontSize: 17 }} fill="#eaf1f8" fontWeight={600}>
           {c.meta.title}
         </text>
         <text x={400} y={352} textAnchor="middle" style={{ fontSize: 13 }} fill="#5e7189">
@@ -267,7 +267,7 @@ export function makeCoilStage(c: CoilConfig) {
           params={params}
           onChange={(key, value) => set(key, value)}
           x={400}
-          y={414}
+          y={426}
           length={20 * scale}
           mapping={{ toValue: (dx) => dx / scale, invert: (cm) => 400 + cm * scale }}
           label="Axial position of the search coil — drag it along the axis"
