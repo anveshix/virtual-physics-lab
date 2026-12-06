@@ -128,7 +128,7 @@ function Stage({ params, set, control }: StageApi) {
 
   const barX = 40;
   const barW = 660;
-  const barY = 120;
+  const barY = 84;
   const markerX = barX + fraction * barW;
 
   const visibleColor =
@@ -139,26 +139,43 @@ function Stage({ params, set, control }: StageApi) {
         })()
       : band.color;
 
-  const pathRef = useRef<SVGPathElement>(null);
-  const t0 = useRef(performance.now());
   // Illustrative only — the drawn wave is not to physical scale, or nothing on
   // screen would be visible across twelve decades of wavelength. Shorter
-  // (higher-energy) wavelengths simply pack more visual cycles into the band.
-  const visualCycles = 2 + (1 - fraction) * 7;
+  // (higher-energy) wavelengths simply pack more visual cycles into the panel.
+  const visualCycles = 2 + (1 - fraction) * 6;
+  const eRef = useRef<SVGPathElement>(null);
+  const bRef = useRef<SVGPathElement>(null);
+  const eStems = useRef<(SVGLineElement | null)[]>([]);
+  const bStems = useRef<(SVGLineElement | null)[]>([]);
+  const t0 = useRef(performance.now());
+  const WX = 190;
+  const WW = 470;
+  const WY = 276;
+  const AMP = 30;
+  const STEMS = 28;
 
   useEffect(() => {
     let raf = 0;
-    const width = 600;
-    const amp = 26;
     const frame = (now: number): void => {
       const t = (now - t0.current) / 1000;
-      const pts: string[] = [];
-      for (let i = 0; i <= 120; i += 1) {
-        const x = 60 + (i / 120) * width;
-        const phase = (i / 120) * visualCycles * Math.PI * 2 - t * 3;
-        pts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${(230 - Math.sin(phase) * amp).toFixed(1)}`);
+      const ePts: string[] = [];
+      const bPts: string[] = [];
+      for (let i = 0; i <= 140; i += 1) {
+        const x = WX + (i / 140) * WW;
+        const v = Math.sin((i / 140) * visualCycles * Math.PI * 2 - t * 3);
+        ePts.push(`${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${(WY - v * AMP).toFixed(1)}`);
+        bPts.push(`${i === 0 ? 'M' : 'L'}${(x + v * AMP * 0.62).toFixed(1)} ${(WY + v * AMP * 0.34).toFixed(1)}`);
       }
-      if (pathRef.current) pathRef.current.setAttribute('d', pts.join(' '));
+      eRef.current?.setAttribute('d', ePts.join(' '));
+      bRef.current?.setAttribute('d', bPts.join(' '));
+      for (let k = 0; k < STEMS; k += 1) {
+        const x = WX + ((k + 0.5) / STEMS) * WW;
+        const v = Math.sin(((k + 0.5) / STEMS) * visualCycles * Math.PI * 2 - t * 3);
+        const e = eStems.current[k];
+        const bs = bStems.current[k];
+        if (e) { e.setAttribute('x1', x.toFixed(1)); e.setAttribute('x2', x.toFixed(1)); e.setAttribute('y1', String(WY)); e.setAttribute('y2', (WY - v * AMP).toFixed(1)); }
+        if (bs) { bs.setAttribute('x1', x.toFixed(1)); bs.setAttribute('y1', String(WY)); bs.setAttribute('x2', (x + v * AMP * 0.62).toFixed(1)); bs.setAttribute('y2', (WY + v * AMP * 0.34).toFixed(1)); }
+      }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -168,44 +185,79 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 740 360" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={370} y={28} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={370} y={26} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={600}>
         {band.name} — λ = {formatQuantity(lambdaM, 'm', 3)}
       </text>
-      <text x={370} y={46} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={370} y={46} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">
         used for {band.use}
       </text>
 
-      {/* The spectrum bar, one segment per band, spanning the log-wavelength slider range. */}
+      <defs>
+        <linearGradient id="em-rainbow" x1="0" y1="0" x2="1" y2="0">
+          {[380, 440, 490, 530, 580, 620, 700].map((nm, i, arr) => {
+            const c = wavelengthToRgb(nm);
+            return <stop key={nm} offset={`${(i / (arr.length - 1)) * 100}%`} stopColor={`rgb(${c.r}, ${c.g}, ${c.b})`} />;
+          })}
+        </linearGradient>
+      </defs>
+      <rect x={0} y={0} width={740} height={360} fill="#0a1019" />
+
+      {/* The spectrum bar: one segment per band on a log-wavelength axis; the visible slice is a true rainbow. */}
       {BANDS.map((b, i) => {
         const prevMax = i === 0 ? LOG_MIN : Math.log10(BANDS[i - 1].maxLambda);
         const thisMax = Number.isFinite(b.maxLambda) ? Math.log10(b.maxLambda) : LOG_MAX;
         const x0 = barX + ((Math.max(prevMax, LOG_MIN) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * barW;
         const x1 = barX + ((Math.min(thisMax, LOG_MAX) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * barW;
-        return <rect key={b.name} x={x0} y={barY} width={Math.max(1, x1 - x0)} height={22} fill={b.color} opacity={b.name === band.name ? 0.95 : 0.35} />;
+        const active = b.name === band.name;
+        const vis = b.name === 'Visible light';
+        return (
+          <g key={b.name}>
+            <rect x={x0} y={barY} width={Math.max(1, x1 - x0)} height={34} fill={vis ? 'url(#em-rainbow)' : b.color} opacity={active ? 1 : 0.4} stroke="#0a1019" strokeWidth={1.5} />
+            <text x={(x0 + x1) / 2} y={barY - 8} textAnchor="middle" style={{ fontSize: 11 }} fontWeight={active ? 700 : 500} fill={active ? '#eaf1f8' : '#8497ad'}>
+              {b.name === 'Visible light' ? 'Visible' : b.name === 'Ultraviolet' ? 'UV' : b.name === 'Infrared' ? 'IR' : b.name === 'Gamma ray' ? 'γ' : b.name === 'Radio wave' ? 'Radio' : b.name === 'Microwave' ? 'Micro' : b.name}
+            </text>
+          </g>
+        );
       })}
-      <rect x={barX} y={barY} width={barW} height={22} fill="none" stroke="#293a4e" strokeWidth={1} />
-      <polygon points={`${markerX - 6},${barY - 10} ${markerX + 6},${barY - 10} ${markerX},${barY - 1}`} fill="#eaf1f8" />
-      <text x={barX} y={barY + 38} style={{ fontSize: 12.5 }} fill="#5e7189">
-        shorter · higher energy
-      </text>
-      <text x={barX + barW} y={barY + 38} style={{ fontSize: 12.5 }} fill="#5e7189" textAnchor="end">
-        longer · lower energy
-      </text>
+      <rect x={barX} y={barY} width={barW} height={34} fill="none" stroke="#3a5069" strokeWidth={1.2} />
+      {[[-12, '1 pm'], [-9, '1 nm'], [-6, '1 µm'], [-3, '1 mm'], [0, '1 m'], [3, '1 km']].map(([e, lbl]) => {
+        const tx = barX + ((Number(e) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * barW;
+        return (
+          <g key={String(lbl)}>
+            <line x1={tx} y1={barY + 34} x2={tx} y2={barY + 42} stroke="#5e7189" />
+            <text x={tx} y={barY + 56} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">{lbl}</text>
+          </g>
+        );
+      })}
+      <g style={{ filter: 'drop-shadow(0 0 6px #fff)' }}>
+        <polygon points={`${markerX - 7},${barY - 28} ${markerX + 7},${barY - 28} ${markerX},${barY - 14}`} fill="#eaf1f8" />
+        <line x1={markerX} y1={barY - 14} x2={markerX} y2={barY + 34} stroke="#fff" strokeWidth={2} />
+      </g>
 
-      {/* Illustrative transverse wave — not to scale. */}
-      <rect x={40} y={170} width={660} height={130} rx={10} fill="#0d1621" stroke="#26374a" />
-      <line x1={60} y1={230} x2={660} y2={230} stroke="#26374a" strokeWidth={1} />
-      <path ref={pathRef} d="" fill="none" stroke={visibleColor} strokeWidth={2.4} strokeLinecap="round" />
-      <text x={370} y={286} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
-        transverse E-field oscillation — illustrative, not to scale
+      {/* Electromagnetic wave: E and B oscillate in perpendicular planes, both perpendicular to the direction of travel. */}
+      <rect x={150} y={196} width={550} height={146} rx={12} fill="#0d1621" stroke="#26374a" />
+      <line x1={WX - 20} y1={WY} x2={WX + WW + 14} y2={WY} stroke="#5e7189" strokeWidth={1.4} markerEnd="url(#lab-arrow)" />
+      <text x={WX + WW + 8} y={WY + 22} textAnchor="end" style={{ fontSize: 14 }} fill="#cfdcea" fontWeight={700}>c →</text>
+      {Array.from({ length: STEMS }, (_, k) => (
+        <g key={k}>
+          <line ref={(el) => { bStems.current[k] = el; }} stroke="#9d8cff" strokeWidth={1.4} opacity={0.55} />
+          <line ref={(el) => { eStems.current[k] = el; }} stroke={visibleColor} strokeWidth={1.4} opacity={0.5} />
+        </g>
+      ))}
+      <path ref={bRef} d="" fill="none" stroke="#9d8cff" strokeWidth={2.4} strokeLinecap="round" />
+      <path ref={eRef} d="" fill="none" stroke={visibleColor} strokeWidth={2.8} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 5px ${visibleColor})` }} />
+      <text x={164} y={218} style={{ fontSize: 14 }} fill={visibleColor} fontWeight={700}>E  (electric field)</text>
+      <text x={164} y={236} style={{ fontSize: 14 }} fill="#b6a8ff" fontWeight={700}>B  (magnetic field)</text>
+      <text x={425} y={334} textAnchor="middle" style={{ fontSize: 12 }} fill="#8497ad">
+        E ⟂ B ⟂ direction of travel · illustrative, not to scale
       </text>
 
       <Knob
         spec={control('logLambda', 'slider')}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={80}
-        y={318}
+        x={72}
+        y={270}
         radius={18}
         label="Wavelength across the spectrum"
       />
