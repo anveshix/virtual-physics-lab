@@ -61,7 +61,7 @@ describe('CanvasStage', () => {
 
   it('does not throw where there is no 2D context, and never calls the painter', () => {
     // jsdom returns null from getContext, which is exactly what a locked-down
-    // browser does. All 61 simulators mount in jsdom, so this path must be safe.
+    // browser does. All 64 simulators mount in jsdom, so this path must be safe.
     const draw = vi.fn();
     expect(() => render(<CanvasStage draw={draw} label="x" />)).not.toThrow();
     expect(draw).not.toHaveBeenCalled();
