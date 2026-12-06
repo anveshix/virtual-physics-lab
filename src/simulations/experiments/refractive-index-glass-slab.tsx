@@ -212,7 +212,9 @@ function Stage({ params, set, control }: StageApi) {
       {/* Paper, ink mark and the slab standing on it. */}
       <rect x={240} y={baseY} width={340} height={12} fill="#e8e2d4" />
       <text x={410} y={baseY + 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1c2836">✕</text>
-      <rect x={300} y={slabTop} width={220} height={slabH} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.2} />
+      <rect x={306} y={slabTop + 10} width={220} height={slabH} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
+      <rect x={300} y={slabTop} width={220} height={slabH} fill="url(#lab-glass)" stroke="#bfe6f7" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 8px #6ee7ff44)' }} />
+      <rect x={304} y={slabTop + 4} width={212} height={5} rx={2.5} fill="#fff" opacity={0.28} />
       <text x={532} y={slabTop + slabH / 2 + 4} style={{ fontSize: 12.5 }} fill="#8fc7e8">t = {m.tMm.toFixed(1)} mm</text>
 
       {/* The raised image of the mark. */}

@@ -129,57 +129,98 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 600 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={300} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={300} y={30} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={600}>
         {emits ? `n = ${n} → n_f = ${nf} — ${s.label.split(' (')[0]} series` : `n = ${n} — pick n_f below this orbit to emit`}
       </text>
 
-      {Array.from({ length: MAX_N }, (_, i) => i + 1).map((k) => (
-        <circle
-          key={k}
-          cx={cx}
-          cy={cy}
-          r={radiusFor(k)}
-          fill="none"
-          stroke={k === n ? '#ff8a5c' : k === nf ? s.color : '#26374a'}
-          strokeWidth={k === n || k === nf ? 2 : 1}
-          strokeDasharray={k === n || k === nf ? undefined : '2 4'}
-          opacity={k === n || k === nf ? 0.9 : 0.5}
-        />
-      ))}
-      {Array.from({ length: MAX_N }, (_, i) => i + 1).map((k) => (
-        <text key={`lbl${k}`} x={cx + radiusFor(k) + 4} y={cy - 4} style={{ fontSize: 12.5 }} fill="#5e7189">
-          n={k}
-        </text>
-      ))}
+      <defs>
+        <radialGradient id="bohr-nucleus" cx="40%" cy="40%" r="65%">
+          <stop offset="0%" stopColor="#ffd9a0" />
+          <stop offset="60%" stopColor="#ff8a5c" />
+          <stop offset="100%" stopColor="#b3361f" />
+        </radialGradient>
+        <radialGradient id="bohr-halo" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff8a5c" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="#ff8a5c" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id="bohr-electron" cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#e6f2ff" />
+          <stop offset="55%" stopColor="#5aa9ff" />
+          <stop offset="100%" stopColor="#1b4f9c" />
+        </radialGradient>
+        <radialGradient id="bohr-room" cx="50%" cy="52%" r="55%">
+          <stop offset="0%" stopColor="#14223a" />
+          <stop offset="100%" stopColor="#060a12" />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={0} width={600} height={470} fill="url(#bohr-room)" />
 
-      {/* Nucleus. */}
-      <circle cx={cx} cy={cy} r={9} fill="url(#lab-brass)" stroke="#8a6522" />
-      <text x={cx} y={cy + 3} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={700} fill="#2c1d05">
-        p
+      {Array.from({ length: MAX_N }, (_, i) => i + 1).map((k) => {
+        const hot = k === n || k === nf;
+        const col = k === n ? '#ff8a5c' : s.color;
+        return (
+          <circle
+            key={k}
+            cx={cx}
+            cy={cy}
+            r={radiusFor(k)}
+            fill="none"
+            stroke={hot ? col : '#3a5069'}
+            strokeWidth={hot ? 2.6 : 1.2}
+            strokeDasharray={hot ? undefined : '2 5'}
+            opacity={hot ? 0.95 : 0.7}
+            style={hot ? { filter: `drop-shadow(0 0 6px ${col})` } : undefined}
+          />
+        );
+      })}
+      {Array.from({ length: MAX_N }, (_, i) => i + 1).map((k) => {
+        const ang = (-58 * Math.PI) / 180;
+        const r = radiusFor(k);
+        return (
+          <text
+            key={`lbl${k}`}
+            x={cx + Math.cos(ang) * r + 8}
+            y={cy + Math.sin(ang) * r}
+            style={{ fontSize: 13 }}
+            fill={k === n ? '#ffb08a' : k === nf ? s.color : '#8fa3b8'}
+            fontWeight={k === n || k === nf ? 700 : 500}
+          >
+            n={k}
+          </text>
+        );
+      })}
+
+      {/* Nucleus: a proton with its glow. */}
+      <circle cx={cx} cy={cy} r={34} fill="url(#bohr-halo)" />
+      <circle cx={cx} cy={cy} r={13} fill="url(#bohr-nucleus)" stroke="#7a2a14" />
+      <text x={cx} y={cy + 5} textAnchor="middle" style={{ fontSize: 14 }} fontWeight={800} fill="#fff">
+        +
       </text>
 
-      {/* Electron on orbit n. */}
-      <circle cx={cx + radiusFor(n)} cy={cy} r={6} fill="#5aa9ff" stroke="#cfe4ff" strokeWidth={1.2} />
+      {/* Electron on orbit n, a glossy sphere. */}
+      <circle cx={cx + radiusFor(n)} cy={cy} r={11} fill="#5aa9ff" opacity={0.25} />
+      <circle cx={cx + radiusFor(n)} cy={cy} r={7.5} fill="url(#bohr-electron)" stroke="#cfe4ff" strokeWidth={1} />
 
-      {/* Emitted photon, drawn as a wavy arrow from orbit n inward to orbit n_f. */}
+      {/* Emitted photon: a wavy arrow from orbit n in to orbit n_f. */}
       {emits ? (
-        <g>
+        <g style={{ filter: `drop-shadow(0 0 5px ${s.color})` }}>
           <path
-            d={`M${cx + radiusFor(n) - 6} ${cy - 8} q-10 -14 -20 0 q-10 14 -20 0 q-10 -14 -20 0 q-10 14 -20 0 L${cx + radiusFor(nf) + 4} ${cy - 8}`}
+            d={`M${cx + radiusFor(n) - 10} ${cy} q-10 -14 -20 0 q-10 14 -20 0 q-10 -14 -20 0 q-10 14 -20 0 L${cx + radiusFor(nf) + 8} ${cy}`}
             fill="none"
             stroke={s.color}
-            strokeWidth={2}
+            strokeWidth={3}
             strokeLinecap="round"
           />
           <polygon
-            points={`${cx + radiusFor(nf)},${cy - 8} ${cx + radiusFor(nf) + 10},${cy - 14} ${cx + radiusFor(nf) + 10},${cy - 2}`}
+            points={`${cx + radiusFor(nf)},${cy} ${cx + radiusFor(nf) + 12},${cy - 7} ${cx + radiusFor(nf) + 12},${cy + 7}`}
             fill={s.color}
-            transform={`rotate(180 ${cx + radiusFor(nf)} ${cy - 8})`}
           />
-          <text x={cx} y={cy - radiusFor(n) - 12} textAnchor="middle" style={{ fontSize: 12.5 }} fill={s.color} fontFamily="ui-monospace, monospace">
-            hν = {(Math.abs(bohrEnergyEv(n) - bohrEnergyEv(nf))).toFixed(2)} eV
-          </text>
         </g>
+      ) : null}
+      {emits ? (
+        <text x={cx} y={cy - radiusFor(n) - 14} textAnchor="middle" style={{ fontSize: 15 }} fill={s.color} fontFamily="ui-monospace, monospace" fontWeight={700}>
+          hν = {(Math.abs(bohrEnergyEv(n) - bohrEnergyEv(nf))).toFixed(2)} eV
+        </text>
       ) : null}
 
       <Knob
