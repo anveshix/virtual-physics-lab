@@ -2,6 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
 import { malusIntensity } from '@/physics-engine/optics';
 import { col, num, ro, singleSeriesGraph } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
@@ -91,9 +92,22 @@ function Stage({ params, set, control }: StageApi) {
   const frac = i0 > 0 ? i / i0 : 0;
   const beamOpacity = 0.12 + frac * 0.8;
 
+  const BENCH_Y = 352;
   const drawAxes = (x: number, angle: number, label: string, color: string) => (
     <g transform={`translate(${x} 236)`}>
-      <circle r={64} fill="#0d1621" stroke="#3a4c60" />
+      {/* Stand rising from the bench rail. */}
+      <rect x={-5} y={64} width={10} height={BENCH_Y - 236 - 64} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={-18} y={BENCH_Y - 236 - 8} width={36} height={12} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
+      {/* Rotation mount: graduated ring around a tinted polaroid sheet. */}
+      <circle r={64} fill="#0d1621" fillOpacity={0.8} stroke="none" />
+      <circle r={72} fill="none" stroke="url(#lab-metal-h)" strokeWidth={12} />
+      <circle r={78} fill="none" stroke="#07090d" strokeWidth={1} />
+      {Array.from({ length: 36 }, (_, k) => (
+        <line key={k} x1={0} y1={-66} x2={0} y2={k % 3 === 0 ? -74 : -70} stroke="#10161f" strokeWidth={k % 9 === 0 ? 1.8 : 0.8} transform={`rotate(${k * 10})`} />
+      ))}
+      <g transform={`rotate(${angle})`}>
+        <path d="M-5 -78 L5 -78 L0 -64 Z" fill={color} />
+      </g>
       <circle r={64} fill="none" stroke={color} strokeWidth={1} opacity={0.35} />
       <g transform={`rotate(${angle})`}>
         {Array.from({ length: 7 }, (_, k) => (
@@ -103,7 +117,7 @@ function Stage({ params, set, control }: StageApi) {
           <line key={`p${k}`} x1={-46} y1={-54 + k * 18} x2={46} y2={-54 + k * 18} stroke={color} strokeWidth={1.6} opacity={0.85} />
         ))}
       </g>
-      <text y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill={color}>
+      <text y={-90} textAnchor="middle" style={{ fontSize: 14 }} fill={color} fontWeight={600}>
         {label}
       </text>
     </g>
@@ -112,8 +126,25 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <circle cx={90} cy={236} r={26} fill="#ffe6a8" opacity={unpol ? 0.7 : 0.95} />
-      <text x={90} y={280} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">source</text>
+      <RoomBackdrop />
+      <defs>
+        <radialGradient id="malus-bulb" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fffbe6" />
+          <stop offset="55%" stopColor="#ffd98a" />
+          <stop offset="100%" stopColor="#ffb454" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      {/* Bench rail along the bottom. */}
+      <ellipse cx={410} cy={BENCH_Y + 22} rx={350} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <rect x={40} y={BENCH_Y} width={740} height={16} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={40} y={BENCH_Y} width={740} height={3} rx={1.5} fill="#fff" opacity={0.35} />
+      {/* Lamp house with the filament glowing inside. */}
+      <rect x={56} y={186} width={64} height={100} rx={8} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <circle cx={104} cy={236} r={34} fill="url(#malus-bulb)" opacity={unpol ? 0.8 : 1} />
+      <circle cx={104} cy={236} r={13} fill="#fffbe6" />
+      <rect x={82} y={BENCH_Y - 66} width={10} height={66} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <circle cx={90} cy={236} r={0} fill="#ffe6a8" opacity={0} />
+      <text x={88} y={176} textAnchor="middle" style={{ fontSize: 14 }} fill="#a9bbcf">source</text>
       {unpol
         ? Array.from({ length: 8 }, (_, k) => (
             <line key={k} x1={120 + k * 14} y1={236 - 20} x2={120 + k * 14 + 8} y2={236 + 20} stroke="#ffd257" strokeWidth={1.4} opacity={0.5} transform={`rotate(${k * 22} ${124 + k * 14} 236)`} />
@@ -126,9 +157,11 @@ function Stage({ params, set, control }: StageApi) {
       <rect x={560} y={222} width={180} height={28} fill="#9d8cff" opacity={Math.max(0.04, frac * 0.9)} />
       {drawAxes(560, theta, `analyser · ${theta.toFixed(0)}°`, '#9d8cff')}
       <rect x={742} y={150} width={16} height={172} rx={3} fill="#cfdcea" opacity={0.25 + frac * 0.75} />
-      <rect x={742} y={150} width={16} height={172} rx={3} fill="none" stroke="#5c7085" />
-      <text x={750} y={340} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
-      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <rect x={742} y={150} width={16} height={172} rx={3} fill="none" stroke="#9fb3c8" strokeWidth={2} />
+      <circle cx={750} cy={236} r={34} fill="url(#malus-bulb)" opacity={frac * 0.9} />
+      <rect x={745} y={322} width={10} height={BENCH_Y - 322} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <text x={750} y={BENCH_Y + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
+      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 17 }} fill="#eaf1f8" fontWeight={600}>
         I = I₀ cos²θ = {i.toFixed(2)} cd
       </text>
       <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">

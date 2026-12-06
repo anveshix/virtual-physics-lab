@@ -3,6 +3,8 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
+import { LaserHead } from '@/components/instruments/Instruments';
 import { centralMaximumHalfWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity } from '@/utils/format';
@@ -183,20 +185,20 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <RoomBackdrop />
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
         Single slit · a = {m.widthUm.toFixed(0)} µm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
       {/* Source and collimated beam. */}
-      <rect x={70} y={axisY - 16} width={54} height={32} rx={4} fill="#1d2836" stroke="#3a5069" strokeWidth={1.2} />
-      <text x={97} y={axisY + 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">laser</text>
+      <LaserHead x={64} y={axisY} colour={beam} label={"laser"} />
       {[-8, 0, 8].map((dy) => (
         <line key={dy} x1={124} y1={axisY + dy} x2={slitX} y2={axisY + dy} stroke={beam} strokeWidth={1.6} opacity={0.8} />
       ))}
 
       {/* The slit itself, drawn to the model's aperture. */}
-      <rect x={slitX - 5} y={100} width={10} height={150 - Math.max(m.widthUm / 22, 3)} fill="url(#lab-metal)" />
-      <rect x={slitX - 5} y={axisY + Math.max(m.widthUm / 22, 3)} width={10} height={150} fill="url(#lab-metal)" />
+      <rect x={slitX - 5} y={100} width={10} height={150 - Math.max(m.widthUm / 22, 3)} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY + Math.max(m.widthUm / 22, 3)} width={10} height={150} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
       <text x={slitX} y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">a = {m.widthUm.toFixed(0)} µm</text>
 
       {/* Diffracted envelope opening out towards the screen. */}
@@ -226,8 +228,9 @@ function Stage({ params, set, control }: StageApi) {
       <g transform={`translate(${screenX + 40} ${axisY + m.probeMm * mmToPx})`}>
         <line x1={-14} y1={0} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
         <circle r={4} fill="#ffc65c" className="stage-pin" />
-        <text x={10} y={4} style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
-          {m.probeMm.toFixed(2)} mm · {(m.intensity * 100).toFixed(1)} %
+        <text x={10} y={-2} style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+          <tspan x={10}>{m.probeMm.toFixed(2)} mm</tspan>
+          <tspan x={10} dy={15}>{(m.intensity * 100).toFixed(1)} %</tspan>
         </text>
       </g>
 
@@ -236,8 +239,8 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       <Knob spec={control('lambda', 'slider')} params={params} onChange={set} x={110} y={100} radius={19} label="Wavelength — turn the dial" />
-      <Knob spec={control('width', 'slider')} params={params} onChange={set} x={250} y={388} radius={19} label="Slit width — turn the dial" />
-      <Knob spec={control('distance', 'slider')} params={params} onChange={set} x={450} y={388} radius={19} label="Slit-to-screen distance — turn the dial" />
+      <Knob spec={control('width', 'slider')} params={params} onChange={set} x={340} y={388} radius={19} label="Slit width — turn the dial" />
+      <Knob spec={control('distance', 'slider')} params={params} onChange={set} x={500} y={388} radius={19} label="Slit-to-screen distance — turn the dial" />
       <Knob spec={control('probe', 'slider')} params={params} onChange={set} x={700} y={100} radius={19} label="Probe position on the screen — turn the dial" />
     </svg>
   );
