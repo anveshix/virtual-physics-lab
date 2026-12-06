@@ -144,7 +144,10 @@ function Stage({ params, set, control }: StageApi) {
         the emergent ray is parallel to the incident ray, shifted sideways by d
       </text>
 
-      <rect x={slab.x} y={slab.y} width={slab.w} height={slab.h} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.2} />
+      <rect x={slab.x + 6} y={slab.y + 10} width={slab.w} height={slab.h} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
+      <rect x={slab.x} y={slab.y} width={slab.w} height={slab.h} fill="url(#lab-glass)" stroke="#bfe6f7" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 8px #6ee7ff44)' }} />
+      <rect x={slab.x + 4} y={slab.y + 4} width={slab.w - 8} height={5} rx={2.5} fill="#fff" opacity={0.28} />
+      <rect x={slab.x + 5} y={slab.y + 8} width={5} height={slab.h - 16} rx={2.5} fill="#fff" opacity={0.18} />
       <text x={slab.x + slab.w - 8} y={slab.y + 16} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8fc7e8">glass · n = {n.toFixed(2)}</text>
       <text x={slab.x + 8} y={slab.y - 8} style={{ fontSize: 12.5 }} fill="#8497ad">air · n = 1</text>
 

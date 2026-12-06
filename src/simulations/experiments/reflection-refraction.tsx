@@ -195,6 +195,8 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       <rect x={60} y={cy} width={700} height={170} fill="url(#lab-glass)" />
+      <rect x={60} y={cy} width={700} height={6} fill="#fff" opacity={0.3} />
+      <rect x={60} y={cy + 164} width={700} height={6} fill="#6ee7ff" opacity={0.12} />
       <line x1={60} y1={cy} x2={760} y2={cy} stroke="#8fc7e8" strokeWidth={1.6} />
       <text x={72} y={cy - 10} style={{ fontSize: 12.5 }} fill="#8497ad">{m.reversed ? `air · n = 1` : 'air · n = 1'}</text>
       <text x={72} y={cy + 20} style={{ fontSize: 12.5 }} fill="#8fc7e8">{m.medium.label} · n = {m.medium.n.toFixed(3)}</text>

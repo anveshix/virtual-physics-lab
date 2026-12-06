@@ -649,10 +649,14 @@ export function DiodeSvg({
   const conducting = live !== undefined ? live : Math.abs(current) > 1e-9;
   return (
     <g className="diode" transform={forward ? undefined : 'scale(-1 1)'}>
-      <path d="M -12 -12 L 12 0 L -12 12 Z" fill={conducting ? '#45d68b' : '#5e7189'} stroke="#cfdcea" strokeWidth={1.2} />
-      <line x1={12} y1={-13} x2={12} y2={13} stroke="#cfdcea" strokeWidth={2.4} />
-      <line x1={-30} y1={0} x2={-12} y2={0} className={liveClass(conducting)} />
-      <line x1={12} y1={0} x2={30} y2={0} className={liveClass(conducting)} />
+      <line x1={-30} y1={0} x2={-18} y2={0} className={liveClass(conducting)} />
+      <line x1={18} y1={0} x2={30} y2={0} className={liveClass(conducting)} />
+      {/* The component itself: a glass-bodied silicon diode, silver band at the cathode. */}
+      <ellipse cx={0} cy={13} rx={17} ry={3} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
+      <rect x={-18} y={-9} width={36} height={18} rx={7} fill={conducting ? '#1d5a3a' : '#2a2320'} stroke="#07090d" />
+      <rect x={-15} y={-7} width={30} height={5} rx={2.5} fill="#fff" opacity={0.28} />
+      <rect x={10} y={-9} width={6} height={18} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <path d="M -9 -6 L 6 0 L -9 6 Z" fill={conducting ? '#7dffb0' : '#8497ad'} style={conducting ? { filter: 'drop-shadow(0 0 4px #45d68b)' } : undefined} />
     </g>
   );
 }
