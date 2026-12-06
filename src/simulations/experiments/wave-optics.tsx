@@ -3,6 +3,8 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { PhysicsExperiment } from '@/components/shell/PhysicsExperiment';
 import { ViewPill, SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
+import { LaserHead } from '@/components/instruments/Instruments';
 import { doubleSlitIntensity, fringeWidth, singleSlitIntensity, wavelengthToRgb } from '@/physics-engine/optics';
 import { mergeIssues, validatePositive, validateRange } from '@/physics-engine/validation';
 import { formatQuantity } from '@/utils/format';
@@ -209,22 +211,20 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <RoomBackdrop />
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
         Young’s double slit · d = {m.sepMm.toFixed(2)} mm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
-      <rect x={70} y={axisY - 16} width={54} height={32} rx={4} fill="#1d2836" stroke="#3a5069" strokeWidth={1.2} />
-      <text x={97} y={axisY + 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
-        {m.coherent ? 'coherent source' : 'two lamps'}
-      </text>
+      <LaserHead x={64} y={axisY} colour={beam} label={m.coherent ? 'coherent source' : 'two lamps'} />
       {[-6, 0, 6].map((dy) => (
         <line key={dy} x1={124} y1={axisY + dy} x2={slitX} y2={axisY + dy} stroke={beam} strokeWidth={1.4} opacity={0.75} />
       ))}
 
       {/* Double slit: the two apertures are drawn to the model's separation. */}
-      <rect x={slitX - 5} y={110} width={10} height={140 - gapPx / 2 - 3} fill="url(#lab-metal)" />
-      <rect x={slitX - 5} y={axisY - gapPx / 2 + 3} width={10} height={gapPx - 6} fill="url(#lab-metal)" />
-      <rect x={slitX - 5} y={axisY + gapPx / 2 + 3} width={10} height={140} fill="url(#lab-metal)" />
+      <rect x={slitX - 5} y={110} width={10} height={140 - gapPx / 2 - 3} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY - gapPx / 2 + 3} width={10} height={gapPx - 6} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY + gapPx / 2 + 3} width={10} height={140} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
       <text x={slitX} y={102} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
         d = {m.sepMm.toFixed(2)} mm · a = {m.widthUm.toFixed(0)} µm
       </text>
@@ -268,11 +268,11 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       <Knob spec={control('lambda', 'slider')} params={params} onChange={set} x={110} y={100} radius={19} label="Wavelength — turn the dial" />
-      <Knob spec={control('sep', 'slider')} params={params} onChange={set} x={230} y={388} radius={19} label="Slit separation — turn the dial" />
-      <Knob spec={control('distance', 'slider')} params={params} onChange={set} x={360} y={388} radius={19} label="Slit-to-screen distance — turn the dial" />
-      <Knob spec={control('width', 'slider')} params={params} onChange={set} x={490} y={388} radius={19} label="Width of each slit — turn the dial" />
+      <Knob spec={control('sep', 'slider')} params={params} onChange={set} x={330} y={388} radius={19} label="Slit separation — turn the dial" />
+      <Knob spec={control('distance', 'slider')} params={params} onChange={set} x={450} y={388} radius={19} label="Slit-to-screen distance — turn the dial" />
+      <Knob spec={control('width', 'slider')} params={params} onChange={set} x={570} y={388} radius={19} label="Width of each slit — turn the dial" />
       <Knob spec={control('probe', 'slider')} params={params} onChange={set} x={700} y={100} radius={19} label="Probe position on the screen — turn the dial" />
-      <StageSwitch spec={control('coherent', 'toggle')} states={{ on: 'COHERENT', off: 'INCOHERENT' }} params={params} onChange={set} x={620} y={388} label="Coherence" />
+      <StageSwitch spec={control('coherent', 'toggle')} states={{ on: 'COHERENT', off: 'INCOHERENT' }} params={params} onChange={set} x={752} y={388} label="Coherence" />
     </svg>
   );
 }

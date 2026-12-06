@@ -661,3 +661,23 @@ export function DiodeSvg({
 export function Instrument({ children }: { children: ReactNode }) {
   return <g className="instrument">{children}</g>;
 }
+
+
+/** A bench laser: anodised cylinder on a stand, brass end cap, glowing aperture in the beam colour. */
+export function LaserHead({ x = 0, y = 0, colour = '#ff5a5a', label }: Placed & { colour?: string; label?: string }) {
+  return (
+    <g className="laser-head">
+      <ellipse cx={x + 30} cy={y + 52} rx={40} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <rect x={x + 14} y={y + 16} width={10} height={36} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={x + 2} y={y + 48} width={50} height={8} rx={3} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={x} y={y - 16} width={54} height={32} rx={7} fill="url(#lab-metal)" stroke="#07090d" />
+      <rect x={x + 4} y={y - 13} width={46} height={5} rx={2.5} fill="#fff" opacity={0.3} />
+      <rect x={x} y={y - 16} width={10} height={32} rx={4} fill="url(#lab-brass)" stroke="#6f5320" />
+      <rect x={x + 50} y={y - 7} width={6} height={14} rx={2} fill="#10161f" stroke="#07090d" />
+      <circle cx={x + 56} cy={y} r={4} fill={colour} style={{ filter: `drop-shadow(0 0 8px ${colour})` }} />
+      {label ? (
+        <text x={x + 27} y={y + 74} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">{label}</text>
+      ) : null}
+    </g>
+  );
+}
