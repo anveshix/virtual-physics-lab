@@ -177,7 +177,7 @@ function Stage({ params, set, control }: StageApi) {
           if (m < 1e-6) break;
           x += (ex.x / m) * sign * 5;
           y += (ex.y / m) * sign * 5;
-          if (x < 10 || x > W - 10 || y < 10 || y > H - 10) break;
+          if (x < 10 || x > W - 10 || y < 10 || y > TABLE - 6) break;
           d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
         }
         out.push({ d });

@@ -3127,6 +3127,10 @@ html[data-contrast="high"] .hbtn[aria-pressed="true"] {
   color: #d6c6ff;
   text-decoration: none;
 }
+.home a.btn-primary,
+.home a.btn-primary:hover {
+  color: var(--primary-ink);
+}
 .home ::selection {
   background: rgba(182, 156, 255, 0.35);
 }
