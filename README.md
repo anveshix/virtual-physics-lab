@@ -8,7 +8,7 @@ the numerical model recomputes, the instrument responds, the reading updates,
 the graph re-plots, and the lab notebook can record the trial and compare it
 against theory. Nothing on screen is a static diagram or a scripted animation.
 
-- **58 experiment modules** across the units the lab currently covers
+- **61 experiment modules** across the units the lab currently covers
 - **15 listed practicals** — Section A 1–6 and Section B 1–9 of the board list
 - **A digital circuit bench** — the student wires the circuit, and a wrong
   connection behaves like a wrong connection
