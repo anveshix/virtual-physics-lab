@@ -2,6 +2,7 @@ import type { EducationPack, ExperimentDefinition, ParamValues } from '@/types/l
 import type { ExperimentMeta } from '@/experiments/registry';
 import type { ModelOutput } from '@/components/shell/PhysicsExperiment';
 import { SvgDefs } from '@/components/shell/Viewport';
+import { RoomBackdrop } from '@/components/instruments/OpticsBench';
 import { myopiaCorrection, hypermetropiaCorrection, lensPower } from '@/physics-engine/optics';
 import { formatNumber } from '@/utils/format';
 import { col, num, ro } from '../experiments/_shared';
@@ -117,12 +118,29 @@ export function makeDefectStage(c: DefectConfig) {
     return (
       <svg viewBox="0 0 800 420" className="svg-lab" preserveAspectRatio="xMidYMid meet">
         <SvgDefs />
+      <RoomBackdrop width={800} height={420} />
         <BenchBoard x={20} y={40} width={760} height={330} rx={12} />
-        <ellipse cx={EYE.cx} cy={EYE.cy} rx={EYE.rx} ry={EYE.ry} fill="url(#lab-glass)" stroke="#3a5568" strokeWidth={2} />
-        <path d={`M${EYE.cx + 30} ${EYE.cy - 40} Q${EYE.cx + 62} ${EYE.cy} ${EYE.cx + 30} ${EYE.cy + 40}`} fill="none" stroke="#8fd4ea" strokeWidth={5} strokeLinecap="round" />
-        <line x1={EYE.retinaX} y1={EYE.cy - 60} x2={EYE.retinaX} y2={EYE.cy + 60} stroke="#ff7a90" strokeWidth={4} />
-        <text x={EYE.retinaX} y={EYE.cy + 76} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ff7a90">retina</text>
-        <text x={EYE.cx + 46} y={EYE.cy - 50} style={{ fontSize: 12.5 }} fill="#8fd4ea">eye lens</text>
+        <defs>
+          <radialGradient id="eye-ball" cx="40%" cy="40%" r="75%">
+            <stop offset="0%" stopColor="#f4f1ea" />
+            <stop offset="70%" stopColor="#c9c4b8" />
+            <stop offset="100%" stopColor="#8d8778" />
+          </radialGradient>
+          <radialGradient id="eye-vitreous" cx="45%" cy="50%" r="60%">
+            <stop offset="0%" stopColor="#bfe6f7" stopOpacity={0.5} />
+            <stop offset="100%" stopColor="#6aa7c4" stopOpacity={0.35} />
+          </radialGradient>
+        </defs>
+        {/* The eyeball in section: sclera, vitreous humour, curved retina, iris with pupil, crystalline lens, cornea. */}
+        <ellipse cx={EYE.cx} cy={EYE.cy + 6} rx={EYE.rx} ry={EYE.ry} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
+        <ellipse cx={EYE.cx} cy={EYE.cy} rx={EYE.rx} ry={EYE.ry} fill="url(#eye-ball)" stroke="#5a5446" strokeWidth={2.5} />
+        <ellipse cx={EYE.cx} cy={EYE.cy} rx={EYE.rx - 8} ry={EYE.ry - 8} fill="url(#eye-vitreous)" />
+        <path d={`M${EYE.retinaX} ${EYE.cy - 62} Q${EYE.retinaX + 9} ${EYE.cy} ${EYE.retinaX} ${EYE.cy + 62}`} fill="none" stroke="#e0566f" strokeWidth={6} strokeLinecap="round" />
+        <path d={`M${EYE.cx - EYE.rx + 6} ${EYE.cy - 34} Q${EYE.cx - EYE.rx - 22} ${EYE.cy} ${EYE.cx - EYE.rx + 6} ${EYE.cy + 34}`} fill="#dff3fb" fillOpacity={0.55} stroke="#bfe6f7" strokeWidth={2} />
+        <path d={`M${EYE.cx + 30} ${EYE.cy - 52} L${EYE.cx + 30} ${EYE.cy - 14} M${EYE.cx + 30} ${EYE.cy + 14} L${EYE.cx + 30} ${EYE.cy + 52}`} stroke="#3b6f8a" strokeWidth={8} strokeLinecap="round" />
+        <path d={`M${EYE.cx + 30} ${EYE.cy - 40} Q${EYE.cx + 62} ${EYE.cy} ${EYE.cx + 30} ${EYE.cy + 40}`} fill="#9fd8f2" fillOpacity={0.35} stroke="#8fd4ea" strokeWidth={3} strokeLinecap="round" />
+        <text x={EYE.retinaX} y={EYE.cy + 96} textAnchor="middle" style={{ fontSize: 14 }} fill="#ff97a8">retina</text>
+        <text x={EYE.cx + 34} y={EYE.cy - 92} textAnchor="middle" style={{ fontSize: 14 }} fill="#bfe6f7">eye lens</text>
         {glasses ? (
           <g transform={`translate(${lensX} ${EYE.cy})`}>
             <path

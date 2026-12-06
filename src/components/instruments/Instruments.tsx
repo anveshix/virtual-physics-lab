@@ -424,7 +424,9 @@ export function LensSvg({
     : `M ${x - t} ${y - h} Q ${x + t} ${y} ${x - t} ${y + h} L ${x + t} ${y + h} Q ${x - t} ${y} ${x + t} ${y - h} Z`;
   return (
     <g className="optic">
-      <path d={d} fill="url(#lab-glass)" stroke="#8fc7e8" strokeWidth={1.4} />
+      <path d={d} fill="url(#lab-glass)" stroke="#bfe6f7" strokeWidth={1.8} style={{ filter: 'drop-shadow(0 0 6px #6ee7ff66)' }} />
+      <path d={d} fill="#bfe6f7" opacity={0.12} />
+      <path d={convex ? `M ${x - t * 0.7} ${y - h * 0.7} Q ${x - t * 0.9} ${y} ${x - t * 0.7} ${y + h * 0.7}` : `M ${x - t * 0.5} ${y - h * 0.8} L ${x - t * 0.5} ${y + h * 0.8}`} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" />
       {label ? (
         <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}
@@ -450,8 +452,16 @@ export function MirrorSvg({
   const d = `M ${x} ${y - h} Q ${x + dir * bulge * 1.6} ${y} ${x} ${y + h}`;
   return (
     <g className="optic">
-      <path d={d} fill="none" stroke="#cfdcea" strokeWidth={3} />
-      <path d={d} fill="none" stroke="#5e7189" strokeWidth={9} transform={`translate(${dir * -5} 0)`} opacity={0.55} />
+      {/* Glass body, hatched silvered back (the non-reflecting side), then the polished front. */}
+      <path d={d} fill="none" stroke="#1f3a4d" strokeWidth={12} transform={`translate(${dir * -6} 0)`} opacity={0.75} />
+      <path d={d} fill="none" stroke="#9fd8f2" strokeWidth={1} transform={`translate(${dir * -12} 0)`} opacity={0.5} />
+      {Array.from({ length: 15 }, (_, i) => {
+        const tt = (i + 0.5) / 15;
+        const px = (1 - tt) * (1 - tt) * x + 2 * (1 - tt) * tt * (x + dir * bulge * 1.6) + tt * tt * x;
+        const py = (1 - tt) * (1 - tt) * (y - h) + 2 * (1 - tt) * tt * y + tt * tt * (y + h);
+        return <line key={i} x1={px + dir * -12} y1={py - 4} x2={px + dir * -20} y2={py + 4} stroke="#6c7e94" strokeWidth={1.4} />;
+      })}
+      <path d={d} fill="none" stroke="#eef5fc" strokeWidth={3.2} style={{ filter: 'drop-shadow(0 0 5px #bfe6f7aa)' }} />
       {label ? (
         <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
           {label}

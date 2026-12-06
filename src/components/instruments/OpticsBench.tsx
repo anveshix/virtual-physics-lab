@@ -62,6 +62,22 @@ export function FocalMarks({
   );
 }
 
+/** The darkened lab behind an optics set-up: near-black with a soft pool of light where the apparatus sits. */
+export function RoomBackdrop({ width = BENCH_W, height = BENCH_H }: { width?: number; height?: number }) {
+  return (
+    <>
+      <defs>
+        <radialGradient id="room-pool" cx="50%" cy="52%" r="55%">
+          <stop offset="0%" stopColor="#1b2b40" stopOpacity={0.95} />
+          <stop offset="100%" stopColor="#070c14" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={0} width={width} height={height} fill="#070c14" />
+      <ellipse cx={width / 2} cy={height * 0.52} rx={width * 0.5} ry={height * 0.5} fill="url(#room-pool)" />
+    </>
+  );
+}
+
 export interface OpticsBenchProps {
   geometry: BenchGeometry;
   rays: BenchRay[];
@@ -96,18 +112,54 @@ export function OpticsBench({
   return (
     <svg viewBox={`0 0 ${g.width} ${g.height}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
+      <defs>
+        <radialGradient id="bench-room" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1b2b40" stopOpacity={0.9} />
+          <stop offset="100%" stopColor="#070c14" stopOpacity={0} />
+        </radialGradient>
+      </defs>
 
-      {/* Rail and principal axis. */}
-      <rect x={26} y={g.axisY + 74} width={g.width - 52} height={16} rx={4} fill="url(#lab-metal)" opacity={0.5} />
+      {/* Dark room: a soft pool of light on the wall behind the apparatus. */}
+      <rect x={0} y={0} width={g.width} height={g.height} fill="#070c14" />
+      <ellipse cx={g.originX} cy={g.axisY} rx={g.width * 0.48} ry={g.height * 0.46} fill="url(#bench-room)" />
+
+      {/* Optical bench: a steel rail graduated in centimetres from the optical centre. */}
+      <ellipse cx={g.originX} cy={g.axisY + 100} rx={(g.width - 52) / 2} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
+      <rect x={26} y={g.axisY + 72} width={g.width - 52} height={22} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={26} y={g.axisY + 72} width={g.width - 52} height={3} rx={1.5} fill="#fff" opacity={0.35} />
+      {Array.from({ length: Math.floor((g.width - 60) / g.scale) + 1 }, (_, k) => {
+        const cm = Math.ceil((26 - g.originX) / g.scale) + k;
+        const px = xOf(g, cm);
+        if (px < 30 || px > g.width - 30) return null;
+        const major = cm % 10 === 0;
+        const mid = cm % 5 === 0;
+        return (
+          <g key={cm}>
+            <line x1={px} y1={g.axisY + 75} x2={px} y2={g.axisY + (major ? 86 : mid ? 82 : 79)} stroke="#10161f" strokeWidth={major ? 1.4 : 0.8} />
+            {major ? (
+              <text x={px} y={g.axisY + 92} textAnchor="middle" style={{ fontSize: 10 }} fill="#10161f" fontWeight={700}>
+                {Math.abs(cm)}
+              </text>
+            ) : null}
+          </g>
+        );
+      })}
       <line x1={26} y1={g.axisY} x2={g.width - 26} y2={g.axisY} className="dim-line" />
+      {/* Carriers: the object and the optic ride on the rail, their posts rising to the axis. */}
+      {[objectX, g.originX].map((cx, i) => (
+        <g key={i}>
+          <rect x={cx - 2.5} y={g.axisY + 4} width={5} height={64} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
+          <rect x={cx - 15} y={g.axisY + 64} width={30} height={12} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
+        </g>
+      ))}
 
       {title ? (
-        <text x={g.width / 2} y={34} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+        <text x={g.width / 2} y={34} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
           {title}
         </text>
       ) : null}
       {subtitle ? (
-        <text x={g.width / 2} y={52} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
+        <text x={g.width / 2} y={54} textAnchor="middle" style={{ fontSize: 13 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
           {subtitle}
         </text>
       ) : null}
