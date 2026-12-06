@@ -225,7 +225,7 @@ function Stage({ params, set, control }: StageApi) {
         </g>
       ))}
       <line x1={x0} y1={wireY + 62} x2={bridgeX} y2={wireY + 62} className="dim-line" />
-      <text x={(x0 + bridgeX) / 2} y={wireY + 80} textAnchor="middle" style={{ fontSize: 14 }} fill="#ffc65c">
+      <text x={(x0 + bridgeX) / 2} y={wireY + 112} textAnchor="middle" style={{ fontSize: 14 }} fill="#ffc65c">
         l = {m.lengthCm.toFixed(1)} cm
       </text>
 

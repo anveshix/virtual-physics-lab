@@ -599,7 +599,7 @@ export function MetreBridgeWire({
   return (
     <g className="metre-bridge">
       {/* Boxwood board with a metre rule, copper end strips and binding posts. */}
-      <rect x={x - 22} y={y - 17} width={length + 44} height={50} rx={5} fill="url(#lab-wood)" stroke="#2b1a0c" />
+      <rect x={x - 22} y={y - 17} width={length + 44} height={62} rx={5} fill="url(#lab-wood)" stroke="#2b1a0c" />
       <rect x={x - 6} y={y + 2} width={length + 12} height={16} rx={2} fill="#f0e2bd" opacity={0.92} />
       {[0, 1].map((k) => (
         <g key={k}>
@@ -617,7 +617,7 @@ export function MetreBridgeWire({
               <g key={i}>
                 <line x1={px} y1={y + 4} x2={px} y2={y + (major ? 14 : 9)} stroke="#2b1a0c" strokeWidth={major ? 1.4 : 0.8} />
                 {major ? (
-                  <text x={px} y={y + 42} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+                  <text x={px} y={y + 41} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#f3e6c4" fontWeight={700}>
                     {i * 5}
                   </text>
                 ) : null}

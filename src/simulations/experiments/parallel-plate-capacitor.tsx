@@ -164,7 +164,7 @@ function Stage({ params, set, control }: StageApi) {
   const xr = cx + gap / 2; // inner face of the − plate
   const T = 14; // plate thickness
   const batteryY = 398;
-  const nCharge = Math.min(Math.round((r.charge * 1e9) / 0.6) + 3, 14);
+  const nCharge = Math.max(2, Math.min(Math.round((r.charge * 1e9) / 0.6) + 3, 14, Math.floor((plateH - 24) / 18) + 1));
   const nLines = 7;
   const lineY = (i: number) => top + 14 + (i * (plateH - 28)) / (nLines - 1);
   const chargeY = (i: number) => top + 12 + (i * (plateH - 24)) / Math.max(nCharge - 1, 1);

@@ -209,7 +209,7 @@ function Stage({ params, set, control }: StageApi) {
         : null}
 
       <line x1={648} y1={poleY} x2={648} y2={poleY - 48 * scale} className="dim-line" />
-      <text x={656} y={poleY - (m.needle * scale) / 2} style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={640} y={poleY - (m.needle * scale) / 2} textAnchor="end" style={{ fontSize: 13 }} fill="#a9bbcf">
         {m.filled ? 'h' : 'R'} = {m.needle.toFixed(2)} cm
       </text>
 

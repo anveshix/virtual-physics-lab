@@ -241,8 +241,7 @@ export function makeMirrorStage(config: MirrorConfig) {
                   g={g}
                   values={[
                     { x: fX, label: 'F' },
-                    { x: xOf(g, 2 * img.focalLength * 100), label: '2F' },
-                    ...(config.concave ? [{ x: cX, label: 'C', color: '#9d8cff' }] : [])
+                    ...(config.concave ? [{ x: cX, label: 'C = 2F', color: '#9d8cff' }] : [{ x: xOf(g, 2 * img.focalLength * 100), label: '2F' }])
                   ]}
                 />
                 <line x1={g.originX} y1={g.axisY - 8} x2={g.originX} y2={g.axisY + 8} stroke="#cfdcea" strokeWidth={2} />
@@ -255,7 +254,7 @@ export function makeMirrorStage(config: MirrorConfig) {
               params={params}
               onChange={(key, value) => set(key, value)}
               x={g.originX}
-              y={g.axisY + 120}
+              y={g.axisY + 142}
               length={g.originX - xOf(g, -60)}
               mapping={{ toValue: (dx) => -dx / g.scale, invert: (u) => xOf(g, -u) }}
               label="Object distance u — drag along the bench"

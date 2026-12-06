@@ -169,7 +169,7 @@ function Stage({ params, set, control }: StageApi) {
           ? rings.map((ring) => (
               <g key={ring.n}>
                 <circle cx={cx} cy={cy} r={px(ring.r)} fill="none" stroke={tone} strokeOpacity={0.5} strokeDasharray="5 5" />
-                {ring.n <= 4 ? (
+                {ring.n <= 4 && cy + px(ring.r) * Math.sin(0.9) + 4 < 396 ? (
                   <text stroke="#0b121c" strokeWidth={3} paintOrder="stroke" x={cx + px(ring.r) * Math.cos(0.9)} y={cy + px(ring.r) * Math.sin(0.9) + 4} style={{ fontSize: 12.5 }} fill={tone} fontFamily="ui-monospace, monospace" textAnchor="middle">
                     {formatQuantity(ring.n * dV, 'V', 2)}
                   </text>
