@@ -60,6 +60,7 @@ const BY_SLUG: Record<string, GlyphKind> = {
   "davisson-germer": "wave",
   "rutherford-scattering": "atom",
   "mutual-inductance": "induction",
+  "eddy-currents": "induction",
   "magnetic-materials": "induction",
   "earth-magnetism": "meter",
   "electric-dipole": "charges",
