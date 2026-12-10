@@ -106,6 +106,7 @@ See `docs/HANDOVER.md` for the full picture, the techniques used, and the roadma
 |---|---|
 | `src/` | The lab: experiment modules, circuit bench, UI and shared components |
 | `docs/` | Handover, architecture, accessibility, audio, curriculum and experiment notes |
+| `index.html` | Vite entry point for the app |
 | `portable/` | Built single-file version that runs from `file://` (committed on purpose) |
 | `scripts/` | Catalogue, audit and portable-build scripts |
 | `server.mjs` | Small local server for `npm run serve` |
