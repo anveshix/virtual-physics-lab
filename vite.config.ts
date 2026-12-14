@@ -13,6 +13,9 @@ const PORTABLE = process.env.VPL_PORTABLE === '1';
 export default defineConfig({
   plugins: [react()],
   base: '/virtual-physics-lab/',
+  // The dev server is reached through a proxy whose host changes with every
+  // session, so the usual host check has nothing stable to compare against.
+  server: { allowedHosts: true },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
   },
