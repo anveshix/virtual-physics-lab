@@ -8,7 +8,7 @@ import { CONSTANTS } from '@/physics-engine/constants';
 import { cyclotronFrequency, cyclotronMaxEnergy, gyroradius } from '@/physics-engine/magnetism';
 import { jToEv } from '@/physics-engine/units';
 import { formatQuantity, spokenQuantity } from '@/utils/format';
-import { col, num, ro, singleSeriesGraph } from './_shared';
+import { col, num, ro } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
 
 import { meta } from './cyclotron.meta';
@@ -29,11 +29,15 @@ const definition: ExperimentDefinition = {
   controls: [
     { kind: 'slider', key: 'b', label: 'Magnetic field', symbol: 'B', unit: 'T', min: 0.1, max: 3, step: 0.05, initial: 1, precision: 2 },
     { kind: 'slider', key: 'vGap', label: 'Gap voltage', symbol: 'V', unit: 'kV', min: 1, max: 100, step: 1, initial: 20 },
+    {
+      kind: 'slider', key: 'fRF', label: 'Applied RF', symbol: 'f', unit: 'MHz', min: 0.5, max: 60, step: 0.01, initial: 15.25, precision: 2,
+      hint: 'The oscillator frequency you supply. Tune it to the cyclotron frequency qB/2πm — only then is the ion accelerated at every crossing.'
+    },
     { kind: 'slider', key: 'rDee', label: 'Dee radius', symbol: 'R', unit: 'cm', min: 10, max: 80, step: 1, initial: 40, stage: { x: 3, y: 17, length: 20 } },
     { kind: 'select', key: 'particle', label: 'Particle', initial: 'proton', options: PARTICLES.map((p) => ({ value: p.value, label: p.label })) },
     { kind: 'toggle', key: 'trail', label: 'Show spiral trajectory', initial: true }
   ],
-  defaults: { b: 1, vGap: 20, rDee: 40, particle: 'proton', trail: true }
+  defaults: { b: 1, vGap: 20, fRF: 15.25, rDee: 40, particle: 'proton', trail: true }
 };
 
 const education: EducationPack = {
@@ -41,7 +45,8 @@ const education: EducationPack = {
     'A charged particle moving perpendicular to a uniform magnetic field travels in a circle. The magnetic force supplies the centripetal force, so mv²/r = qvB and the radius is r = mv/qB.',
     'The time for one complete revolution is T = 2πm/qB, which contains neither the speed nor the radius. This is the crucial fact: a faster particle travels a larger circle but takes exactly the same time.',
     'A cyclotron exploits this by placing the particle between two hollow D-shaped electrodes in a strong magnetic field. An alternating voltage across the gap reverses every half period, so the particle gains energy at each crossing while its orbit spirals outwards.',
-    'Because the orbital frequency is fixed by B and q/m, the accelerating voltage can be a simple radio-frequency oscillator in resonance with the motion. The maximum energy is set by the dee radius: K = q²B²R²/2m.'
+    'Because the orbital frequency is fixed by B and q/m, the accelerating voltage can be a simple radio-frequency oscillator in resonance with the motion. Nothing tunes that oscillator for you: it runs at whatever frequency you set, and only while that frequency equals qB/2πm does the ion reach the gap just as the voltage reverses, so that it is sped up every time. Detune the oscillator and the ion arrives out of step — it is accelerated at some crossings and slowed at others — so the orbit never grows.',
+    'The maximum energy is set by the dee radius: K = q²B²R²/2m. It does not depend on the gap voltage, which only decides how many crossings are needed to get there.'
   ],
   formulas: [
     { tex: 'r = \\frac{mv}{qB}', caption: 'Radius of the circular path.' },
@@ -60,6 +65,8 @@ const education: EducationPack = {
   procedure: [
     'Choose the particle and set the magnetic field.',
     'Note the cyclotron frequency — this is the frequency the oscillator must supply.',
+    'Tune the applied radio frequency until the indicator reads RESONANT; only then does the spiral grow.',
+    'Detune the oscillator by a few per cent and watch the ion stop gaining energy.',
     'Increase the gap voltage and watch the spiral widen faster; the frequency does not change.',
     'Increase the dee radius and note the rise in the maximum energy.',
     'Record readings for several magnetic fields and verify that f is proportional to B.'
@@ -67,7 +74,8 @@ const education: EducationPack = {
   precautions: [
     'The non-relativistic treatment fails once the speed approaches a tenth of the speed of light; beyond that the mass increases and the particle falls out of resonance.',
     'A synchrocyclotron or an isochronous cyclotron is needed at relativistic energies.',
-    'The electric field inside the metal dees is zero, so the particle gains energy only in the gap.'
+    'The electric field inside the metal dees is zero, so the particle gains energy only in the gap.',
+    'Tune the oscillator to qB/2πm before looking for a beam; off resonance the ion gains no net energy at all.'
   ],
   tips: ['Switch to the alpha particle: with twice the charge and four times the mass the frequency halves.'],
   viva: [
@@ -75,6 +83,7 @@ const education: EducationPack = {
     { q: 'What limits the maximum energy of a classical cyclotron?', a: 'Relativistic mass increase, which makes the particle lag behind the alternating voltage.' },
     { q: 'Why is there no electric field inside a dee?', a: 'The dees are hollow conductors, and the field inside a conductor in electrostatics is zero.' },
     { q: 'What is the resonance condition?', a: 'The oscillator frequency must equal qB/2πm.' },
+    { q: 'What happens if the applied radio frequency is not equal to the cyclotron frequency?', a: 'The ion reaches the gap out of step with the reversing voltage. It is sped up at some crossings and slowed down at others, so it gains no net energy and the orbit stays small instead of spiralling out.' },
     { q: 'Why can a cyclotron not accelerate neutrons?', a: 'Because they are uncharged, so neither the magnetic field nor the gap voltage acts on them.' }
   ],
   resultTemplate: 'The orbital frequency stays constant while the radius grows, and the maximum energy follows K = q²B²R²/2m.'
@@ -84,12 +93,18 @@ type Particle = { value: string; label: string; m: number; q: number };
 const particleOf = (key: string): Particle =>
   PARTICLES.find((p) => p.value === key) ?? (PARTICLES[0] as Particle);
 
+/** How far the applied RF may sit from the cyclotron frequency and still drive the ion. */
+const RESONANCE_TOL = 0.01;
+
 function compute(params: ParamValues): ModelOutput {
   const b = num(params, 'b', 1);
   const vGap = num(params, 'vGap', 20) * 1000;
   const rDee = num(params, 'rDee', 40) / 100;
   const p = particleOf(String(params.particle ?? 'proton'));
+  const fRF = num(params, 'fRF', 15.25) * 1e6;
   const f = cyclotronFrequency(p.q, b, p.m);
+  const detune = f > 0 ? (fRF - f) / f : 0;
+  const resonant = Math.abs(detune) <= RESONANCE_TOL;
   const eMax = cyclotronMaxEnergy(p.q, b, rDee, p.m);
   const vMax = (p.q * b * rDee) / p.m;
   const beta = vMax / CONSTANTS.C_LIGHT;
@@ -102,21 +117,46 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       ro('f', 'Cyclotron frequency', f, 'Hz', 4, { sub: `${(f / 1e6).toFixed(2)} MHz` }),
+      ro('frf', 'Applied RF', fRF, 'Hz', 4, { sub: `${(fRF / 1e6).toFixed(2)} MHz` }),
+      ro('res', 'Resonance', resonant ? 1 : 0, '', 0, {
+        text: resonant
+          ? 'RESONANT'
+          : f > 60e6
+            ? `OUT OF RANGE — f = ${(f / 1e6).toFixed(0)} MHz, above the oscillator`
+            : `OUT OF RESONANCE (${detune > 0 ? '+' : ''}${(detune * 100).toFixed(1)}%)`,
+        tone: resonant ? 'normal' : 'alert'
+      }),
       ro('t', 'Period', 1 / f, 's', 4),
       ro('kmax', 'Max kinetic energy', eMax, 'J', 3, { sub: `${(jToEv(eMax) / 1e6).toFixed(3)} MeV` }),
       ro('vmax', 'Max speed', vMax, 'm/s', 4, { sub: `${(beta * 100).toFixed(1)}% of c` }),
       ro('r', 'Radius at 1 MeV', gyroradius(p.m, Math.sqrt((2 * 1e6 * CONSTANTS.EV) / p.m), p.q, b), 'm', 3),
-      ro('vg', 'Gap voltage', vGap, 'V', 0),
+      ro('vg', 'Gap voltage', vGap / 1000, 'kV', 1),
       ro('rev', 'Revolutions to full energy', revs, '\u2014', 0, { sub: 'two gap crossings per turn' }),
       ro('tacc', 'Acceleration time', revs / f, 's', 6),
       ro('rel', 'Relativity limit', beta > 0.1 ? 1 : 0, '', 0, { text: beta > 0.1 ? 'EXCEEDED' : 'SAFE', tone: beta > 0.1 ? 'alert' : 'normal' })
     ],
-    graph: singleSeriesGraph({
-      title: 'Cyclotron frequency against magnetic field', xLabel: 'B (T)', yLabel: 'f (MHz)',
-      seriesLabel: 'f', color: '#9d8cff', points, live: { x: b, y: f / 1e6 }
-    }),
-    description: `A ${p.label.toLowerCase()} in a ${b.toFixed(2)} tesla field circles at ${spokenQuantity(f, 'hertz', 4)}. With dee radius ${(rDee * 100).toFixed(0)} centimetre it leaves with ${(jToEv(eMax) / 1e6).toFixed(3)} megaelectronvolt of kinetic energy.`,
-    result: `For a ${p.label.toLowerCase()} in B = ${b.toFixed(2)} T the cyclotron frequency is ${formatQuantity(f, 'Hz', 4)}, independent of speed. With R = ${(rDee * 100).toFixed(0)} cm the maximum energy is ${(jToEv(eMax) / 1e6).toFixed(3)} MeV at v = ${formatQuantity(vMax, 'm/s', 3)} (${(beta * 100).toFixed(1)}% of c).`
+    graph: {
+      title: 'Cyclotron frequency against magnetic field',
+      xLabel: 'B (T)',
+      yLabel: 'f (MHz)',
+      series: [
+        { key: 'f', label: 'f = qB/2πm', color: '#9d8cff', points },
+        {
+          key: 'rf',
+          label: `applied RF = ${(fRF / 1e6).toFixed(2)} MHz`,
+          color: '#ffd257',
+          dashed: true,
+          points: [
+            { x: 0.1, y: fRF / 1e6 },
+            { x: 3, y: fRF / 1e6 }
+          ]
+        }
+      ],
+      markers: [{ x: b, y: f / 1e6, label: `${(f / 1e6).toFixed(2)} MHz`, color: '#9d8cff' }],
+      live: { x: b, y: f / 1e6 }
+    },
+    description: `A ${p.label.toLowerCase()} in a ${b.toFixed(2)} tesla field circles at ${spokenQuantity(f, 'hertz', 4)}, so the oscillator must supply ${spokenQuantity(f, 'hertz', 4)}. It is set to ${spokenQuantity(fRF, 'hertz', 4)} — ${resonant ? 'in resonance, so the ion is accelerated at every crossing and spirals out to the dee edge' : 'out of resonance, so the ion gains no net energy and the orbit stays small'}. With dee radius ${(rDee * 100).toFixed(0)} centimetre it would leave with ${(jToEv(eMax) / 1e6).toFixed(3)} megaelectronvolt of kinetic energy.`,
+    result: `For a ${p.label.toLowerCase()} in B = ${b.toFixed(2)} T the cyclotron frequency is ${formatQuantity(f, 'Hz', 4)}, independent of speed. The applied radio frequency is ${formatQuantity(fRF, 'Hz', 4)}, which is ${resonant ? 'in resonance with it' : `${Math.abs(detune * 100).toFixed(1)}% away from it`}. With R = ${(rDee * 100).toFixed(0)} cm the maximum energy is ${(jToEv(eMax) / 1e6).toFixed(3)} MeV at v = ${formatQuantity(vMax, 'm/s', 3)} (${(beta * 100).toFixed(1)}% of c).`
   };
 }
 
@@ -223,6 +263,27 @@ const CYC = { cx: 410, cy: 236, gap: 24 };
 const deePx = (rDeeCm: number): number => 92 + ((rDeeCm - 10) / 70) * 80;
 const MAX_HALVES = 30;
 
+/**
+ * The orbit the ion is left on when the oscillator is out of step with it: it
+ * gains nothing at the gap, so it keeps circling at the radius it was injected
+ * with. A closed loop, so the animation can run round it for ever.
+ */
+function injectionOrbit(cx: number, cy: number, r: number, period: number): OrbitSample[] {
+  const N = 72;
+  const out: OrbitSample[] = [];
+  for (let i = 0; i <= N; i++) {
+    const a = Math.PI / 2 + (2 * Math.PI * i) / N;
+    out.push({
+      x: cx + r * Math.cos(a),
+      y: cy + r * Math.sin(a),
+      t: (period * i) / N,
+      s: (2 * Math.PI * r * i) / N,
+      half: i % 2 === 0 ? 0 : 1
+    });
+  }
+  return out;
+}
+
 function Stage({ params, set, control }: StageApi) {
   const b = num(params, 'b', 1);
   const vGap = num(params, 'vGap', 20) * 1000;
@@ -231,7 +292,12 @@ function Stage({ params, set, control }: StageApi) {
   const p = particleOf(String(params.particle ?? 'proton'));
   const trail = Boolean(params.trail ?? true);
   const reduced = useReducedMotion();
+  // The oscillator runs at whatever the student sets. Nothing here retunes it
+  // when B or the particle changes — that is the whole point of the experiment.
+  const fRF = num(params, 'fRF', 15.25) * 1e6;
   const f = cyclotronFrequency(p.q, b, p.m);
+  const detune = f > 0 ? (fRF - f) / f : 0;
+  const resonant = Math.abs(detune) <= RESONANCE_TOL;
   const vMax = (p.q * b * rDee) / p.m;
   const eMax = 0.5 * p.m * vMax * vMax;
   // Real crossings to reach R; the drawing thins them to a countable number.
@@ -241,11 +307,13 @@ function Stage({ params, set, control }: StageApi) {
 
   const orbit = useMemo(
     () =>
-      cyclotronOrbit({ ...CYC, maxR: R, halves, halfTime: 0.36, gapTime: 0.05, exitLength: 150 }),
-    [R, halves]
+      resonant
+        ? cyclotronOrbit({ ...CYC, maxR: R, halves, halfTime: 0.36, gapTime: 0.05, exitLength: 150 })
+        : injectionOrbit(CYC.cx, CYC.cy, Math.max(26, R * 0.16), 0.72),
+    [resonant, R, halves]
   );
   const total = (orbit[orbit.length - 1] as OrbitSample).s;
-  const duration = (orbit[orbit.length - 1] as OrbitSample).t + 0.9;
+  const duration = (orbit[orbit.length - 1] as OrbitSample).t + (resonant ? 0.9 : 0);
   const d = useMemo(
     () => orbit.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' '),
     [orbit]
@@ -266,14 +334,17 @@ function Stage({ params, set, control }: StageApi) {
     const x = a.x + (bNext.x - a.x) * u;
     const y = a.y + (bNext.y - a.y) * u;
     const s = a.s + (bNext.s - a.s) * u;
-    pathRef.current?.setAttribute('stroke-dashoffset', (total - s).toFixed(1));
+    // Off resonance the orbit is a closed circle, so the trail is simply shown.
+    pathRef.current?.setAttribute('stroke-dashoffset', resonant ? (total - s).toFixed(1) : '0');
     dotRef.current?.setAttribute('cx', x.toFixed(1));
     dotRef.current?.setAttribute('cy', y.toFixed(1));
     // The RF reverses every half-turn: the dee the ion is heading for is negative.
-    const inGap = a.half === -1 && i < orbit.length - 2;
+    const inGap = resonant && a.half === -1 && i < orbit.length - 2;
     gapRef.current?.setAttribute('opacity', inGap ? '0.55' : '0.08');
-    const half = a.half === -1 ? (orbit[Math.max(0, i - 1)] as OrbitSample).half + 1 : a.half;
-    const towardsRight = half % 2 === 1;
+    // The dees alternate at the *applied* frequency, whether or not the ion keeps
+    // step — detune the oscillator and the signs visibly drift against the dot.
+    const rfHalf = 0.36 * (f / Math.max(fRF, 1e3));
+    const towardsRight = Math.floor(t / rfHalf) % 2 === 1;
     const [l, r] = polRef.current;
     if (l) l.textContent = towardsRight ? '+' : '−';
     if (r) r.textContent = towardsRight ? '−' : '+';
@@ -344,38 +415,65 @@ function Stage({ params, set, control }: StageApi) {
         stroke="#ffd257"
         strokeWidth={1.6}
         strokeLinejoin="round"
-        opacity={trail ? 0.85 : 0}
+        opacity={trail ? (resonant ? 0.85 : 0.35) : 0}
         strokeDasharray={`${total.toFixed(1)} ${total.toFixed(1)}`}
-        strokeDashoffset={reduced ? 0 : total}
+        strokeDashoffset={reduced || !resonant ? 0 : total}
       />
       <circle ref={dotRef} cx={exit.x} cy={exit.y} r={6} fill="#ffd257" style={{ filter: 'drop-shadow(0 0 8px #ffd25799)' }} />
-      <text x={exit.x} y={exit.y + (exit.y < CYC.cy ? -10 : 18)} style={{ fontSize: 12.5 }} textAnchor="middle" className="label-mono">to target</text>
+      {resonant && (
+        <text x={exit.x} y={exit.y + (exit.y < CYC.cy ? -10 : 18)} style={{ fontSize: 12.5 }} textAnchor="middle" className="label-mono">to target</text>
+      )}
+      {!resonant && (
+        <text x={CYC.cx} y={CYC.cy + R * 0.34} style={{ fontSize: 12.5 }} textAnchor="middle" className="label-mono" fill="#ffb454">
+          no net energy gain
+        </text>
+      )}
 
       {/* The RF oscillator drives the two dees. */}
       <path d={`M${CYC.cx - CYC.gap / 2 - 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30} M${CYC.cx + CYC.gap / 2 + 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30}`} className="lead" stroke="#8497ad" />
-      <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">RF {(f / 1e6).toFixed(2)} MHz</text>
+      <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono" fill={resonant ? '#7dffb8' : '#ffd391'}>
+        RF {(fRF / 1e6).toFixed(2)} MHz · f_c {(f / 1e6).toFixed(2)} MHz
+      </text>
 
       <text x={410} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
-        {p.label} · f = {(f / 1e6).toFixed(3)} MHz · gap voltage {(vGap / 1000).toFixed(0)} kV
+        {p.label} · cyclotron frequency {(f / 1e6).toFixed(3)} MHz · applied RF {(fRF / 1e6).toFixed(2)} MHz
       </text>
       <text x={410} y={48} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
         B = {b.toFixed(2)} T · R = {rDeeCm.toFixed(0)} cm · K max = {(jToEv(eMax) / 1e6).toFixed(2)} MeV
       </text>
-      <text x={612} y={226} style={{ fontSize: 12 }} fill="#a9bbcf">
+      <text x={612} y={196} style={{ fontSize: 12 }} fill="#a9bbcf">
         <tspan x={612}>{realCrossings} gap crossings to reach R</tspan>
         <tspan x={612} dy={14}>{realCrossings > MAX_HALVES ? `drawn as ${MAX_HALVES}, radii ∝ √crossings` : 'every crossing drawn'}</tspan>
-        <tspan x={612} dy={14}>each half-turn takes T/2 = {formatQuantity(0.5 / f, 's', 3)}</tspan>
+        <tspan x={612} dy={14}>{resonant ? `each half-turn takes T/2 = ${formatQuantity(0.5 / f, 's', 3)}` : 'no net energy gain off resonance'}</tspan>
       </text>
 
       <Knob spec={control('b', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={150} radius={19} label="Magnetic field B — turn the magnet supply" />
       <Knob spec={control('vGap', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={270} radius={19} label="Gap voltage V — turn the oscillator" />
       <Knob spec={control('rDee', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={390} radius={19} label="Dee radius R" />
+
+      {/* The oscillator the student has to tune. */}
+      <Knob
+        spec={control('fRF', 'slider')}
+        params={params}
+        onChange={(key, value) => set(key, value)}
+        x={700}
+        y={292}
+        radius={19}
+        label="Applied radio frequency — tune it until the indicator reads resonant"
+      />
+      <g transform="translate(700 354)">
+        <rect x={-80} y={-11} width={160} height={22} rx={11} fill={resonant ? '#0b2a1d' : '#2a1c0b'} stroke={resonant ? '#45d68b' : '#ffb454'} strokeOpacity={0.8} />
+        <circle cx={-66} cy={0} r={4} fill={resonant ? '#45d68b' : '#ffb454'} />
+        <text x={4} y={4} textAnchor="middle" style={{ fontSize: 11 }} fontWeight={700} fill={resonant ? '#7dffb8' : '#ffd391'}>
+          {resonant ? 'RESONANT' : 'OUT OF RESONANCE'}
+        </text>
+      </g>
       <StageSwitch
         spec={control('trail', 'toggle')} states={{ on: 'ON', off: 'OFF' }}
         params={params}
         onChange={(key, value) => set(key, value)}
         x={700}
-        y={404}
+        y={428}
         label="Show the spiral trajectory"
       />
     </svg>
@@ -390,24 +488,30 @@ export default function CyclotronExperiment() {
       notebook={({ params: p }) => {
         const b = num(p, 'b', 1);
         const rDee = num(p, 'rDee', 40) / 100;
+        const fRF = num(p, 'fRF', 15.25);
         const pt = particleOf(String(p.particle ?? 'proton'));
+        const f = cyclotronFrequency(pt.q, b, pt.m) / 1e6;
         return {
           title: 'Observation table — cyclotron parameters',
           columns: [
             col('b', 'B', 'T', 2),
             col('f', 'f', 'MHz', 4),
+            col('frf', 'RF applied', 'MHz', 2),
+            col('det', 'detuning', '%', 1),
             col('r', 'R', 'cm', 0),
             col('k', 'K max', 'MeV', 4),
             col('v', 'v max', '×10⁶ m/s', 3)
           ],
           capture: () => ({
             b,
-            f: cyclotronFrequency(pt.q, b, pt.m) / 1e6,
+            f,
+            frf: fRF,
+            det: ((fRF - f) / f) * 100,
             r: rDee * 100,
             k: jToEv(cyclotronMaxEnergy(pt.q, b, rDee, pt.m)) / 1e6,
             v: ((pt.q * b * rDee) / pt.m) / 1e6
           }),
-          captureHint: 'Change the magnetic field or dee radius, then record.'
+          captureHint: 'Tune the applied RF to f before recording; a detuned row shows how far off it was.'
         };
       }}
     />
