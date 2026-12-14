@@ -133,6 +133,10 @@ function gen(params: ParamValues, thetaOverride?: number, fOverride?: number): G
   const a = num(params, 'a', 200) * 1e-4;
   const omega = 2 * Math.PI * f;
   const peak = n * b * a * omega;
+  // Snap the float noise at the zeros of the sine: sin(180°) is not exactly 0,
+  // and a reading of -46.2 fV reads as a blunder rather than as zero.
+  const emf = peak * Math.sin(theta * D2R);
+  const flux = n * b * a * Math.cos(theta * D2R);
   return {
     theta,
     n,
@@ -141,8 +145,8 @@ function gen(params: ParamValues, thetaOverride?: number, fOverride?: number): G
     f,
     omega,
     peak,
-    emf: peak * Math.sin(theta * D2R),
-    flux: n * b * a * Math.cos(theta * D2R)
+    emf: Math.abs(emf) < peak * 1e-9 ? 0 : emf,
+    flux: Math.abs(flux) < Math.abs(peak) * 1e-9 ? 0 : flux
   };
 }
 
@@ -190,32 +194,78 @@ function compute(params: ParamValues): ModelOutput {
 const W = 800;
 const H = 480;
 const CX = 400;
-const CY = 158;
-const HALF = 74;
+const CY = 128;
+
+/**
+ * The coil turns about an axis that points out of the page. That axis is drawn
+ * obliquely — down and to the right — so the coil reads as a rectangle in
+ * perspective rather than as a line, and the shaft that carries the slip rings
+ * can run along it to the brushes.
+ */
+const AXLE = { x: 0.55, y: 0.45 };
+const AXLE_LEN = Math.hypot(AXLE.x, AXLE.y);
+const AXLE_U = { x: AXLE.x / AXLE_LEN, y: AXLE.y / AXLE_LEN };
+/** Across the shaft, in the page: the long axis of a slip ring seen in perspective. */
+const RING_AXIS = { x: -AXLE_U.y, y: AXLE_U.x };
+const RING_TILT = (Math.atan2(RING_AXIS.y, RING_AXIS.x) * 180) / Math.PI;
+
+/** Where the two slip rings sit along the shaft, and how far the brushes hang below them. */
+const RING_AT = [104, 150];
+const BRUSH_DROP = 13;
+const BRUSH_OUT = 38;
 
 function Stage({ params, set, control }: StageApi) {
   const g = gen(params);
   const th = g.theta * D2R;
-  // coil seen edge-on; its normal makes θ with the field (→). The sides are at ±HALF along the plane.
-  const ex = -Math.sin(th) * HALF;
-  const ey = -Math.cos(th) * HALF;
-  const e1 = { x: CX + ex, y: CY + ey };
-  const e2 = { x: CX - ex, y: CY - ey };
-  const sign = Math.sign(g.emf);
-  const norm = { x: CX + Math.cos(th) * 52, y: CY - Math.sin(th) * 52 };
+
+  // The coil's plane holds the rotation axis and this direction; its normal is
+  // at θ to the field, which is what makes the flux BA cos θ.
+  const side = { x: -Math.sin(th), y: -Math.cos(th) };
+  const normal = { x: Math.cos(th), y: -Math.sin(th) };
+  // Drawn across the face, so the rectangle keeps its shape as it turns instead
+  // of closing to a line when its plane happens to line up with the axle.
+  const depth = { x: -side.y, y: side.x };
+
+  // Area sets the face of the coil; the number of turns sets how densely it is
+  // wound. Both are drawn, so moving either slider changes what is on the bench.
+  // The exponent is a little under 1/2 so that the largest coil still fits
+  // inside the pole gap instead of poking through the yoke.
+  const areaScale = Math.pow(Math.max(g.a, 1e-9) / 0.02, 0.4);
+  const halfH = 40 * areaScale;
+  const halfD = 33 * areaScale;
+  const turns = Math.max(1, Math.min(10, 1 + Math.round((g.n - 20) / 34)));
+  const pitch = 2.2;
+
+  const along = (t: number) => ({ x: CX + AXLE_U.x * t, y: CY + AXLE_U.y * t });
+  const rings = RING_AT.map(along);
+  const shaftEnd = along(176);
+  const sideMid = (a: number) => ({ x: CX + side.x * halfH * a, y: CY + side.y * halfH * a });
+  const sign = Math.abs(g.emf) < g.peak * 1e-6 ? 0 : Math.sign(g.emf);
+
+  // The turns are stacked along the axle, each a rectangle seen in perspective.
+  const turnPath = (k: number) => {
+    const off = (k - (turns - 1) / 2) * pitch;
+    const c = { x: CX + depth.x * off, y: CY + depth.y * off };
+    const corner = (a: number, b: number) =>
+      `${(c.x + side.x * halfH * a + depth.x * halfD * b).toFixed(1)} ${(c.y + side.y * halfH * a + depth.y * halfD * b).toFixed(1)}`;
+    return `M ${corner(1, 1)} L ${corner(-1, 1)} L ${corner(-1, -1)} L ${corner(1, -1)} Z`;
+  };
+
+  // The field between the pole pieces: more lines, closer together, for a stronger B.
+  const fieldLines = 3 + Math.round(((g.b - 0.05) / 0.95) * 6);
+  const fieldTop = 88;
+  const fieldBot = 184;
+  const fieldY = Array.from({ length: fieldLines }, (_, i) => fieldTop + ((fieldBot - fieldTop) * i) / (fieldLines - 1));
 
   // the waveform scope
-  const sc = { x: 120, y: 270, w: 560, h: 96 };
+  const sc = { x: 72, y: 298, w: 656, h: 70 };
   const sx = (t: number) => sc.x + (t / 360) * sc.w;
-  const sy = (e: number) => sc.y + sc.h / 2 - (e / Math.max(g.peak, 1e-9)) * (sc.h / 2 - 12);
-  const path = Array.from({ length: 73 }, (_, i) => {
-    const t = i * 5;
-    return `${sx(t).toFixed(1)} ${sy(g.peak * Math.sin(t * D2R)).toFixed(1)}`;
-  }).join(' L ');
-  const fluxPath = Array.from({ length: 73 }, (_, i) => {
-    const t = i * 5;
-    return `${sx(t).toFixed(1)} ${sy(g.peak * Math.cos(t * D2R)).toFixed(1)}`;
-  }).join(' L ');
+  const sy = (e: number) => sc.y + sc.h / 2 - (e / Math.max(g.peak, 1e-9)) * (sc.h / 2 - 10);
+  const wave = (phase: number) =>
+    Array.from({ length: 73 }, (_, i) => {
+      const t = i * 5;
+      return `${sx(t).toFixed(1)} ${sy(g.peak * Math.sin(t * D2R + phase)).toFixed(1)}`;
+    }).join(' L ');
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
@@ -225,69 +275,156 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="0" stopColor="#0a2318" />
           <stop offset="1" stopColor="#020a07" />
         </radialGradient>
+        <linearGradient id="acg-iron" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5a70" />
+          <stop offset="0.18" stopColor="#334155" />
+          <stop offset="0.55" stopColor="#1b2534" />
+          <stop offset="1" stopColor="#0d1420" />
+        </linearGradient>
       </defs>
       <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
 
-      {/* pole pieces of the permanent magnet */}
-      <rect x={120} y={80} width={118} height={152} rx={8} fill="url(#lab-north)" stroke="#5a0e1a" strokeWidth={1.4} />
-      <rect x={562} y={80} width={118} height={152} rx={8} fill="url(#lab-south)" stroke="#0e2a5c" strokeWidth={1.4} />
-      <rect x={126} y={86} width={106} height={12} rx={5} fill="#fff" opacity={0.2} />
-      <rect x={568} y={86} width={106} height={12} rx={5} fill="#fff" opacity={0.2} />
-      <text x={179} y={168} textAnchor="middle" style={{ fontSize: 34 }} fontWeight={800} fill="#fff" opacity={0.92}>N</text>
-      <text x={621} y={168} textAnchor="middle" style={{ fontSize: 34 }} fontWeight={800} fill="#fff" opacity={0.92}>S</text>
-      {[100, 130, 158, 186, 214].map((y) => (
-        <line key={y} x1={240} y1={y} x2={560} y2={y} stroke="#ffd257" strokeOpacity={0.55} strokeWidth={1.3} strokeDasharray="7 6" markerEnd="url(#ray-head-warm)" />
-      ))}
-      <text x={400} y={80} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffe9c4">B = {g.b.toFixed(2)} T →</text>
+      {/* pole pieces of the permanent magnet, joined by the iron yoke below */}
+      <rect x={96} y={196} width={618} height={18} rx={7} fill="url(#acg-iron)" stroke="#060b12" strokeWidth={1.2} />
+      <rect x={104} y={199} width={602} height={3} rx={1.5} fill="#8fa3bd" opacity={0.35} />
+      <rect x={100} y={66} width={110} height={130} rx={8} fill="url(#lab-north)" stroke="#5a0e1a" strokeWidth={1.4} />
+      <rect x={590} y={66} width={110} height={130} rx={8} fill="url(#lab-south)" stroke="#0e2a5c" strokeWidth={1.4} />
+      <rect x={106} y={72} width={98} height={11} rx={5} fill="#fff" opacity={0.2} />
+      <rect x={596} y={72} width={98} height={11} rx={5} fill="#fff" opacity={0.2} />
+      <text x={155} y={140} textAnchor="middle" style={{ fontSize: 32 }} fontWeight={800} fill="#fff" opacity={0.92}>N</text>
+      <text x={645} y={140} textAnchor="middle" style={{ fontSize: 32 }} fontWeight={800} fill="#fff" opacity={0.92}>S</text>
 
-      {/* the rotating coil, seen end-on, on its axle */}
-      <circle cx={CX} cy={CY} r={HALF + 6} fill="none" stroke="#33465c" strokeDasharray="3 5" />
-      <line x1={e1.x} y1={e1.y} x2={e2.x} y2={e2.y} stroke="url(#lab-copper)" strokeWidth={7} strokeLinecap="round" />
-      <line x1={e1.x} y1={e1.y} x2={e2.x} y2={e2.y} stroke="#ffe3bd" strokeOpacity={0.5} strokeWidth={1.4} />
-      {[e1, e2].map((e, i) => (
-        <g key={i}>
-          <circle cx={e.x} cy={e.y} r={11} fill="#101a28" stroke="#9fb0c2" />
-          {Math.abs(sign) < 0.001 ? (
-            <circle cx={e.x} cy={e.y} r={2} fill="#5d7690" />
-          ) : sign * (i === 0 ? 1 : -1) > 0 ? (
-            <g>
-              <circle cx={e.x} cy={e.y} r={4.5} fill="none" stroke="#ffc65c" strokeWidth={1.6} />
-              <circle cx={e.x} cy={e.y} r={1.8} fill="#ffc65c" />
-            </g>
-          ) : (
-            <g stroke="#ffc65c" strokeWidth={1.8}>
-              <line x1={e.x - 4} y1={e.y - 4} x2={e.x + 4} y2={e.y + 4} />
-              <line x1={e.x - 4} y1={e.y + 4} x2={e.x + 4} y2={e.y - 4} />
-            </g>
-          )}
+      {/* the field, drawn between the poles — its density follows B */}
+      {fieldY.map((y) => (
+        <line key={y} x1={212} y1={y} x2={588} y2={y} stroke="#ffd257" strokeOpacity={0.3 + g.b * 0.45} strokeWidth={1.1 + g.b * 0.7} strokeDasharray="7 6" markerEnd="url(#ray-head-warm)" />
+      ))}
+      <text x={212} y={80} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffe9c4">
+        B = {g.b.toFixed(2)} T · {fieldLines} lines
+      </text>
+
+      {/* the shaft, running out along the axis towards the viewer */}
+      <line x1={CX - AXLE_U.x * 34} y1={CY - AXLE_U.y * 34} x2={shaftEnd.x} y2={shaftEnd.y} stroke="url(#lab-metal-h)" strokeWidth={9} strokeLinecap="round" />
+      <line x1={CX - AXLE_U.x * 34} y1={CY - AXLE_U.y * 34} x2={shaftEnd.x} y2={shaftEnd.y} stroke="#fff" strokeOpacity={0.2} strokeWidth={1.4} strokeLinecap="round" />
+
+      {/* the coil's two ends are brought out along the shaft to the rings */}
+      <path d={`M ${along(34).x + RING_AXIS.x * 5} ${along(34).y + RING_AXIS.y * 5} L ${rings[0].x} ${rings[0].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+      <path d={`M ${along(52).x - RING_AXIS.x * 5} ${along(52).y - RING_AXIS.y * 5} L ${rings[1].x} ${rings[1].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+
+      {/* the two slip rings, each with a carbon brush pressed on it by a spring */}
+      {rings.map((r, i) => (
+        <g key={i} className="slip-ring">
+          <ellipse cx={r.x} cy={r.y} rx={16} ry={6} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="#1b2430" stroke="#c9a227" strokeWidth={3.2} />
+          <ellipse cx={r.x} cy={r.y} rx={10.5} ry={3} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="none" stroke="#8a6d1f" strokeWidth={1} />
+          {/* the brush: a carbon block riding on the ring, sprung from a bracket below */}
+          <rect x={r.x - 8} y={r.y + BRUSH_DROP - 7} width={16} height={14} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
+          <rect x={r.x - 5} y={r.y + BRUSH_DROP - 7} width={10} height={3.4} rx={1.7} fill="#5b6472" />
+          <path
+            d={`M ${r.x} ${r.y + BRUSH_DROP + 7} l -4 3 l 8 4 l -8 4 l 8 4 l -4 3`}
+            stroke="#9fb0c2"
+            strokeWidth={1.1}
+            fill="none"
+            opacity={0.85}
+          />
+          <rect x={r.x - 7} y={r.y + BRUSH_OUT - 2} width={14} height={7} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.9} />
         </g>
       ))}
-      <circle cx={CX} cy={CY} r={8} fill="url(#lab-brass)" stroke="#6f5320" />
-      <line x1={CX} y1={CY} x2={norm.x} y2={norm.y} stroke="#25d0ee" strokeWidth={2.4} markerEnd="url(#ray-head-cool)" />
-      <text x={CX + Math.cos(th) * 70} y={CY - Math.sin(th) * 70 + 4} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 12.5 }} fontWeight={700} fill="#7fe0ff">n</text>
-      <path d={`M ${CX + 34} ${CY} A 34 34 0 ${g.theta > 180 ? 1 : 0} 0 ${(CX + Math.cos(th) * 34).toFixed(1)} ${(CY - Math.sin(th) * 34).toFixed(1)}`} fill="none" stroke="#ffd991" strokeWidth={1.4} opacity={g.theta > 1 && g.theta < 359 ? 1 : 0} />
+
+      {/* the coil itself, wound with `turns` turns */}
+      <g className="armature-coil">
+        {Array.from({ length: turns }, (_, k) => (
+          <path
+            key={k}
+            d={turnPath(k)}
+            fill={k === 0 ? 'rgba(201,121,58,0.16)' : 'none'}
+            stroke="url(#lab-copper)"
+            strokeWidth={k === 0 ? 2 : 1.5}
+            strokeLinejoin="round"
+          />
+        ))}
+      </g>
+
+      {/* current direction in the two sides of the coil */}
+      {[-1, 1].map((a, i) => {
+        const m = sideMid(a);
+        return (
+          <g key={i}>
+            <circle cx={m.x} cy={m.y} r={10} fill="#101a28" stroke="#9fb0c2" strokeWidth={1.2} />
+            {Math.abs(sign) < 0.001 ? (
+              <circle cx={m.x} cy={m.y} r={2} fill="#5d7690" />
+            ) : sign * (i === 0 ? -1 : 1) > 0 ? (
+              <g>
+                <circle cx={m.x} cy={m.y} r={4.5} fill="none" stroke="#ffc65c" strokeWidth={1.6} />
+                <circle cx={m.x} cy={m.y} r={1.8} fill="#ffc65c" />
+              </g>
+            ) : (
+              <g stroke="#ffc65c" strokeWidth={1.8}>
+                <line x1={m.x - 4} y1={m.y - 4} x2={m.x + 4} y2={m.y + 4} />
+                <line x1={m.x - 4} y1={m.y + 4} x2={m.x + 4} y2={m.y - 4} />
+              </g>
+            )}
+          </g>
+        );
+      })}
+
+      {/* the normal to the coil, and the angle it makes with the field */}
+      <line x1={CX} y1={CY} x2={CX + normal.x * 46} y2={CY + normal.y * 46} stroke="#25d0ee" strokeWidth={2.4} markerEnd="url(#ray-head-cool)" />
+      <text x={CX + normal.x * 62} y={CY + normal.y * 62 + 4} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 12.5 }} fontWeight={700} fill="#7fe0ff">n</text>
+      <path d={`M ${CX + 30} ${CY} A 30 30 0 ${g.theta > 180 ? 1 : 0} 0 ${(CX + Math.cos(th) * 30).toFixed(1)} ${(CY - Math.sin(th) * 30).toFixed(1)}`} fill="none" stroke="#ffd991" strokeWidth={1.4} opacity={g.theta > 1 && g.theta < 359 ? 1 : 0} />
+
+      {/* leads from the brush brackets out to the lamp */}
+      <path d={`M ${rings[0].x} ${rings[0].y + BRUSH_OUT + 5} C ${rings[0].x + 60} ${rings[0].y + BRUSH_OUT - 13}, 640 222, 703 226`} stroke="#c9793a" strokeWidth={2} fill="none" />
+      <path d={`M ${rings[1].x} ${rings[1].y + BRUSH_OUT + 5} C ${rings[1].x + 60} ${rings[1].y + BRUSH_OUT - 14}, 640 244, 703 240`} stroke="#c9793a" strokeWidth={2} fill="none" />
+
+      {/* the external circuit the generator feeds — the lamp glows with the emf */}
+      <g className="acg-load">
+        <circle cx={720} cy={232} r={24} fill="#ffd257" opacity={0.05 + 0.2 * Math.min(1, Math.abs(g.emf) / Math.max(g.peak, 1e-9))} style={{ filter: 'blur(6px)' }} />
+        <circle cx={720} cy={232} r={16} fill="#141d29" stroke="#c9a227" strokeWidth={1.6} />
+        <path d="M 709 221 L 731 243 M 731 221 L 709 243" stroke="#ffd257" strokeWidth={1.5} strokeLinecap="round" />
+        <rect x={712} y={248} width={16} height={7} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.8} />
+        <text x={720} y={272} textAnchor="middle" style={{ fontSize: 11 }} fill="#8497ad">lamp</text>
+      </g>
+
+      {/* labels for the parts that carry the current out */}
+      <g className="acg-labels" style={{ fontSize: 11.5 }} fill="#9fb3c8">
+        <text x={452} y={238} textAnchor="end">slip rings</text>
+        <line x1={457} y1={234} x2={rings[0].x - 17} y2={rings[0].y + 1} stroke="#5e7189" strokeWidth={1} />
+        <text x={452} y={260} textAnchor="end">carbon brushes</text>
+        <line x1={457} y1={256} x2={rings[0].x - 11} y2={rings[0].y + BRUSH_DROP + 4} stroke="#5e7189" strokeWidth={1} />
+      </g>
 
       {/* the waveform on a scope screen with the live point */}
-      <rect x={sc.x - 14} y={sc.y - 14} width={sc.w + 28} height={sc.h + 28} rx={12} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={sc.x - 16} y={sc.y - 14} width={sc.w + 32} height={sc.h + 44} rx={12} fill="url(#lab-ebonite)" stroke="#07090d" />
       <rect x={sc.x} y={sc.y} width={sc.w} height={sc.h} rx={6} fill="url(#acg-crt)" stroke="#0f3b2a" />
       {[90, 180, 270].map((t) => (
         <line key={t} x1={sx(t)} y1={sc.y} x2={sx(t)} y2={sc.y + sc.h} stroke="#1c6a49" strokeOpacity={0.5} />
       ))}
       <line x1={sc.x} y1={sc.y + sc.h / 2} x2={sc.x + sc.w} y2={sc.y + sc.h / 2} stroke="#2fb67f" strokeOpacity={0.7} />
-      <path d={`M ${fluxPath}`} fill="none" stroke="#8fb4ff" strokeOpacity={0.5} strokeWidth={1.4} strokeDasharray="4 4" />
-      <path d={`M ${path}`} fill="none" stroke="#5dffb0" strokeWidth={2.2} style={{ filter: 'drop-shadow(0 0 3px #45d68b)' }} />
+      <path d={`M ${wave(Math.PI / 2)}`} fill="none" stroke="#8fb4ff" strokeOpacity={0.55} strokeWidth={1.4} strokeDasharray="4 4" />
+      <path d={`M ${wave(0)}`} fill="none" stroke="#5dffb0" strokeWidth={2.2} style={{ filter: 'drop-shadow(0 0 3px #45d68b)' }} />
       <line x1={sx(g.theta)} y1={sc.y + sc.h / 2} x2={sx(g.theta)} y2={sy(g.emf)} stroke="#ffc65c" strokeOpacity={0.7} strokeDasharray="3 3" />
       <circle cx={sx(g.theta)} cy={sy(g.emf)} r={5.5} fill="#fff" style={{ filter: 'drop-shadow(0 0 6px #b8ffe0)' }} />
       {[0, 90, 180, 270, 360].map((t) => (
-        <text key={t} x={sx(t)} y={sc.y + sc.h - 6} textAnchor={t === 0 ? 'start' : t === 360 ? 'end' : 'middle'} paintOrder="stroke" stroke="#020a07" strokeWidth={3} style={{ fontSize: 11.5 }} fill="#7d93aa" fontFamily="ui-monospace, monospace">{t}°</text>
+        <g key={t}>
+          <line x1={sx(t)} y1={sc.y + sc.h} x2={sx(t)} y2={sc.y + sc.h + 4} stroke="#2fb67f" strokeOpacity={0.6} />
+          <text x={sx(t)} y={sc.y + sc.h + 17} textAnchor={t === 0 ? 'start' : t === 360 ? 'end' : 'middle'} style={{ fontSize: 11 }} fill="#7d93aa" fontFamily="ui-monospace, monospace">{t}°</text>
+        </g>
       ))}
-      <text x={sc.x + 8} y={sc.y + 16} paintOrder="stroke" stroke="#020a07" strokeWidth={3} style={{ fontSize: 11.5 }} fill="#5dffb0" fontFamily="ui-monospace, monospace">ε (solid) · flux (dashed)</text>
+      {/* scope readouts, boxed like the ones on a real instrument */}
+      <rect x={sc.x + 6} y={sc.y + sc.h - 20} width={118} height={15} rx={4} fill="#020a07" fillOpacity={0.72} stroke="#1c6a49" strokeOpacity={0.8} />
+      <line x1={sc.x + 12} y1={sc.y + sc.h - 12.5} x2={sc.x + 28} y2={sc.y + sc.h - 12.5} stroke="#5dffb0" strokeWidth={2} />
+      <text x={sc.x + 33} y={sc.y + sc.h - 9} style={{ fontSize: 10.5 }} fill="#5dffb0" fontFamily="ui-monospace, monospace">ε</text>
+      <line x1={sc.x + 46} y1={sc.y + sc.h - 12.5} x2={sc.x + 62} y2={sc.y + sc.h - 12.5} stroke="#8fb4ff" strokeWidth={1.4} strokeDasharray="4 3" />
+      <text x={sc.x + 67} y={sc.y + sc.h - 9} style={{ fontSize: 10.5 }} fill="#8fb4ff" fontFamily="ui-monospace, monospace">flux</text>
+      <rect x={sc.x + sc.w - 152} y={sc.y + 5} width={146} height={15} rx={4} fill="#020a07" fillOpacity={0.72} stroke="#1c6a49" strokeOpacity={0.8} />
+      <text x={sc.x + sc.w - 12} y={sc.y + 16} textAnchor="end" style={{ fontSize: 10.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
+        θ = {g.theta.toFixed(0)}° · ε = {g.emf === 0 ? '0' : `${g.emf > 0 ? '+' : ''}${g.emf.toFixed(0)}`} V
+      </text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={28} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
         ε = NBAω sin θ = {formatQuantity(g.emf, 'V', 3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
-        peak ε₀ = {formatQuantity(g.peak, 'V', 3)} · rms = {formatQuantity(g.peak / Math.SQRT2, 'V', 3)} · θ = {g.theta.toFixed(0)}°
+      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+        peak ε₀ = {formatQuantity(g.peak, 'V', 3)} · rms = {formatQuantity(g.peak / Math.SQRT2, 'V', 3)} · θ = {g.theta.toFixed(0)}° · N = {g.n.toFixed(0)} · A = {(g.a * 1e4).toFixed(0)} cm²
       </text>
 
       <Knob spec={control('theta', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={90} y={424} radius={18} label="Angle of the coil" />
