@@ -54,37 +54,47 @@ const definition: ExperimentDefinition = {
       hint: 'Turns per second of the coil',
       stage: { x: 710, y: 424, length: 0 }
     },
+    {
+      kind: 'segmented', key: 'mode', label: 'Output', initial: 'ac', options: [
+        { value: 'ac', label: 'AC — slip rings' },
+        { value: 'dc', label: 'DC — split ring' }
+      ]
+    },
     { kind: 'slider', key: 'n', label: 'Turns N', symbol: 'N', unit: '', min: 20, max: 400, step: 10, initial: 100, precision: 0, hint: 'Turns of wire on the armature' },
     { kind: 'slider', key: 'b', label: 'Magnetic field B', symbol: 'B', unit: 'T', min: 0.05, max: 1, step: 0.05, initial: 0.3, precision: 2 },
     { kind: 'slider', key: 'a', label: 'Area of the coil A', symbol: 'A', unit: 'cm²', min: 50, max: 400, step: 10, initial: 200, precision: 0 }
   ],
-  defaults: { theta: 60, f: 50, n: 100, b: 0.3, a: 200 }
+  defaults: { theta: 60, f: 50, mode: 'ac', n: 100, b: 0.3, a: 200 }
 };
 
 const education: EducationPack = {
   theory: [
     'An AC generator turns mechanical work into electrical energy by rotating a coil in a uniform magnetic field. When the normal to the coil makes an angle θ = ωt with the field, the flux through one turn is Φ = BA cos ωt. By Faraday’s law the emf of N turns is ε = −N dΦ/dt = NBAω sin ωt: a sine wave of frequency f = ω/2π, whose peak is ε₀ = NBAω.',
     'The emf is zero when the coil lies perpendicular to the field (θ = 0°, 180°): the flux is greatest, but it is not changing. It is greatest when the coil lies along the field (θ = 90°, 270°): the flux is zero, but it is changing fastest, since the sides of the coil cut the field at right angles. The emf reverses each half turn, so the current in an external circuit alternates.',
-    'The peak emf grows with N, B, A and the speed of rotation. The rms value ε₀/√2 is what a meter reads and what heats a resistor as much as a steady voltage of that value would. Slip rings and carbon brushes carry the current out of the rotating coil. In a power station the same principle works with steam or water turbines turning the armature.'
+    'The peak emf grows with N, B, A and the speed of rotation. The rms value ε₀/√2 is what a meter reads and what heats a resistor as much as a steady voltage of that value would. Slip rings and carbon brushes carry the current out of the rotating coil. In a power station the same principle works with steam or water turbines turning the armature.',
+    'Replace the two slip rings by a single split ring — one ring cut into two halves, each soldered to an end of the coil — and the machine becomes a DC generator. The coil emf still reverses every half turn, but as the coil turns the brushes, which do not move, pass from one half of the ring to the other at exactly that moment. The connections to the outside circuit are therefore swapped in step with the emf, and the current in the external circuit keeps the same direction. The output is a pulsating direct emf, ε = NBAω|sin ωt|, whose average value is 2ε₀/π; a steady voltage needs several coils or a smoothing capacitor.'
   ],
   formulas: [
     { tex: '\\Phi = N B A\\cos\\omega t', caption: 'Flux linked with the coil (N turns).' },
     { tex: '\\varepsilon = -\\frac{d\\Phi}{dt} = N B A \\omega \\sin\\omega t = \\varepsilon_0\\sin\\omega t', caption: 'Alternating emf of the generator.' },
-    { tex: '\\varepsilon_0 = N B A \\omega = 2\\pi f\\, N B A, \\qquad \\varepsilon_{rms} = \\frac{\\varepsilon_0}{\\sqrt{2}}', caption: 'Peak and root-mean-square values.' }
+    { tex: '\\varepsilon_0 = N B A \\omega = 2\\pi f\\, N B A, \\qquad \\varepsilon_{rms} = \\frac{\\varepsilon_0}{\\sqrt{2}}', caption: 'Peak and root-mean-square values.' },
+    { tex: '\\varepsilon_{dc} = N B A\\,\\omega\\,|\\sin\\omega t|, \\qquad \\overline{\\varepsilon_{dc}} = \\frac{2}{\\pi}\\varepsilon_0', caption: 'Pulsating output of a split-ring (DC) generator and its average.' }
   ],
   variables: [
     { symbol: '\\varepsilon_0', name: 'Peak emf', unit: 'V', note: 'Maximum of the sine wave' },
     { symbol: '\\omega', name: 'Angular speed', unit: 'rad s⁻¹', note: '2πf' },
     { symbol: 'N', name: 'Number of turns', unit: '—', note: 'Of the armature coil' },
     { symbol: 'A', name: 'Area of the coil', unit: 'm²', note: '1 cm² = 10⁻⁴ m²' },
-    { symbol: '\\theta', name: 'Angle between the normal to the coil and B', unit: 'rad', note: 'θ = ωt' }
+    { symbol: '\\theta', name: 'Angle between the normal to the coil and B', unit: 'rad', note: 'θ = ωt' },
+    { symbol: '\\varepsilon_{dc}', name: 'Average emf of a DC generator', unit: 'V', note: '2ε₀/π' }
   ],
   procedure: [
     'Turn the angle through 0°, 30°, 60°, … 360° and record the emf at each.',
     'Check that the emf is zero when the coil is face-on (0°, 180°) and greatest when it is edge-on (90°, 270°).',
     'Read the peak emf and compare it with NBAω.',
     'Double the frequency, then the number of turns, then the field; the peak doubles each time.',
-    'Check that the rms value is 0.707 times the peak.'
+    'Check that the rms value is 0.707 times the peak.',
+    'Switch the output to DC: the negative half-cycles fold upwards, the trace never crosses zero, and the average 2ε₀/π appears among the readouts.'
   ],
   precautions: [
     'The field must be uniform over the whole area swept by the coil.',
@@ -105,6 +115,8 @@ const education: EducationPack = {
     { q: 'Why is the emf zero when the coil is perpendicular to the field?', a: 'Then the flux is greatest, but its rate of change is zero, because the sides of the coil move along the field and cut no lines.' },
     { q: 'How many times does the emf reverse in one rotation?', a: 'Twice: once every half turn.' },
     { q: 'What do slip rings do?', a: 'They keep a continuous contact with the rotating coil, so the current is taken out without a commutator — the output remains alternating.' },
+    { q: 'What does a split-ring commutator do?', a: 'It swaps the connections to the external circuit every half turn, at the same moment as the coil emf reverses, so the output current keeps one direction: pulsating DC rather than AC.' },
+    { q: 'Why is the output of a DC generator not steady?', a: 'Because a single coil gives ε = NBAω|sin ωt|, which falls to zero twice a turn. Its average is 2ε₀/π, and a practical machine uses many coils or a capacitor to smooth it.' },
     { q: 'What is the rms value of the emf?', a: 'ε₀/√2 ≈ 0.707 ε₀; a steady voltage of this value would heat a resistor equally.' }
   ],
   resultTemplate:
@@ -112,6 +124,8 @@ const education: EducationPack = {
 };
 
 /* ------------------------------------------------------------------- model */
+
+type Mode = 'ac' | 'dc';
 
 interface Gen {
   theta: number;
@@ -121,8 +135,14 @@ interface Gen {
   f: number;
   omega: number;
   peak: number;
+  /** Emf of the coil itself, before the commutator. */
+  raw: number;
+  /** What the brushes deliver: alternating, or pulsating if the ring is split. */
   emf: number;
+  /** Mean value of the output over a cycle — zero for AC, 2ε₀/π for DC. */
+  average: number;
   flux: number;
+  mode: Mode;
 }
 
 function gen(params: ParamValues, thetaOverride?: number, fOverride?: number): Gen {
@@ -131,12 +151,16 @@ function gen(params: ParamValues, thetaOverride?: number, fOverride?: number): G
   const n = num(params, 'n', 100);
   const b = num(params, 'b', 0.3);
   const a = num(params, 'a', 200) * 1e-4;
+  const mode: Mode = String(params.mode ?? 'ac') === 'dc' ? 'dc' : 'ac';
   const omega = 2 * Math.PI * f;
   const peak = n * b * a * omega;
   // Snap the float noise at the zeros of the sine: sin(180°) is not exactly 0,
   // and a reading of -46.2 fV reads as a blunder rather than as zero.
-  const emf = peak * Math.sin(theta * D2R);
+  const raw = peak * Math.sin(theta * D2R);
   const flux = n * b * a * Math.cos(theta * D2R);
+  // A split-ring commutator swaps the brushes every half turn, so the coil's
+  // alternating emf reaches the external circuit as a pulsating direct emf.
+  const emf = mode === 'dc' ? Math.abs(raw) : raw;
   return {
     theta,
     n,
@@ -145,8 +169,11 @@ function gen(params: ParamValues, thetaOverride?: number, fOverride?: number): G
     f,
     omega,
     peak,
+    raw,
     emf: Math.abs(emf) < peak * 1e-9 ? 0 : emf,
-    flux: Math.abs(flux) < Math.abs(peak) * 1e-9 ? 0 : flux
+    average: mode === 'dc' ? (2 * peak) / Math.PI : 0,
+    flux: Math.abs(flux) < Math.abs(peak) * 1e-9 ? 0 : flux,
+    mode
   };
 }
 
@@ -167,14 +194,17 @@ function compute(params: ParamValues): ModelOutput {
   return {
     issues,
     readouts: [
-      ro('emf', 'Emf ε at this angle', g.emf, 'V', 3, { tone: g.emf < 0 ? 'neg' : Math.abs(g.emf) < 1e-9 ? 'dim' : 'normal' }),
+      ro('emf', g.mode === 'dc' ? 'Terminal emf ε (pulsating)' : 'Emf ε at this angle', g.emf, 'V', 3, {
+        tone: g.emf < 0 ? 'neg' : Math.abs(g.emf) < 1e-9 ? 'dim' : 'normal'
+      }),
+      ...(g.mode === 'dc' ? [ro('avg', 'DC value 2ε₀/π', g.average, 'V', 3)] : []),
       ro('peak', 'Peak emf ε₀ = NBAω', g.peak, 'V', 3),
       ro('rms', 'rms emf', g.peak / Math.SQRT2, 'V', 3),
       ro('flux', 'Flux linked NΦ', g.flux * 1e3, 'mWb', 3),
       ro('t', 'Period T', 1000 / g.f, 'ms', 3)
     ],
     graph: {
-      title: 'Alternating emf of the generator',
+      title: g.mode === 'dc' ? 'Pulsating emf of the DC generator' : 'Alternating emf of the generator',
       xLabel: 'θ = ωt (°)',
       yLabel: 'ε (V)',
       series: [
@@ -185,7 +215,7 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: g.theta, y: g.emf }
     },
     description: `A ${g.n.toFixed(0)}-turn coil of area ${(g.a * 1e4).toFixed(0)} square centimetres rotating at ${g.f.toFixed(0)} hertz in a field of ${g.b.toFixed(2)} tesla produces a peak emf of ${spokenQuantity(g.peak, 'volt', 3)}. At ${g.theta.toFixed(0)} degrees the emf is ${spokenQuantity(g.emf, 'volt', 3)}.`,
-    result: `ε₀ = NBAω = ${formatQuantity(g.peak, 'V', 3)}, ε_rms = ${formatQuantity(g.peak / Math.SQRT2, 'V', 3)}; at θ = ${g.theta.toFixed(0)}° the emf is ${formatQuantity(g.emf, 'V', 3)} and the flux linked is ${formatQuantity(g.flux, 'Wb', 3)}.`
+    result: `ε₀ = NBAω = ${formatQuantity(g.peak, 'V', 3)}, ε_rms = ${formatQuantity(g.peak / Math.SQRT2, 'V', 3)}; at θ = ${g.theta.toFixed(0)}° the emf is ${formatQuantity(g.emf, 'V', 3)} and the flux linked is ${formatQuantity(g.flux, 'Wb', 3)}${g.mode === 'dc' ? `. The split ring rectifies the coil's alternating emf, so the output never reverses and averages ${formatQuantity(g.average, 'V', 3)}` : ''}.`
   };
 }
 
@@ -214,6 +244,33 @@ const RING_AT = [104, 150];
 const BRUSH_DROP = 13;
 const BRUSH_OUT = 38;
 
+/**
+ * The split ring of a DC generator: one ring cut into two halves. It is drawn
+ * in the same oblique perspective as the slip rings, so its two cuts fall at
+ * the top and bottom of the ellipse and the halves are the left and right ones.
+ */
+const RING_RX = 18;
+const RING_RY = 7;
+const SPLIT_GAP = 0.22;
+/** Parametric angle of the topmost point of that ellipse. */
+const RING_TOP = Math.atan2(AXLE_U.y * RING_RY, RING_AXIS.y * RING_RX);
+
+const ringPoint = (c: { x: number; y: number }, u: number) => ({
+  x: c.x + RING_AXIS.x * RING_RX * Math.cos(u) + AXLE_U.x * RING_RY * Math.sin(u),
+  y: c.y + RING_AXIS.y * RING_RX * Math.cos(u) + AXLE_U.y * RING_RY * Math.sin(u)
+});
+
+/** One half of the split ring, traced along the ellipse from u0 to u1. */
+const ringArc = (c: { x: number; y: number }, u0: number, u1: number): string => {
+  const N = 26;
+  const pts: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const p = ringPoint(c, u0 + ((u1 - u0) * i) / N);
+    pts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+};
+
 function Stage({ params, set, control }: StageApi) {
   const g = gen(params);
   const th = g.theta * D2R;
@@ -238,6 +295,10 @@ function Stage({ params, set, control }: StageApi) {
 
   const along = (t: number) => ({ x: CX + AXLE_U.x * t, y: CY + AXLE_U.y * t });
   const rings = RING_AT.map(along);
+  const dc = g.mode === 'dc';
+  const ringMid = along(160);
+  const brushL = { x: ringPoint(ringMid, 0).x + RING_AXIS.x * 9, y: ringPoint(ringMid, 0).y + RING_AXIS.y * 9 };
+  const brushR = { x: ringPoint(ringMid, Math.PI).x - RING_AXIS.x * 9, y: ringPoint(ringMid, Math.PI).y - RING_AXIS.y * 9 };
   const shaftEnd = along(176);
   const sideMid = (a: number) => ({ x: CX + side.x * halfH * a, y: CY + side.y * halfH * a });
   const sign = Math.abs(g.emf) < g.peak * 1e-6 ? 0 : Math.sign(g.emf);
@@ -261,10 +322,11 @@ function Stage({ params, set, control }: StageApi) {
   const sc = { x: 72, y: 298, w: 656, h: 70 };
   const sx = (t: number) => sc.x + (t / 360) * sc.w;
   const sy = (e: number) => sc.y + sc.h / 2 - (e / Math.max(g.peak, 1e-9)) * (sc.h / 2 - 10);
-  const wave = (phase: number) =>
+  const wave = (phase: number, rectify = false) =>
     Array.from({ length: 73 }, (_, i) => {
       const t = i * 5;
-      return `${sx(t).toFixed(1)} ${sy(g.peak * Math.sin(t * D2R + phase)).toFixed(1)}`;
+      const v = g.peak * Math.sin(t * D2R + phase);
+      return `${sx(t).toFixed(1)} ${sy(rectify ? Math.abs(v) : v).toFixed(1)}`;
     }).join(' L ');
 
   return (
@@ -307,27 +369,64 @@ function Stage({ params, set, control }: StageApi) {
       <line x1={CX - AXLE_U.x * 34} y1={CY - AXLE_U.y * 34} x2={shaftEnd.x} y2={shaftEnd.y} stroke="#fff" strokeOpacity={0.2} strokeWidth={1.4} strokeLinecap="round" />
 
       {/* the coil's two ends are brought out along the shaft to the rings */}
-      <path d={`M ${along(34).x + RING_AXIS.x * 5} ${along(34).y + RING_AXIS.y * 5} L ${rings[0].x} ${rings[0].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
-      <path d={`M ${along(52).x - RING_AXIS.x * 5} ${along(52).y - RING_AXIS.y * 5} L ${rings[1].x} ${rings[1].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+      {dc ? (
+        <>
+          <path d={`M ${along(34).x + RING_AXIS.x * 5} ${along(34).y + RING_AXIS.y * 5} L ${ringPoint(ringMid, RING_TOP).x} ${ringPoint(ringMid, RING_TOP).y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+          <path d={`M ${along(52).x - RING_AXIS.x * 5} ${along(52).y - RING_AXIS.y * 5} L ${ringPoint(ringMid, RING_TOP + Math.PI).x} ${ringPoint(ringMid, RING_TOP + Math.PI).y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+        </>
+      ) : (
+        <>
+          <path d={`M ${along(34).x + RING_AXIS.x * 5} ${along(34).y + RING_AXIS.y * 5} L ${rings[0].x} ${rings[0].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+          <path d={`M ${along(52).x - RING_AXIS.x * 5} ${along(52).y - RING_AXIS.y * 5} L ${rings[1].x} ${rings[1].y}`} stroke="#c9793a" strokeWidth={2.2} fill="none" />
+        </>
+      )}
 
-      {/* the two slip rings, each with a carbon brush pressed on it by a spring */}
-      {rings.map((r, i) => (
-        <g key={i} className="slip-ring">
-          <ellipse cx={r.x} cy={r.y} rx={16} ry={6} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="#1b2430" stroke="#c9a227" strokeWidth={3.2} />
-          <ellipse cx={r.x} cy={r.y} rx={10.5} ry={3} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="none" stroke="#8a6d1f" strokeWidth={1} />
-          {/* the brush: a carbon block riding on the ring, sprung from a bracket below */}
-          <rect x={r.x - 8} y={r.y + BRUSH_DROP - 7} width={16} height={14} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
-          <rect x={r.x - 5} y={r.y + BRUSH_DROP - 7} width={10} height={3.4} rx={1.7} fill="#5b6472" />
-          <path
-            d={`M ${r.x} ${r.y + BRUSH_DROP + 7} l -4 3 l 8 4 l -8 4 l 8 4 l -4 3`}
-            stroke="#9fb0c2"
-            strokeWidth={1.1}
-            fill="none"
-            opacity={0.85}
-          />
-          <rect x={r.x - 7} y={r.y + BRUSH_OUT - 2} width={14} height={7} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.9} />
+      {dc ? (
+        /* A split-ring commutator: one ring cut in two, a brush on each half.
+           The brushes sit opposite each other across the ring, so each keeps
+           its own half and the output never reverses. */
+        <g className="split-ring">
+          <ellipse cx={ringMid.x} cy={ringMid.y} rx={RING_RX} ry={RING_RY} transform={`rotate(${RING_TILT} ${ringMid.x} ${ringMid.y})`} fill="#141b25" stroke="#0a0f16" strokeWidth={1} />
+          <path d={ringArc(ringMid, RING_TOP + SPLIT_GAP, RING_TOP + Math.PI - SPLIT_GAP)} fill="none" stroke="#c9a227" strokeWidth={3.2} strokeLinecap="round" />
+          <path d={ringArc(ringMid, RING_TOP + Math.PI + SPLIT_GAP, RING_TOP + 2 * Math.PI - SPLIT_GAP)} fill="none" stroke="#c9a227" strokeWidth={3.2} strokeLinecap="round" />
+          {[
+            { c: brushL, dir: 1 },
+            { c: brushR, dir: -1 }
+          ].map(({ c, dir }, i) => (
+            <g key={i}>
+              <rect x={c.x - 7} y={c.y - 6} width={14} height={12} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
+              <rect x={c.x - 4.5} y={c.y - 6} width={9} height={3} rx={1.5} fill="#5b6472" />
+              <path
+                d={`M ${c.x} ${c.y + 6 * dir} l -3.5 ${2.5 * dir} l 7 ${3.5 * dir} l -7 ${3.5 * dir} l 7 ${3.5 * dir} l -3.5 ${2.5 * dir}`}
+                stroke="#9fb0c2"
+                strokeWidth={1.1}
+                fill="none"
+                opacity={0.85}
+              />
+              <rect x={c.x - 6} y={dir > 0 ? c.y + 18 : c.y - 24} width={12} height={6} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.9} />
+            </g>
+          ))}
         </g>
-      ))}
+      ) : (
+        /* Two slip rings, each with a carbon brush pressed on it by a spring. */
+        rings.map((r, i) => (
+          <g key={i} className="slip-ring">
+            <ellipse cx={r.x} cy={r.y} rx={16} ry={6} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="#1b2430" stroke="#c9a227" strokeWidth={3.2} />
+            <ellipse cx={r.x} cy={r.y} rx={10.5} ry={3} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="none" stroke="#8a6d1f" strokeWidth={1} />
+            {/* the brush: a carbon block riding on the ring, sprung from a bracket below */}
+            <rect x={r.x - 8} y={r.y + BRUSH_DROP - 7} width={16} height={14} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
+            <rect x={r.x - 5} y={r.y + BRUSH_DROP - 7} width={10} height={3.4} rx={1.5} fill="#5b6472" />
+            <path
+              d={`M ${r.x} ${r.y + BRUSH_DROP + 7} l -4 3 l 8 4 l -8 4 l 8 4 l -4 3`}
+              stroke="#9fb0c2"
+              strokeWidth={1.1}
+              fill="none"
+              opacity={0.85}
+            />
+            <rect x={r.x - 7} y={r.y + BRUSH_OUT - 2} width={14} height={7} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.9} />
+          </g>
+        ))
+      )}
 
       {/* the coil itself, wound with `turns` turns */}
       <g className="armature-coil">
@@ -372,8 +471,17 @@ function Stage({ params, set, control }: StageApi) {
       <path d={`M ${CX + 30} ${CY} A 30 30 0 ${g.theta > 180 ? 1 : 0} 0 ${(CX + Math.cos(th) * 30).toFixed(1)} ${(CY - Math.sin(th) * 30).toFixed(1)}`} fill="none" stroke="#ffd991" strokeWidth={1.4} opacity={g.theta > 1 && g.theta < 359 ? 1 : 0} />
 
       {/* leads from the brush brackets out to the lamp */}
-      <path d={`M ${rings[0].x} ${rings[0].y + BRUSH_OUT + 5} C ${rings[0].x + 60} ${rings[0].y + BRUSH_OUT - 13}, 640 222, 703 226`} stroke="#c9793a" strokeWidth={2} fill="none" />
-      <path d={`M ${rings[1].x} ${rings[1].y + BRUSH_OUT + 5} C ${rings[1].x + 60} ${rings[1].y + BRUSH_OUT - 14}, 640 244, 703 240`} stroke="#c9793a" strokeWidth={2} fill="none" />
+      {dc ? (
+        <>
+          <path d={`M ${brushL.x} ${brushL.y + 24} C ${brushL.x + 70} ${brushL.y - 4}, 630 246, 703 240`} stroke="#c9793a" strokeWidth={2} fill="none" />
+          <path d={`M ${brushR.x} ${brushR.y - 24} C ${brushR.x + 70} ${brushR.y - 2}, 640 200, 703 226`} stroke="#c9793a" strokeWidth={2} fill="none" />
+        </>
+      ) : (
+        <>
+          <path d={`M ${rings[0].x} ${rings[0].y + BRUSH_OUT + 5} C ${rings[0].x + 60} ${rings[0].y + BRUSH_OUT - 13}, 640 222, 703 226`} stroke="#c9793a" strokeWidth={2} fill="none" />
+          <path d={`M ${rings[1].x} ${rings[1].y + BRUSH_OUT + 5} C ${rings[1].x + 60} ${rings[1].y + BRUSH_OUT - 14}, 640 244, 703 240`} stroke="#c9793a" strokeWidth={2} fill="none" />
+        </>
+      )}
 
       {/* the external circuit the generator feeds — the lamp glows with the emf */}
       <g className="acg-load">
@@ -386,10 +494,10 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* labels for the parts that carry the current out */}
       <g className="acg-labels" style={{ fontSize: 11.5 }} fill="#9fb3c8">
-        <text x={452} y={238} textAnchor="end">slip rings</text>
-        <line x1={457} y1={234} x2={rings[0].x - 17} y2={rings[0].y + 1} stroke="#5e7189" strokeWidth={1} />
+        <text x={452} y={238} textAnchor="end">{dc ? 'split ring' : 'slip rings'}</text>
+        <line x1={457} y1={234} x2={(dc ? ringMid.x : rings[0].x) - 17} y2={(dc ? ringMid.y : rings[0].y) + 1} stroke="#5e7189" strokeWidth={1} />
         <text x={452} y={260} textAnchor="end">carbon brushes</text>
-        <line x1={457} y1={256} x2={rings[0].x - 11} y2={rings[0].y + BRUSH_DROP + 4} stroke="#5e7189" strokeWidth={1} />
+        <line x1={457} y1={256} x2={(dc ? brushL.x : rings[0].x) - 11} y2={(dc ? brushL.y : rings[0].y + BRUSH_DROP) + 4} stroke="#5e7189" strokeWidth={1} />
       </g>
 
       {/* the waveform on a scope screen with the live point */}
@@ -400,7 +508,7 @@ function Stage({ params, set, control }: StageApi) {
       ))}
       <line x1={sc.x} y1={sc.y + sc.h / 2} x2={sc.x + sc.w} y2={sc.y + sc.h / 2} stroke="#2fb67f" strokeOpacity={0.7} />
       <path d={`M ${wave(Math.PI / 2)}`} fill="none" stroke="#8fb4ff" strokeOpacity={0.55} strokeWidth={1.4} strokeDasharray="4 4" />
-      <path d={`M ${wave(0)}`} fill="none" stroke="#5dffb0" strokeWidth={2.2} style={{ filter: 'drop-shadow(0 0 3px #45d68b)' }} />
+      <path d={`M ${wave(0, dc)}`} fill="none" stroke="#5dffb0" strokeWidth={2.2} style={{ filter: 'drop-shadow(0 0 3px #45d68b)' }} />
       <line x1={sx(g.theta)} y1={sc.y + sc.h / 2} x2={sx(g.theta)} y2={sy(g.emf)} stroke="#ffc65c" strokeOpacity={0.7} strokeDasharray="3 3" />
       <circle cx={sx(g.theta)} cy={sy(g.emf)} r={5.5} fill="#fff" style={{ filter: 'drop-shadow(0 0 6px #b8ffe0)' }} />
       {[0, 90, 180, 270, 360].map((t) => (
@@ -421,7 +529,7 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       <text x={400} y={28} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
-        ε = NBAω sin θ = {formatQuantity(g.emf, 'V', 3)}
+        ε = NBAω {dc ? '|sin θ|' : 'sin θ'} = {formatQuantity(g.emf, 'V', 3)}
       </text>
       <text x={400} y={50} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
         peak ε₀ = {formatQuantity(g.peak, 'V', 3)} · rms = {formatQuantity(g.peak / Math.SQRT2, 'V', 3)} · θ = {g.theta.toFixed(0)}° · N = {g.n.toFixed(0)} · A = {(g.a * 1e4).toFixed(0)} cm²
@@ -455,7 +563,9 @@ export default function AcGeneratorExperiment() {
         const peaks = rows
           .map((r) => {
             const s = Math.sin(Number(r.theta) * D2R);
-            return Math.abs(s) < 0.2 ? Number.NaN : Number(r.emf) / s;
+            // |ε/sin θ| recovers the peak in both modes: a DC row is rectified,
+            // so its emf is positive even where the sine is negative.
+            return Math.abs(s) < 0.2 ? Number.NaN : Math.abs(Number(r.emf) / s);
           })
           .filter((v) => Number.isFinite(v));
         const mean = peaks.length ? peaks.reduce((a, b) => a + b, 0) / peaks.length : Number.NaN;
