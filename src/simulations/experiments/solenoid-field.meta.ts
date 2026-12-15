@@ -7,7 +7,7 @@ export const meta: ExperimentMeta = {
   slug: "solenoid-field",
   title: "Magnetic Field at the Centre of a Solenoid",
   shortTitle: "Solenoid Field",
-  aim: "To study the variation of the magnetic field along the axis of a current-carrying solenoid and to verify B = μ₀nI.",
+  aim: "To study the variation of the magnetic field along the axis of a current-carrying solenoid, to verify B = μ₀nI, and to see how a core of different magnetic material multiplies the field.",
   unit: "magnetism",
   chapter: "Unit III · Moving Charges and Magnetism",
   kind: "theory",
