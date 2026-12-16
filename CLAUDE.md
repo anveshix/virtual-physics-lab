@@ -1,67 +1,32 @@
-<!-- Installed from https://github.com/multica-ai/andrej-karpathy-skills (commit 2c60614), MIT licence, © forrestchang. Upstream text unchanged below. -->
+# CLAUDE.md — Virtual Physics Lab
 
-# CLAUDE.md
+Interactive CBSE/NCERT Class XII Physics lab (2026–27): 72 experiment modules, 15 board practicals, a circuit bench.
+Every apparatus is a live simulator: control → physics model → instrument → reading → graph → notebook.
+Live: https://anveshix.github.io/virtual-physics-lab/ · Full handover: `docs/HANDOVER.md` (read the section you need).
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+## Stack and commands (Node 22)
+React 18 + Vite + TypeScript strict; SVG/Canvas 2D (Three.js only for genuine 3D); Vitest + Playwright.
+- `npm run typecheck`, `npm run lint`, `npm test` — run all three before every push.
+- `npm run catalogue -- --check` after adding or renaming an experiment (regenerates `*.meta.ts`).
+- `npm run build` / `npm run build:portable` (one offline file in `portable/`); `npm run audit` = real-Chromium layout audit.
+- Deploy: push to `main` → `.github/workflows/deploy.yml` → GitHub Pages.
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+## Map
+- `src/physics-engine/` pure model, SI units, no React. `physics.test.ts` pins NCERT/CODATA anchor values.
+- `src/simulations/experiments/<slug>.tsx` ONE file per experiment: exports `meta`, `definition`, `education`,
+  `compute`, `renderStage`, default component. Reference: `ohms-law.tsx`.
+- `src/components/` shell, StageKit controls, instruments, bench. `src/i18n/` en/hi (fallback-safe).
 
-## 1. Think Before Coding
+## Rules that must not be broken
+1. Physics is the single source of truth: the view only draws what `compute` returns. No static diagrams or faked readings.
+2. `meta` is the only source for listing fields; never hand-copy them. `catalogue.test.ts` checks the CBSE practical table.
+3. Every new formula gets an anchor test with a textbook value. Units stay SI inside the engine.
+4. Offline: the portable build must run from `file://` with no network.
+5. Accessibility is a feature: keyboard, ARIA values, 360 px with no horizontal scroll, reduced motion.
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
-
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
-
-## 2. Simplicity First
-
-**Minimum code that solves the problem. Nothing speculative.**
-
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
-
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
-
-## 3. Surgical Changes
-
-**Touch only what you must. Clean up only your own mess.**
-
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
-
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
-
-The test: Every changed line should trace directly to the user's request.
-
-## 4. Goal-Driven Execution
-
-**Define success criteria. Loop until verified.**
-
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
-
-For multi-step tasks, state a brief plan:
-```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
-```
-
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
-
----
-
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+## Working style
+- Think before coding, keep changes small and surgical, define how you will verify. Full text:
+  `.claude/skills/karpathy-guidelines/SKILL.md` (MIT, © forrestchang).
+- One task = one branch = one PR. PR text: Before / After in plain words, then How.
+- Bilingual: English with the Hindi term in brackets, e.g. Refraction (अपवर्तन).
+- New physics content is marked "teacher review needed" in the PR until a teacher checks it. Keep this file under 40 lines.
