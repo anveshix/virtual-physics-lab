@@ -30,14 +30,18 @@ const definition: ExperimentDefinition = {
     { kind: 'slider', key: 'b', label: 'Magnetic field', symbol: 'B', unit: 'T', min: 0.1, max: 3, step: 0.05, initial: 1, precision: 2 },
     { kind: 'slider', key: 'vGap', label: 'Gap voltage', symbol: 'V', unit: 'kV', min: 1, max: 100, step: 1, initial: 20 },
     {
-      kind: 'slider', key: 'fRF', label: 'Applied RF', symbol: 'f', unit: 'MHz', min: 0.5, max: 60, step: 0.01, initial: 15.25, precision: 2,
-      hint: 'The oscillator frequency you supply. Tune it to the cyclotron frequency qB/2πm — only then is the ion accelerated at every crossing.'
+      kind: 'slider', key: 'fRF', label: 'RF coarse tuning', symbol: 'f', unit: 'MHz', min: 0, max: 60, step: 1, initial: 15, precision: 0,
+      hint: 'The oscillator frequency in whole megahertz. Set it to the cyclotron frequency qB/2πm, then trim the decimal part with the fine tuning.'
+    },
+    {
+      kind: 'slider', key: 'fFine', label: 'RF fine tuning', symbol: 'Δf', unit: 'MHz', min: 0, max: 0.99, step: 0.01, initial: 0.25, precision: 2,
+      hint: 'The decimal part of the oscillator frequency, in steps of 10 kHz. Resonance is only about 1 % wide, so this is the control that finds it.'
     },
     { kind: 'slider', key: 'rDee', label: 'Dee radius', symbol: 'R', unit: 'cm', min: 10, max: 80, step: 1, initial: 40, stage: { x: 3, y: 17, length: 20 } },
     { kind: 'select', key: 'particle', label: 'Particle', initial: 'proton', options: PARTICLES.map((p) => ({ value: p.value, label: p.label })) },
     { kind: 'toggle', key: 'trail', label: 'Show spiral trajectory', initial: true }
   ],
-  defaults: { b: 1, vGap: 20, fRF: 15.25, rDee: 40, particle: 'proton', trail: true }
+  defaults: { b: 1, vGap: 20, fRF: 15, fFine: 0.25, rDee: 40, particle: 'proton', trail: true }
 };
 
 const education: EducationPack = {
@@ -46,6 +50,7 @@ const education: EducationPack = {
     'The time for one complete revolution is T = 2πm/qB, which contains neither the speed nor the radius. This is the crucial fact: a faster particle travels a larger circle but takes exactly the same time.',
     'A cyclotron exploits this by placing the particle between two hollow D-shaped electrodes in a strong magnetic field. An alternating voltage across the gap reverses every half period, so the particle gains energy at each crossing while its orbit spirals outwards.',
     'Because the orbital frequency is fixed by B and q/m, the accelerating voltage can be a simple radio-frequency oscillator in resonance with the motion. Nothing tunes that oscillator for you: it runs at whatever frequency you set, and only while that frequency equals qB/2πm does the ion reach the gap just as the voltage reverses, so that it is sped up every time. Detune the oscillator and the ion arrives out of step — it is accelerated at some crossings and slowed at others — so the orbit never grows.',
+    'The oscillator has two controls, because resonance is narrow. The coarse tuning moves in whole megahertz and covers the whole band; the fine tuning spreads only the decimal part of a megahertz across its full travel, so a tiny movement of the knob changes the frequency by a few kilohertz. At 15 MHz the resonance window is about 150 kHz wide — a single knob covering 0 to 60 MHz could never be set that precisely.',
     'The maximum energy is set by the dee radius: K = q²B²R²/2m. It does not depend on the gap voltage, which only decides how many crossings are needed to get there.'
   ],
   formulas: [
@@ -60,12 +65,13 @@ const education: EducationPack = {
     { symbol: 'B', name: 'Magnetic field', unit: 'T' },
     { symbol: 'R', name: 'Dee radius', unit: 'm' },
     { symbol: 'f', name: 'Cyclotron frequency', unit: 'Hz' },
+    { symbol: 'Δf', name: 'Fine-tuning part of the applied frequency', unit: 'MHz', note: 'decimal part set by the fine knob' },
     { symbol: 'K', name: 'Kinetic energy', unit: 'J' }
   ],
   procedure: [
     'Choose the particle and set the magnetic field.',
     'Note the cyclotron frequency — this is the frequency the oscillator must supply.',
-    'Tune the applied radio frequency until the indicator reads RESONANT; only then does the spiral grow.',
+    'Set the coarse tuning to the whole megahertz nearest the cyclotron frequency, then trim with the fine tuning until the indicator reads RESONANT; only then does the spiral grow.',
     'Detune the oscillator by a few per cent and watch the ion stop gaining energy.',
     'Increase the gap voltage and watch the spiral widen faster; the frequency does not change.',
     'Increase the dee radius and note the rise in the maximum energy.',
@@ -77,13 +83,17 @@ const education: EducationPack = {
     'The electric field inside the metal dees is zero, so the particle gains energy only in the gap.',
     'Tune the oscillator to qB/2πm before looking for a beam; off resonance the ion gains no net energy at all.'
   ],
-  tips: ['Switch to the alpha particle: with twice the charge and four times the mass the frequency halves.'],
+  tips: [
+    'Switch to the alpha particle: with twice the charge and four times the mass the frequency halves.',
+    'Resonance is only ±1 % wide — about 150 kHz at 15 MHz. Bring the coarse knob within a megahertz, then find the last few hundred kilohertz with the fine knob.'
+  ],
   viva: [
     { q: 'Why is the cyclotron frequency independent of speed?', a: 'Because T = 2πm/qB contains no v; a faster particle simply travels a proportionally larger circle.' },
     { q: 'What limits the maximum energy of a classical cyclotron?', a: 'Relativistic mass increase, which makes the particle lag behind the alternating voltage.' },
     { q: 'Why is there no electric field inside a dee?', a: 'The dees are hollow conductors, and the field inside a conductor in electrostatics is zero.' },
     { q: 'What is the resonance condition?', a: 'The oscillator frequency must equal qB/2πm.' },
     { q: 'What happens if the applied radio frequency is not equal to the cyclotron frequency?', a: 'The ion reaches the gap out of step with the reversing voltage. It is sped up at some crossings and slowed down at others, so it gains no net energy and the orbit stays small instead of spiralling out.' },
+    { q: 'Why does the oscillator need a fine-tuning control as well as a coarse one?', a: 'The resonance window is only about 1 % of the cyclotron frequency — roughly 150 kHz at 15 MHz. A single knob covering the whole band cannot be set that precisely, so the decimal part of the frequency is given its own control, spread over the full travel of the knob.' },
     { q: 'Why can a cyclotron not accelerate neutrons?', a: 'Because they are uncharged, so neither the magnetic field nor the gap voltage acts on them.' }
   ],
   resultTemplate: 'The orbital frequency stays constant while the radius grows, and the maximum energy follows K = q²B²R²/2m.'
@@ -93,15 +103,28 @@ type Particle = { value: string; label: string; m: number; q: number };
 const particleOf = (key: string): Particle =>
   PARTICLES.find((p) => p.value === key) ?? (PARTICLES[0] as Particle);
 
-/** How far the applied RF may sit from the cyclotron frequency and still drive the ion. */
+/**
+ * How far the applied RF may sit from the cyclotron frequency and still drive
+ * the ion. One percent — about 150 kHz at 15 MHz, which is why the oscillator
+ * needs a fine-tuning control at all.
+ */
 const RESONANCE_TOL = 0.01;
+
+/**
+ * The frequency the student has dialled, in MHz: whole megahertz from the
+ * coarse control plus the decimal part from the fine one. Nothing here retunes
+ * it when B or the particle changes — that is the whole point of the experiment.
+ */
+const rfMHz = (params: ParamValues): number =>
+  num(params, 'fRF', 15) + num(params, 'fFine', 0.25);
 
 function compute(params: ParamValues): ModelOutput {
   const b = num(params, 'b', 1);
   const vGap = num(params, 'vGap', 20) * 1000;
   const rDee = num(params, 'rDee', 40) / 100;
   const p = particleOf(String(params.particle ?? 'proton'));
-  const fRF = num(params, 'fRF', 15.25) * 1e6;
+  const fRFMHz = rfMHz(params);
+  const fRF = fRFMHz * 1e6;
   const f = cyclotronFrequency(p.q, b, p.m);
   const detune = f > 0 ? (fRF - f) / f : 0;
   const resonant = Math.abs(detune) <= RESONANCE_TOL;
@@ -117,7 +140,9 @@ function compute(params: ParamValues): ModelOutput {
   return {
     readouts: [
       ro('f', 'Cyclotron frequency', f, 'Hz', 4, { sub: `${(f / 1e6).toFixed(2)} MHz` }),
-      ro('frf', 'Applied RF', fRF, 'Hz', 4, { sub: `${(fRF / 1e6).toFixed(2)} MHz` }),
+      ro('frf', 'Applied RF', fRF, 'Hz', 4, {
+        sub: `${num(params, 'fRF', 15).toFixed(0)} MHz coarse + ${num(params, 'fFine', 0.25).toFixed(2)} MHz fine`
+      }),
       ro('res', 'Resonance', resonant ? 1 : 0, '', 0, {
         text: resonant
           ? 'RESONANT'
@@ -292,9 +317,12 @@ function Stage({ params, set, control }: StageApi) {
   const p = particleOf(String(params.particle ?? 'proton'));
   const trail = Boolean(params.trail ?? true);
   const reduced = useReducedMotion();
-  // The oscillator runs at whatever the student sets. Nothing here retunes it
-  // when B or the particle changes — that is the whole point of the experiment.
-  const fRF = num(params, 'fRF', 15.25) * 1e6;
+  // The oscillator runs at whatever the student sets — coarse plus fine. Nothing
+  // here retunes it when B or the particle changes; that is the experiment.
+  const fRFMHz = rfMHz(params);
+  const fRF = fRFMHz * 1e6;
+  const coarseMHz = num(params, 'fRF', 15);
+  const fineMHz = num(params, 'fFine', 0.25);
   const f = cyclotronFrequency(p.q, b, p.m);
   const detune = f > 0 ? (fRF - f) / f : 0;
   const resonant = Math.abs(detune) <= RESONANCE_TOL;
@@ -432,7 +460,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* The RF oscillator drives the two dees. */}
       <path d={`M${CYC.cx - CYC.gap / 2 - 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30} M${CYC.cx + CYC.gap / 2 + 6} ${CYC.cy + R - 4} V${CYC.cy + R + 30}`} className="lead" stroke="#8497ad" />
       <text x={CYC.cx} y={CYC.cy + R + 44} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono" fill={resonant ? '#7dffb8' : '#ffd391'}>
-        RF {(fRF / 1e6).toFixed(2)} MHz · f_c {(f / 1e6).toFixed(2)} MHz
+        RF {coarseMHz.toFixed(0)} + {fineMHz.toFixed(2)} = {fRFMHz.toFixed(2)} MHz · f_c {(f / 1e6).toFixed(2)} MHz
       </text>
 
       <text x={410} y={30} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
@@ -451,15 +479,24 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('vGap', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={270} radius={19} label="Gap voltage V — turn the oscillator" />
       <Knob spec={control('rDee', 'slider')} params={params} onChange={(key, value) => set(key, value)} x={80} y={390} radius={19} label="Dee radius R" />
 
-      {/* The oscillator the student has to tune. */}
+      {/* The oscillator the student has to tune: whole megahertz, then the decimal part. */}
       <Knob
         spec={control('fRF', 'slider')}
         params={params}
         onChange={(key, value) => set(key, value)}
-        x={700}
-        y={292}
-        radius={19}
-        label="Applied radio frequency — tune it until the indicator reads resonant"
+        x={636}
+        y={272}
+        radius={16}
+        label="RF coarse tuning — whole megahertz"
+      />
+      <Knob
+        spec={control('fFine', 'slider')}
+        params={params}
+        onChange={(key, value) => set(key, value)}
+        x={764}
+        y={272}
+        radius={16}
+        label="RF fine tuning — the decimal part"
       />
       <g transform="translate(700 354)">
         <rect x={-80} y={-11} width={160} height={22} rx={11} fill={resonant ? '#0b2a1d' : '#2a1c0b'} stroke={resonant ? '#45d68b' : '#ffb454'} strokeOpacity={0.8} />
@@ -488,7 +525,7 @@ export default function CyclotronExperiment() {
       notebook={({ params: p }) => {
         const b = num(p, 'b', 1);
         const rDee = num(p, 'rDee', 40) / 100;
-        const fRF = num(p, 'fRF', 15.25);
+        const fRF = rfMHz(p);
         const pt = particleOf(String(p.particle ?? 'proton'));
         const f = cyclotronFrequency(pt.q, b, pt.m) / 1e6;
         return {
