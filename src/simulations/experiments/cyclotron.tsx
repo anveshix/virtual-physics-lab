@@ -10,6 +10,7 @@ import { jToEv } from '@/physics-engine/units';
 import { formatQuantity, spokenQuantity } from '@/utils/format';
 import { col, num, ro } from './_shared';
 import { Knob, StageSwitch, type StageApi } from '@/components/controls/StageKit';
+import { Cyclotron3D, type NucleusKind } from '@/components/instruments/Cyclotron3D';
 
 import { meta } from './cyclotron.meta';
 
@@ -27,6 +28,14 @@ const definition: ExperimentDefinition = {
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle, accent: '#9d8cff',
   controls: [
+    {
+      kind: 'segmented', key: 'view', label: 'View', initial: '2d',
+      options: [
+        { value: '2d', label: '2D top view' },
+        { value: '3d', label: '3D cutaway' }
+      ],
+      hint: 'The 2D top view shows the whole spiral; the 3D cutaway removes a wedge of the chamber so you can see the dees, the gap and the ion inside.'
+    },
     { kind: 'slider', key: 'b', label: 'Magnetic field', symbol: 'B', unit: 'T', min: 0.1, max: 3, step: 0.05, initial: 1, precision: 2 },
     { kind: 'slider', key: 'vGap', label: 'Gap voltage', symbol: 'V', unit: 'kV', min: 1, max: 100, step: 1, initial: 20 },
     {
@@ -41,7 +50,7 @@ const definition: ExperimentDefinition = {
     { kind: 'select', key: 'particle', label: 'Particle', initial: 'proton', options: PARTICLES.map((p) => ({ value: p.value, label: p.label })) },
     { kind: 'toggle', key: 'trail', label: 'Show spiral trajectory', initial: true }
   ],
-  defaults: { b: 1, vGap: 20, fRF: 15, fFine: 0.25, rDee: 40, particle: 'proton', trail: true }
+  defaults: { view: '2d', b: 1, vGap: 20, fRF: 15, fFine: 0.25, rDee: 40, particle: 'proton', trail: true }
 };
 
 const education: EducationPack = {
@@ -50,6 +59,7 @@ const education: EducationPack = {
     'The time for one complete revolution is T = 2πm/qB, which contains neither the speed nor the radius. This is the crucial fact: a faster particle travels a larger circle but takes exactly the same time.',
     'A cyclotron exploits this by placing the particle between two hollow D-shaped electrodes in a strong magnetic field. An alternating voltage across the gap reverses every half period, so the particle gains energy at each crossing while its orbit spirals outwards.',
     'Because the orbital frequency is fixed by B and q/m, the accelerating voltage can be a simple radio-frequency oscillator in resonance with the motion. Nothing tunes that oscillator for you: it runs at whatever frequency you set, and only while that frequency equals qB/2πm does the ion reach the gap just as the voltage reverses, so that it is sped up every time. Detune the oscillator and the ion arrives out of step — it is accelerated at some crossings and slowed at others — so the orbit never grows.',
+    'The machine itself is three-dimensional. Two hollow D-shaped electrodes — the dees — sit inside a shallow evacuated chamber between the poles of an electromagnet, with the magnetic field passing straight up through the chamber. Ions are injected at the centre and spiral out in the horizontal plane, in the space inside the dees. The 3D cutaway removes a wedge of the chamber wall so that the dees, the gap between them and the spiral can all be seen at once.',
     'The oscillator has two controls, because resonance is narrow. The coarse tuning moves in whole megahertz and covers the whole band; the fine tuning spreads only the decimal part of a megahertz across its full travel, so a tiny movement of the knob changes the frequency by a few kilohertz. At 15 MHz the resonance window is about 150 kHz wide — a single knob covering 0 to 60 MHz could never be set that precisely.',
     'The maximum energy is set by the dee radius: K = q²B²R²/2m. It does not depend on the gap voltage, which only decides how many crossings are needed to get there.'
   ],
@@ -72,6 +82,7 @@ const education: EducationPack = {
     'Choose the particle and set the magnetic field.',
     'Note the cyclotron frequency — this is the frequency the oscillator must supply.',
     'Set the coarse tuning to the whole megahertz nearest the cyclotron frequency, then trim with the fine tuning until the indicator reads RESONANT; only then does the spiral grow.',
+    'Open the 3D cutaway view, drag to walk round the machine, and identify the two dees, the gap across which the ion is accelerated, and the direction of the magnetic field.',
     'Detune the oscillator by a few per cent and watch the ion stop gaining energy.',
     'Increase the gap voltage and watch the spiral widen faster; the frequency does not change.',
     'Increase the dee radius and note the rise in the maximum energy.',
@@ -85,7 +96,8 @@ const education: EducationPack = {
   ],
   tips: [
     'Switch to the alpha particle: with twice the charge and four times the mass the frequency halves.',
-    'Resonance is only ±1 % wide — about 150 kHz at 15 MHz. Bring the coarse knob within a megahertz, then find the last few hundred kilohertz with the fine knob.'
+    'Resonance is only ±1 % wide — about 150 kHz at 15 MHz. Bring the coarse knob within a megahertz, then find the last few hundred kilohertz with the fine knob.',
+    'In the 3D view the ion is drawn as its nucleus: a proton is one nucleon, a deuteron two, an alpha particle four. Switch the particle and watch the cluster change.'
   ],
   viva: [
     { q: 'Why is the cyclotron frequency independent of speed?', a: 'Because T = 2πm/qB contains no v; a faster particle simply travels a proportionally larger circle.' },
@@ -93,6 +105,8 @@ const education: EducationPack = {
     { q: 'Why is there no electric field inside a dee?', a: 'The dees are hollow conductors, and the field inside a conductor in electrostatics is zero.' },
     { q: 'What is the resonance condition?', a: 'The oscillator frequency must equal qB/2πm.' },
     { q: 'What happens if the applied radio frequency is not equal to the cyclotron frequency?', a: 'The ion reaches the gap out of step with the reversing voltage. It is sped up at some crossings and slowed down at others, so it gains no net energy and the orbit stays small instead of spiralling out.' },
+    { q: 'Why are the dees hollow?', a: 'The ion has to travel inside them. Each dee is a thin metal box open towards the gap, so the electric field exists only in the gap between the two dees while the ion moves within them.' },
+    { q: 'What does the 3D cutaway show that the top view cannot?', a: 'That the dees are hollow boxes sitting in a shallow chamber, that the ion spirals in the horizontal plane between them, and that the magnetic field passes vertically through the whole chamber.' },
     { q: 'Why does the oscillator need a fine-tuning control as well as a coarse one?', a: 'The resonance window is only about 1 % of the cyclotron frequency — roughly 150 kHz at 15 MHz. A single knob covering the whole band cannot be set that precisely, so the decimal part of the frequency is given its own control, spread over the full travel of the knob.' },
     { q: 'Why can a cyclotron not accelerate neutrons?', a: 'Because they are uncharged, so neither the magnetic field nor the gap voltage acts on them.' }
   ],
@@ -377,6 +391,25 @@ function Stage({ params, set, control }: StageApi) {
     if (l) l.textContent = towardsRight ? '+' : '−';
     if (r) r.textContent = towardsRight ? '−' : '+';
   }, true);
+
+  // The 3D cutaway replaces the flat drawing; the same orbit drives both, so
+  // the ion is in the same place whichever view the student is looking at.
+  if (String(params.view ?? '2d') === '3d') {
+    return (
+      <Cyclotron3D
+        path={orbit}
+        cx={CYC.cx}
+        cy={CYC.cy}
+        particle={p.value as NucleusKind}
+        particleLabel={p.label}
+        resonant={resonant}
+        trail={trail}
+        fRFMHz={fRFMHz}
+        fMHz={f / 1e6}
+        reduced={reduced}
+      />
+    );
+  }
 
   const left = `M${CYC.cx - CYC.gap / 2} ${CYC.cy - R} A${R} ${R} 0 0 0 ${CYC.cx - CYC.gap / 2} ${CYC.cy + R} Z`;
   const right = `M${CYC.cx + CYC.gap / 2} ${CYC.cy - R} A${R} ${R} 0 0 1 ${CYC.cx + CYC.gap / 2} ${CYC.cy + R} Z`;
