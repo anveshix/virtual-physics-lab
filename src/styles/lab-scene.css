@@ -580,3 +580,36 @@ button.view-pill { font: inherit; cursor: pointer; }
   font-size: 0.78rem;
   text-align: center;
 }
+
+/* ── Cyclotron 3D cutaway ──────────────────────────────────────────────── */
+
+.cyc-3d-wrap { background: radial-gradient(120% 90% at 50% 20%, #101c31, #080e18 70%); }
+.cyc-3d-legend {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  background: linear-gradient(180deg, transparent, rgba(6, 11, 20, 0.85) 45%);
+  color: var(--ink-2);
+  font-size: 0.74rem;
+  pointer-events: none;
+}
+.cyc-3d-particle { color: var(--ink-1); font-weight: 600; }
+.cyc-3d-nucleons { display: inline-flex; align-items: center; gap: 0.3rem; }
+.cyc-3d-hint { margin-left: auto; color: var(--ink-4); }
+/* The legend owns the bottom edge; the "unavailable" note sits just above it. */
+.cyc-3d-wrap .apparatus-3d-note { bottom: 3.2rem; }
+.nuc {
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 0.35rem;
+  box-shadow: 0 0 6px currentColor;
+}
+.nuc-p { background: #ff7a63; color: #ff7a63; }
+.nuc-n { background: #6f8dff; color: #6f8dff; }
+.nuc-e { background: #25d0ee; color: #25d0ee; width: 0.4rem; height: 0.4rem; }
