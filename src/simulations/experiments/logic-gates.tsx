@@ -117,10 +117,10 @@ function compute(params: ParamValues): ModelOutput {
   );
   const outs: { key: 'and' | 'or' | 'nand' | 'nor' | 'xor'; label: string; color: string }[] = [
     { key: 'and', label: 'AND', color: '#7fe0ff' },
-    { key: 'or', label: 'OR', color: '#45d68b' },
-    { key: 'nand', label: 'NAND', color: '#ffb347' },
-    { key: 'nor', label: 'NOR', color: '#ff9ba8' },
-    { key: 'xor', label: 'XOR', color: '#c9a7ff' }
+    { key: 'or', label: 'OR', color: '#8ef0bb' },
+    { key: 'nand', label: 'NAND', color: '#ffcf8a' },
+    { key: 'nor', label: 'NOR', color: '#ffc4cb' },
+    { key: 'xor', label: 'XOR', color: '#e0ceff' }
   ];
   const series = outs.map((o) => ({
     key: o.key,
@@ -164,7 +164,7 @@ const COLS = ['AND', 'OR', 'NAND', 'NOR', 'XOR'];
 function Led({ x, y, on, color }: { x: number; y: number; on: boolean; color: string }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={11} fill={on ? color : '#1b2a3b'} stroke={on ? '#fff' : '#33465c'} strokeWidth={on ? 1.4 : 1} opacity={on ? 1 : 0.9} />
+      <circle cx={x} cy={y} r={11} fill={on ? color : '#1a3c2c'} stroke={on ? '#fff' : '#3d5248'} strokeWidth={on ? 1.4 : 1} opacity={on ? 1 : 0.9} />
       {on && <circle cx={x} cy={y} r={16} fill={color} opacity={0.18} />}
     </g>
   );
@@ -173,7 +173,7 @@ function Led({ x, y, on, color }: { x: number; y: number; on: boolean; color: st
 function Stage({ params, set, control }: StageApi) {
   const d = lg(params);
   const cur = d.a * 2 + d.b;
-  const colour = ['#7fe0ff', '#45d68b', '#ffb347', '#ff9ba8', '#c9a7ff'];
+  const colour = ['#7fe0ff', '#8ef0bb', '#ffcf8a', '#ffc4cb', '#e0ceff'];
   const vals = (a: number, b: number) => {
     const v = lg({ a, b });
     return [v.and, v.or, v.nand, v.nor, v.xor];
@@ -183,8 +183,8 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={30} y={84} width={740} height={292} rx={12} />
       {/* truth table */}
-      <text x={TX - 62} y={116} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">A</text>
-      <text x={TX - 22} y={116} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">B</text>
+      <text x={TX - 62} y={116} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">A</text>
+      <text x={TX - 22} y={116} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">B</text>
       {COLS.map((c, j) => (
         <text key={c} x={TX + 62 + j * 92} y={116} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill={colour[j]}>{c}</text>
       ))}
@@ -195,39 +195,39 @@ function Stage({ params, set, control }: StageApi) {
         return (
           <g key={i}>
             {on && <rect x={TX - 78} y={y - 18} width={560} height={26} rx={5} fill="#ffc65c" fillOpacity={0.14} stroke="#ffc65c" strokeOpacity={0.6} />}
-            <text x={TX - 62} y={y} style={{ fontSize: 13 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{a}</text>
-            <text x={TX - 22} y={y} style={{ fontSize: 13 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{b}</text>
+            <text x={TX - 62} y={y} style={{ fontSize: 13 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{a}</text>
+            <text x={TX - 22} y={y} style={{ fontSize: 13 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{b}</text>
             {v.map((o, j) => (
-              <text key={j} x={TX + 62 + j * 92} y={y} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={on ? 700 : 400} fill={o ? colour[j] : '#6b7d91'} fontFamily="ui-monospace, monospace">{o}</text>
+              <text key={j} x={TX + 62 + j * 92} y={y} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={on ? 700 : 400} fill={o ? colour[j] : '#c3d6ca'} fontFamily="ui-monospace, monospace">{o}</text>
             ))}
           </g>
         );
       })}
 
       {/* live outputs */}
-      <text x={60} y={278} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Outputs for A = {d.a}, B = {d.b}</text>
+      <text x={60} y={278} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Outputs for A = {d.a}, B = {d.b}</text>
       {[
         { l: 'AND', v: d.and, c: colour[0] },
         { l: 'OR', v: d.or, c: colour[1] },
         { l: 'NAND', v: d.nand, c: colour[2] },
         { l: 'NOR', v: d.nor, c: colour[3] },
         { l: 'XOR', v: d.xor, c: colour[4] },
-        { l: 'NOT A', v: d.not, c: '#9fb3c8' }
+        { l: 'NOT A', v: d.not, c: '#c3d6ca' }
       ].map((g, j) => {
         const x = 110 + j * 110;
         return (
           <g key={g.l}>
             <Led x={x} y={312} on={g.v === 1} color={g.c} />
-            <text x={x} y={342} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8">{g.l}</text>
-            <text x={x} y={360} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">= {g.v}</text>
+            <text x={x} y={342} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1">{g.l}</text>
+            <text x={x} y={360} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">= {g.v}</text>
           </g>
         );
       })}
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         A = {d.a} · B = {d.b} → row {cur + 1} of the truth table
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         XOR = A ⊕ B = {d.xor} · NAND = NOT(A·B) = {d.nand}
       </text>
 

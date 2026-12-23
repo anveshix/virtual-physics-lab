@@ -165,28 +165,28 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={30} y={84} width={740} height={168} rx={12} />
       {/* electron gun */}
-      <rect x={120} y={CY - 14} width={42} height={28} rx={5} fill="#1b2a3b" stroke="#9fb0c2" />
-      <text x={141} y={CY + 4} textAnchor="middle" style={{ fontSize: 11 }} fill="#c9d7e6">gun</text>
+      <rect x={120} y={CY - 14} width={42} height={28} rx={5} fill="#1a3c2c" stroke="#a8b9b1" />
+      <text x={141} y={CY + 4} textAnchor="middle" style={{ fontSize: 11 }} fill="#d0dfd8">gun</text>
       <line x1={162} y1={CY} x2={CX - 10} y2={CY} stroke="#9fe6ff" strokeWidth={2} markerEnd="url(#ray-head-cool)" />
       {/* nickel target */}
-      <rect x={CX - 10} y={CY - 40} width={20} height={80} rx={3} fill="#8b97a8" stroke="#c9d7e6" />
+      <rect x={CX - 10} y={CY - 40} width={20} height={80} rx={3} fill="#92a19a" stroke="#d0dfd8" />
       {[0, 1, 2, 3, 4].map((k) => (
-        <line key={k} x1={CX - 10} y1={CY - 32 + k * 16} x2={CX + 10} y2={CY - 32 + k * 16} stroke="#4b5f76" strokeWidth={1} />
+        <line key={k} x1={CX - 10} y1={CY - 32 + k * 16} x2={CX + 10} y2={CY - 32 + k * 16} stroke="#7f998b" strokeWidth={1} />
       ))}
-      <text x={CX} y={CY + 60} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6">Ni crystal</text>
+      <text x={CX} y={CY + 60} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8">Ni crystal</text>
       {/* detector arc and scattered beam at angle φ */}
-      <path d={`M ${CX + detR * Math.cos(rad(20))} ${CY + detR * Math.sin(rad(20))} A ${detR} ${detR} 0 0 1 ${CX + detR * Math.cos(rad(100))} ${CY + detR * Math.sin(rad(100))}`} fill="none" stroke="#33465c" strokeDasharray="3 4" />
+      <path d={`M ${CX + detR * Math.cos(rad(20))} ${CY + detR * Math.sin(rad(20))} A ${detR} ${detR} 0 0 1 ${CX + detR * Math.cos(rad(100))} ${CY + detR * Math.sin(rad(100))}`} fill="none" stroke="#3d5248" strokeDasharray="3 4" />
       <line x1={CX} y1={CY} x2={CX + beamLen * Math.cos(rad(d.phi))} y2={CY + beamLen * Math.sin(rad(d.phi))} stroke="#ffd257" strokeWidth={2} strokeDasharray="5 4" />
       <circle cx={CX + detR * Math.cos(rad(d.phi))} cy={CY + detR * Math.sin(rad(d.phi))} r={8} fill={`rgba(201,167,255,${0.2 + 0.8 * d.intensity})`} stroke="#c9a7ff" />
       <text x={CX + 60} y={CY + 40} style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">φ = {d.phi.toFixed(0)}°</text>
-      <text x={CX + 16} y={CY - 26} style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">θ = {d.theta.toFixed(0)}°</text>
-      <text x={120} y={CY - 34} style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">V = {d.v.toFixed(0)} V</text>
-      <text x={120} y={CY + 52} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">λ = {d.lam.toFixed(3)} nm</text>
+      <text x={CX + 16} y={CY - 26} style={{ fontSize: 12 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">θ = {d.theta.toFixed(0)}°</text>
+      <text x={120} y={CY - 34} style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">V = {d.v.toFixed(0)} V</text>
+      <text x={120} y={CY + 52} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">λ = {d.lam.toFixed(3)} nm</text>
 
       {/* intensity against voltage */}
-      <text x={420} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Intensity against accelerating voltage</text>
-      <line x1={440} y1={340} x2={760} y2={340} stroke="#4b5f76" />
-      <line x1={440} y1={340} x2={440} y2={288} stroke="#4b5f76" />
+      <text x={420} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Intensity against accelerating voltage</text>
+      <line x1={440} y1={340} x2={760} y2={340} stroke="#7f998b" />
+      <line x1={440} y1={340} x2={440} y2={288} stroke="#7f998b" />
       <path
         d={Array.from({ length: 101 }, (_, k) => {
           const v = 20 + k;
@@ -200,18 +200,18 @@ function Stage({ params, set, control }: StageApi) {
       />
       <line x1={440 + ((d.vPeak - 20) / 100) * 320} y1={288} x2={440 + ((d.vPeak - 20) / 100) * 320} y2={340} stroke="#45d68b" strokeDasharray="4 3" />
       <circle cx={440 + ((d.v - 20) / 100) * 320} cy={340 - d.intensity * 50} r={5} fill="#ffc65c" />
-      <text x={760} y={356} textAnchor="end" style={{ fontSize: 12 }} fill="#9fb3c8">V (V)</text>
-      <text x={440} y={356} style={{ fontSize: 12 }} fill="#9fb3c8">20</text>
+      <text x={760} y={356} textAnchor="end" style={{ fontSize: 12 }} fill="#c3d6ca">V (V)</text>
+      <text x={440} y={356} style={{ fontSize: 12 }} fill="#c3d6ca">20</text>
 
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Bragg check: nλ = 2d sin θ</text>
-      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">2d sin θ = {d.lamBragg.toFixed(4)} nm</text>
-      <text x={60} y={322} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">predicted peak V = {d.vPeak.toFixed(1)} V</text>
-      <text x={60} y={344} style={{ fontSize: 12 }} fill="#9fb3c8">d = 0.091 nm (nickel)</text>
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Bragg check: nλ = 2d sin θ</text>
+      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">2d sin θ = {d.lamBragg.toFixed(4)} nm</text>
+      <text x={60} y={322} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">predicted peak V = {d.vPeak.toFixed(1)} V</text>
+      <text x={60} y={344} style={{ fontSize: 12 }} fill="#c3d6ca">d = 0.091 nm (nickel)</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         V = {d.v.toFixed(0)} V · λ = {d.lam.toFixed(3)} nm · intensity {(d.intensity * 100).toFixed(0)} %
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         peak at {d.vPeak.toFixed(1)} V for φ = {d.phi.toFixed(0)}°
       </text>
 

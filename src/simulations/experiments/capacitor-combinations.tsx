@@ -29,7 +29,7 @@ const definition: ExperimentDefinition = {
   kind: meta.kind,
   difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     { kind: 'slider', key: 'c1', label: 'Capacitor C₁', symbol: 'C_1', unit: 'μF', min: 1, max: 20, step: 0.5, initial: 4, precision: 1, stage: { x: 70, y: 424, length: 0 } },
     { kind: 'slider', key: 'c2', label: 'Capacitor C₂', symbol: 'C_2', unit: 'μF', min: 1, max: 20, step: 0.5, initial: 6, precision: 1, stage: { x: 170, y: 424, length: 0 } },
@@ -231,19 +231,19 @@ function Cap({
         <ellipse cy={26} rx={30} ry={4} fill="#000" opacity={0.35} filter="url(#lab-soft)" />
         {/* the film body: dielectric glowing amber as it charges */}
         <rect x={-9} y={-22} width={18} height={44} rx={3} fill="#e6c27a" opacity={0.25 + 0.55 * glow} stroke="#8a6b2a" strokeWidth={0.8} />
-        <rect x={-13} y={-24} width={5} height={48} rx={1.5} fill="url(#lab-metal)" stroke="#3a4656" />
-        <rect x={8} y={-24} width={5} height={48} rx={1.5} fill="url(#lab-metal)" stroke="#3a4656" />
+        <rect x={-13} y={-24} width={5} height={48} rx={1.5} fill="url(#lab-metal)" stroke="#414f48" />
+        <rect x={8} y={-24} width={5} height={48} rx={1.5} fill="url(#lab-metal)" stroke="#414f48" />
         <rect x={-12} y={-23} width={1.6} height={46} fill="#fff" opacity={0.5} />
         <rect x={9} y={-23} width={1.6} height={46} fill="#fff" opacity={0.5} />
       </g>
       <g transform={`translate(${vertical ? x + 34 : x} ${vertical ? y - 16 : y - 78})`}>
-        <text textAnchor={vertical ? 'start' : 'middle'} style={{ fontSize: 13.5 }} fontWeight={700} fill="#eaf1f8">
+        <text textAnchor={vertical ? 'start' : 'middle'} style={{ fontSize: 13.5 }} fontWeight={700} fill="#eef4f1">
           {name} = {c.toFixed(1)} μF
         </text>
         <text y={17} textAnchor={vertical ? 'start' : 'middle'} style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">
           {v.toFixed(2)} V
         </text>
-        <text y={33} textAnchor={vertical ? 'start' : 'middle'} style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">
+        <text y={33} textAnchor={vertical ? 'start' : 'middle'} style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">
           {q.toFixed(1)} μC
         </text>
       </g>
@@ -314,17 +314,17 @@ function Stage({ params, set, control }: StageApi) {
       <BatteryCell x={170} y={BOT} emf={V} live label="Battery" />
       {caps}
       <PotentialKey x={480} y={378} id="cap-potential" />
-      <text x={400} y={36} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={36} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         C<tspan baselineShift="sub" style={{ fontSize: 12 }}>eq</tspan> = {s.ceq.toFixed(2)} μF · Q = {s.q.toFixed(1)} μC
       </text>
-      <text x={400} y={62} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={62} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         {MODE_LABEL[mode]} · U = ½ C V² = {s.u.toFixed(1)} μJ
       </text>
       <Knob spec={control('c1', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={70} y={424} radius={16} label="Capacitance C1" />
       <Knob spec={control('c2', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={170} y={424} radius={16} label="Capacitance C2" />
       <Knob spec={control('c3', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={270} y={424} radius={16} label="Capacitance C3" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={(k, v) => set(k, v)} x={520} y={436} segmentWidth={96} />
-      <text x={16} y={474} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={474} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
       <Knob spec={control('V', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={740} y={424} radius={16} label="Battery voltage" />
     </svg>
   );

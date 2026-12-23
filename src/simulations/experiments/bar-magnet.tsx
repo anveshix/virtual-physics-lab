@@ -191,7 +191,7 @@ function compute(params: ParamValues): ModelOutput {
       title: 'Deflection against distance',
       xLabel: 'r (cm)',
       yLabel: 'θ (°)',
-      series: [series(true, '#ffc65c', 'axial'), series(false, '#25d0ee', 'equatorial')],
+      series: [series(true, '#ffc65c', 'axial'), series(false, '#7af0dc', 'equatorial')],
       markers: [{ x: num(params, 'r', 20), y: rd.theta, label: `${rd.theta.toFixed(1)}°`, color: '#ff6b7d' }],
       live: { x: num(params, 'r', 20), y: rd.theta }
     },
@@ -246,7 +246,7 @@ function Stage({ params, set, control }: StageApi) {
         </radialGradient>
       </defs>
       {/* the wooden table, seen from above, with magnetic north up */}
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={30} y={72} width={740} height={326} rx={12} fill="url(#bm-table)" stroke="#2b1a0c" strokeWidth={2} />
       {Array.from({ length: 12 }, (_, i) => (
         <line key={i} x1={34} y1={86 + i * 26} x2={766} y2={86 + i * 26} stroke="#3d2711" strokeOpacity={0.35} />
@@ -317,7 +317,7 @@ function Stage({ params, set, control }: StageApi) {
         ))}
         <g transform={`rotate(${needle.toFixed(2)})`} style={{ transition: 'transform 0.25s ease-out' }}>
           <polygon points="0,-20 4,0 -4,0" fill="#d8283a" stroke="#6a0e18" strokeWidth={0.6} />
-          <polygon points="0,20 4,0 -4,0" fill="#e8ecf2" stroke="#6f7886" strokeWidth={0.6} />
+          <polygon points="0,20 4,0 -4,0" fill="#ebefed" stroke="#75807b" strokeWidth={0.6} />
           <circle r={2.4} fill="url(#lab-brass)" stroke="#6f5320" strokeWidth={0.5} />
         </g>
         <circle r={24} fill="url(#lab-glass)" opacity={0.25} />
@@ -333,10 +333,10 @@ function Stage({ params, set, control }: StageApi) {
         <text x={0} y={66} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffe9c4" paintOrder="stroke" stroke="#2b1a0c" strokeWidth={4}>B_H = {(rd.bh * 1e6).toFixed(0)} μT</text>
       </g>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         B = {formatQuantity(rd.bMag, 'T', 3)} · tan θ = {Math.tan((rd.theta * Math.PI) / 180).toFixed(3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         compass on the {rd.axial ? 'axial line (east of the magnet)' : 'equatorial line (north of the magnet)'} · r = {rCm.toFixed(1)} cm
       </text>
 

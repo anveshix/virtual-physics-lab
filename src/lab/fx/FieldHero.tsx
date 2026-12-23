@@ -56,7 +56,7 @@ void main() {
 
   vec3 warm = vec3(1.0, 0.42, 0.49);
   vec3 cool = vec3(0.35, 0.66, 1.0);
-  vec3 col = vec3(0.016, 0.024, 0.052);
+  vec3 col = vec3(0.052, 0.188, 0.137);
   // Potential wash: warm where V > 0, cool where V < 0.
   float s = clamp(V * 0.35, -1.0, 1.0);
   col += (s > 0.0 ? warm : cool) * 0.16 * abs(s);
@@ -67,7 +67,7 @@ void main() {
   float line = smoothstep(1.4 * px, 0.0, fl);
   // Dashes flow towards falling V.
   float dash = 0.55 + 0.45 * smoothstep(0.25, 0.0, abs(fract(V * 1.6 + uTime * 0.45) - 0.5) - 0.12);
-  col += vec3(0.62, 0.92, 1.0) * line * 0.55 * dash;
+  col += vec3(0.93, 0.98, 0.93) * line * 0.62 * dash;
 
   // Equipotentials.
   float m = 2.2;

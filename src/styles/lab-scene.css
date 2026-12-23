@@ -348,13 +348,13 @@ button.view-pill { font: inherit; cursor: pointer; }
 .stage-ctl-label { fill: var(--ink-3); font-size: 9.5px; letter-spacing: 0.02em; }
 .stage-ctl-value { fill: var(--primary); font-size: 10px; font-family: var(--font-mono); font-weight: 600; }
 
-.knob-body { fill: url(#lab-metal); stroke: #22303f; stroke-width: 1.2; }
-.knob-face { fill: #16202c; stroke: #3a5069; stroke-width: 1; }
+.knob-body { fill: url(#lab-metal); stroke: #214032; stroke-width: 1.2; }
+.knob-face { fill: #152d22; stroke: #465d52; stroke-width: 1; }
 .knob-track { stroke: var(--line-3); stroke-width: 3; stroke-linecap: round; }
 .knob-fill { stroke: var(--primary); stroke-width: 3; stroke-linecap: round; }
 .knob-pointer { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
 .knob-hub { fill: var(--accent); }
-.stage-knob.is-dragging .knob-fill { stroke: #7fe6ff; }
+.stage-knob.is-dragging .knob-fill { stroke: #d2ffe9; }
 
 .switch-track { fill: var(--surface-4); stroke: var(--line-3); stroke-width: 1; }
 .stage-switch.is-on .switch-track { fill: #14493a; stroke: var(--success); }
@@ -362,8 +362,8 @@ button.view-pill { font: inherit; cursor: pointer; }
 .stage-switch.is-on .switch-thumb { fill: var(--success); }
 
 .drag-track { stroke: var(--line-3); stroke-width: 2; stroke-linecap: round; }
-.drag-handle { fill: var(--primary); stroke: #04222b; stroke-width: 1; }
-.is-dragging .drag-handle { fill: #7fe6ff; }
+.drag-handle { fill: var(--primary); stroke: #06281b; stroke-width: 1; }
+.is-dragging .drag-handle { fill: #d2ffe9; }
 
 /* ── apparatus drawing primitives ───────────────────────────────────────── */
 
@@ -462,16 +462,16 @@ button.view-pill { font: inherit; cursor: pointer; }
 .bench-part, .bench-wire-group { pointer-events: none; }
 
 /* A lead: a dark cable with a lighter core, sagging between two sockets. */
-.bench-wire-shadow { stroke: #050a10; stroke-width: 5.4; stroke-linecap: round; opacity: 0.55; }
+.bench-wire-shadow { stroke: #05100b; stroke-width: 5.4; stroke-linecap: round; opacity: 0.55; }
 .bench-wire { stroke: var(--wire); stroke-width: 3; stroke-linecap: round; }
 .bench-wire.is-live { stroke: var(--primary); }
 .bench-wire.is-ghost { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.8; }
 
 /* A 4 mm socket. The ring reports the state machine, never a coordinate. */
 .bench-terminal { pointer-events: auto; cursor: pointer; }
-.terminal-collar { fill: #0b1119; stroke: var(--line-3); stroke-width: 1.2; }
+.terminal-collar { fill: #0b1912; stroke: var(--line-3); stroke-width: 1.2; }
 .terminal-socket { fill: url(#lab-brass); stroke: #6b4f1f; stroke-width: 1; }
-.terminal-bore { fill: #10161f; }
+.terminal-bore { fill: #101f18; }
 .terminal-polarity { fill: var(--ink-2); font-size: 11px; font-weight: 700; }
 
 .bench-terminal.is-connected .terminal-collar { stroke: var(--ink-3); stroke-width: 1.6; }
@@ -569,7 +569,7 @@ button.view-pill { font: inherit; cursor: pointer; }
   aspect-ratio: 820 / 470;
   border-radius: var(--r-2);
   overflow: hidden;
-  background: linear-gradient(180deg, #10192d, #0b132b);
+  background: linear-gradient(180deg, #0f2e20, #0a2c1c);
 }
 .apparatus-3d-container { position: absolute; inset: 0; }
 .apparatus-3d-note {
@@ -583,7 +583,7 @@ button.view-pill { font: inherit; cursor: pointer; }
 
 /* ── Cyclotron 3D cutaway ──────────────────────────────────────────────── */
 
-.cyc-3d-wrap { background: radial-gradient(120% 90% at 50% 20%, #101c31, #080e18 70%); }
+.cyc-3d-wrap { background: radial-gradient(120% 90% at 50% 20%, #0f3222, #081811 70%); }
 .cyc-3d-legend {
   position: absolute;
   inset: auto 0 0 0;
@@ -592,7 +592,7 @@ button.view-pill { font: inherit; cursor: pointer; }
   align-items: center;
   gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-2) var(--sp-3);
-  background: linear-gradient(180deg, transparent, rgba(6, 11, 20, 0.85) 45%);
+  background: linear-gradient(180deg, transparent, rgba(6, 25, 17, 0.88) 45%);
   color: var(--ink-2);
   font-size: 0.74rem;
   pointer-events: none;
@@ -612,4 +612,4 @@ button.view-pill { font: inherit; cursor: pointer; }
 }
 .nuc-p { background: #ff7a63; color: #ff7a63; }
 .nuc-n { background: #6f8dff; color: #6f8dff; }
-.nuc-e { background: #25d0ee; color: #25d0ee; width: 0.4rem; height: 0.4rem; }
+.nuc-e { background: #7af0dc; color: #7af0dc; width: 0.4rem; height: 0.4rem; }

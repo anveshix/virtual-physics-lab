@@ -28,7 +28,7 @@ export function ExperimentCard({ meta }: { meta: ExperimentMeta }) {
   const prefs = usePreferences();
   const fav = prefs.isFavourite(meta.slug);
   const unit = unitInfo(meta.unit);
-  const accent = unit?.accent ?? "#25d0ee";
+  const accent = unit?.accent ?? "#7af0dc";
   const aimId = `aim-${meta.slug}`;
 
   return (

@@ -231,7 +231,7 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="1" stopColor="#cdc4a6" />
         </radialGradient>
       </defs>
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
 
       {/* the Earth, cut along the magnetic meridian, with its dipole field */}
       {[1.5, 2.1, 3].flatMap((k) =>
@@ -254,14 +254,14 @@ function Stage({ params, set, control }: StageApi) {
       <line x1={EX} y1={EY} x2={mark.x} y2={mark.y} stroke="#ffd991" strokeOpacity={0.6} strokeDasharray="3 4" />
       <circle cx={mark.x} cy={mark.y} r={6.5} fill="#ffc65c" stroke="#5a3d10" strokeWidth={1.4} />
       <line x1={mark.x} y1={mark.y} x2={tip.x} y2={tip.y} stroke="#ffc65c" strokeWidth={3.4} markerEnd="url(#ray-head-warm)" />
-      <text x={mark.x + 14} y={mark.y + (e.lat >= 0 ? -10 : 22)} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffe9c4" paintOrder="stroke" stroke="#0a1019" strokeWidth={4}>
+      <text x={mark.x + 14} y={mark.y + (e.lat >= 0 ? -10 : 22)} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffe9c4" paintOrder="stroke" stroke="var(--board)" strokeWidth={4}>
         λ = {e.lat.toFixed(0)}°
       </text>
 
       {/* the dip circle: a brass ring on a stand, the needle in its glass */}
       <ellipse cx={DX} cy={DY + DR + 52} rx={90} ry={9} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <rect x={DX - 8} y={DY + DR - 4} width={16} height={46} fill="url(#lab-metal-h)" stroke="#3a4656" />
-      <rect x={DX - 48} y={DY + DR + 38} width={96} height={12} rx={5} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={DX - 8} y={DY + DR - 4} width={16} height={46} fill="url(#lab-metal-h)" stroke="#414f48" />
+      <rect x={DX - 48} y={DY + DR + 38} width={96} height={12} rx={5} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <circle cx={DX} cy={DY} r={DR + 8} fill="url(#lab-brass)" stroke="#6f5320" strokeWidth={1.5} />
       <circle cx={DX} cy={DY} r={DR} fill="url(#em-dial)" stroke="#8a7a4e" />
       {ticks.map((a) => {
@@ -286,7 +286,7 @@ function Stage({ params, set, control }: StageApi) {
       <text x={DX + DR - 40} y={DY - 6} textAnchor="end" style={{ fontSize: 12 }} fontWeight={700} fill="#b3202e">N</text>
       <g transform={`rotate(${needleAngle.toFixed(2)} ${DX} ${DY})`} style={{ transition: 'transform 0.3s ease-out' }}>
         <polygon points={`${DX + 84},${DY} ${DX},${DY - 5} ${DX},${DY + 5}`} fill="#d8283a" stroke="#6a0e18" strokeWidth={0.7} />
-        <polygon points={`${DX - 84},${DY} ${DX},${DY - 5} ${DX},${DY + 5}`} fill="#e8ecf2" stroke="#6f7886" strokeWidth={0.7} />
+        <polygon points={`${DX - 84},${DY} ${DX},${DY - 5} ${DX},${DY + 5}`} fill="#ebefed" stroke="#75807b" strokeWidth={0.7} />
       </g>
       <circle cx={DX} cy={DY} r={5} fill="url(#lab-brass)" stroke="#6f5320" />
       <circle cx={DX} cy={DY} r={DR} fill="url(#lab-glass)" opacity={0.22} />
@@ -294,17 +294,17 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* plan view: the plane of the circle against the magnetic meridian */}
       <g transform="translate(734 108)">
-        <circle r={27} fill="#101a28" stroke="#3a5069" />
+        <circle r={27} fill="#0f291d" stroke="#465d52" />
         <line x1={0} y1={22} x2={0} y2={-22} stroke="#ffd257" strokeWidth={1.8} markerEnd="url(#ray-head-warm)" />
-        <line x1={-Math.sin(e.alpha * D2R) * 24} y1={Math.cos(e.alpha * D2R) * 24} x2={Math.sin(e.alpha * D2R) * 24} y2={-Math.cos(e.alpha * D2R) * 24} stroke="#25d0ee" strokeWidth={3} />
+        <line x1={-Math.sin(e.alpha * D2R) * 24} y1={Math.cos(e.alpha * D2R) * 24} x2={Math.sin(e.alpha * D2R) * 24} y2={-Math.cos(e.alpha * D2R) * 24} stroke="#7af0dc" strokeWidth={3} />
         <text y={-33} textAnchor="middle" style={{ fontSize: 11.5 }} fontWeight={700} fill="#ffe9c4">N</text>
-        <text y={46} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">α = {e.alpha.toFixed(0)}°</text>
+        <text y={46} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">α = {e.alpha.toFixed(0)}°</text>
       </g>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         δ = {e.delta.toFixed(1)}° · B_H = {e.bh.toFixed(1)} μT · B_V = {e.bv.toFixed(1)} μT
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         tan δ = B_V/B_H = {(e.bv / Math.max(e.bh, 1e-9)).toFixed(2)} · B = {e.b.toFixed(1)} μT
       </text>
 

@@ -275,22 +275,22 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eef4f1">
         Prism · A = {m.apex.toFixed(0)}° · i = {m.i.toFixed(1)}° · δ = {Number.isFinite(m.deviation) ? `${m.deviation.toFixed(2)}°` : 'TIR'}
       </text>
 
       {/* Drawing board with a sheet of white paper, as the practical is done. */}
       <defs>
         <radialGradient id="prism-paper" cx="50%" cy="50%" r="60%">
-          <stop offset="0%" stopColor="#1d2a3b" />
-          <stop offset="100%" stopColor="#0c131d" />
+          <stop offset="0%" stopColor="#1c3c2d" />
+          <stop offset="100%" stopColor="#0c1d15" />
         </radialGradient>
       </defs>
-      <rect x={0} y={0} width={820} height={470} fill="#070c14" />
+      <rect x={0} y={0} width={820} height={470} fill="var(--board)" />
       <rect x={160} y={150} width={600} height={226} rx={10} fill="url(#lab-wood)" stroke="#2b1a0c" />
-      <rect x={176} y={164} width={568} height={198} rx={4} fill="url(#prism-paper)" stroke="#31465e" />
+      <rect x={176} y={164} width={568} height={198} rx={4} fill="url(#prism-paper)" stroke="#3c5348" />
       {[130, 170, 210, 250, 290].map((yy) => (
-        <line key={yy} x1={176} y1={yy + 60} x2={744} y2={yy + 60} stroke="#1b2a3c" strokeWidth={0.8} />
+        <line key={yy} x1={176} y1={yy + 60} x2={744} y2={yy + 60} stroke="#1a3d2d" strokeWidth={0.8} />
       ))}
       {[0, 1, 2, 3].map((k) => (
         <circle key={k} cx={k % 2 ? 740 : 180} cy={k < 2 ? 168 : 358} r={3.5} fill="url(#lab-brass)" stroke="#6f5320" />
@@ -347,7 +347,7 @@ function Stage({ params, set, control }: StageApi) {
           <Ray from={line.inside.from} to={line.inside.to} color={line.colour} width={1.6} />
           {line.out ? <Ray from={line.out.from} to={line.out.to} color={line.colour} width={1.8} /> : null}
           {line.tir ? (
-            <text x={line.inside.to.x + 10} y={line.inside.to.y} style={{ fontSize: 12.5 }} fill="#ff6b7d">
+            <text x={line.inside.to.x + 10} y={line.inside.to.y} style={{ fontSize: 12.5 }} fill="#ffb3bc">
               TIR
             </text>
           ) : null}
@@ -355,11 +355,11 @@ function Stage({ params, set, control }: StageApi) {
       ))}
 
       <AngleArc centre={hit} fromAngleDeg={normalOutDeg} toAngleDeg={inDeg + 180} radius={48} label={`i = ${m.i.toFixed(1)}°`} />
-      <text x={apexPt.x} y={apexPt.y - 12} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fc7e8">
+      <text x={apexPt.x} y={apexPt.y - 12} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cdeaf8">
         A = {m.apex.toFixed(0)}°
       </text>
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         n = sin((A+δₘ)/2)/sin(A/2) = {m.nFromFormula.toFixed(4)} · δₘ = {m.deltaMin.toFixed(2)}° at i = {m.iMin.toFixed(1)}°
       </text>
 

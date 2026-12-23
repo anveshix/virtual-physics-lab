@@ -33,7 +33,7 @@ export function singleSeriesGraph(spec: {
       {
         key: 'main',
         label: spec.seriesLabel,
-        color: spec.color ?? '#25d0ee',
+        color: spec.color ?? '#7af0dc',
         points: spec.points
       }
     ],

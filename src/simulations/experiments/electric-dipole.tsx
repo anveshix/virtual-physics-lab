@@ -243,7 +243,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'E (N/C)',
       series: [
         { key: 'axial', label: 'axial line', color: '#ffc65c', points: axialPts },
-        { key: 'eq', label: 'equatorial line', color: '#25d0ee', points: eqPts }
+        { key: 'eq', label: 'equatorial line', color: '#7af0dc', points: eqPts }
       ],
       markers: [{ x: d.r * 100, y: d.eProbe, label: formatQuantity(d.eProbe, 'N/C', 3), color: '#ff9ed6' }],
       live: { x: d.r * 100, y: d.eProbe }
@@ -295,9 +295,9 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={396} width={W} height={H - 396} fill="url(#lab-bench)" />
-      <rect x={0} y={396} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={396} width={W} height={3} fill="#889f94" opacity={0.6} />
 
       {/* two large plates that make the uniform field */}
       {[
@@ -306,10 +306,10 @@ function Stage({ params, set, control }: StageApi) {
       ].map((pl) => (
         <g key={pl.x}>
           <ellipse cx={pl.x} cy={398} rx={34} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-          <rect x={pl.x - 22} y={386} width={44} height={12} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
-          <rect x={pl.x - 6} y={96} width={12} height={292} rx={3} fill="url(#lab-metal)" stroke="#3a4656" />
+          <rect x={pl.x - 22} y={386} width={44} height={12} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
+          <rect x={pl.x - 6} y={96} width={12} height={292} rx={3} fill="url(#lab-metal)" stroke="#414f48" />
           <rect x={pl.x - 6} y={96} width={3} height={292} fill="#fff" opacity={0.35} />
-          <circle cx={pl.x} cy={86} r={11} fill={pl.c} opacity={0.9} stroke="#06101a" />
+          <circle cx={pl.x} cy={86} r={11} fill={pl.c} opacity={0.9} stroke="#061a11" />
           <text x={pl.x} y={91} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={800} fill="#fff">{pl.sign}</text>
         </g>
       ))}
@@ -321,10 +321,10 @@ function Stage({ params, set, control }: StageApi) {
       </text>
 
       {/* dipole axis, pivot and rod */}
-      <line x1={CX - ax.x * 170} y1={CY - ax.y * 170} x2={CX + ax.x * 170} y2={CY + ax.y * 170} stroke="#334b66" strokeDasharray="5 5" />
-      <line x1={CX - pe.x * 170} y1={CY - pe.y * 170} x2={CX + pe.x * 170} y2={CY + pe.y * 170} stroke="#334b66" strokeDasharray="2 6" />
+      <line x1={CX - ax.x * 170} y1={CY - ax.y * 170} x2={CX + ax.x * 170} y2={CY + ax.y * 170} stroke="#8fae9e" strokeDasharray="5 5" />
+      <line x1={CX - pe.x * 170} y1={CY - pe.y * 170} x2={CX + pe.x * 170} y2={CY + pe.y * 170} stroke="#8fae9e" strokeDasharray="2 6" />
       <ellipse cx={CX} cy={CY + 8} rx={22} ry={5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
-      <rect x={CX - 3} y={CY} width={6} height={156} fill="url(#lab-metal-h)" stroke="#3a4656" />
+      <rect x={CX - 3} y={CY} width={6} height={156} fill="url(#lab-metal-h)" stroke="#414f48" />
       <line x1={minus.x} y1={minus.y} x2={plus.x} y2={plus.y} stroke="#e8d9b0" strokeWidth={7} strokeLinecap="round" />
       <line x1={minus.x} y1={minus.y} x2={plus.x} y2={plus.y} stroke="#8a7a4e" strokeWidth={1.2} strokeLinecap="round" />
       <circle cx={CX} cy={CY} r={7} fill="url(#lab-brass)" stroke="#6f5320" />
@@ -340,14 +340,14 @@ function Stage({ params, set, control }: StageApi) {
         </g>
       ))}
       {/* p arrow */}
-      <Ray from={{ x: CX - ax.x * 4, y: CY - ax.y * 4 }} to={{ x: CX + ax.x * 62, y: CY + ax.y * 62 }} color="#25d0ee" markerId="ray-head-cool" width={2.6} />
-      <text x={CX + ax.x * 40 + pe.x * 14} y={CY + ax.y * 40 + pe.y * 14 + 4} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#7fe0ff">p</text>
+      <Ray from={{ x: CX - ax.x * 4, y: CY - ax.y * 4 }} to={{ x: CX + ax.x * 62, y: CY + ax.y * 62 }} color="#7af0dc" markerId="ray-head-cool" width={2.6} />
+      <text x={CX + ax.x * 40 + pe.x * 14} y={CY + ax.y * 40 + pe.y * 14 + 4} textAnchor="middle" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#7fe0ff">p</text>
 
       {/* angle θ and the restoring couple */}
       {thDeg > 2 ? (
         <>
           <path d={`M ${CX + arcR} ${CY} A ${arcR} ${arcR} 0 0 0 ${arcEnd.x.toFixed(1)} ${arcEnd.y.toFixed(1)}`} fill="none" stroke="#ffd991" strokeWidth={1.6} />
-          <text x={labelAt.x} y={labelAt.y} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#ffd991">θ</text>
+          <text x={labelAt.x} y={labelAt.y} textAnchor="middle" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#ffd991">θ</text>
           <path d={`M ${tp0.x.toFixed(1)} ${tp0.y.toFixed(1)} A ${tr} ${tr} 0 0 1 ${tp1.x.toFixed(1)} ${tp1.y.toFixed(1)}`} fill="none" stroke="#ff9ed6" strokeWidth={2.6} markerEnd="url(#ray-head-warm)" />
         </>
       ) : null}
@@ -355,14 +355,14 @@ function Stage({ params, set, control }: StageApi) {
       {/* the probe: a brass ball on a stand, with the field vector it measures */}
       <circle cx={probe.x} cy={probe.y} r={7} fill="url(#lab-brass)" stroke="#6f5320" />
       <Ray from={arrowFrom} to={arrowTo} color="#ffc65c" markerId="ray-head-warm" width={3.2} />
-      <text x={probe.x + 14} y={probe.y + 22} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffd991" fontFamily="ui-monospace, monospace" paintOrder="stroke" stroke="#0a1019" strokeWidth={4}>
+      <text x={probe.x + 14} y={probe.y + 22} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffd991" fontFamily="ui-monospace, monospace" paintOrder="stroke" stroke="var(--board)" strokeWidth={4}>
         E = {formatQuantity(d.eProbe, 'N/C', 3)}
       </text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={650} fill="#eef4f1">
         p = {formatQuantity(d.p, 'C m', 3)} · τ = {formatQuantity(d.torque, 'N m', 3)} · U = {formatQuantity(d.energy, 'J', 3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         q = ±{qNc.toFixed(1)} nC · 2a = {lCm.toFixed(1)} cm · r = {rCm.toFixed(1)} cm
       </text>
 

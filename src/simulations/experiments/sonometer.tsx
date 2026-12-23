@@ -183,7 +183,7 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={20} y={140} width={780} height={250} rx={14} />
 
-      <text x={410} y={122} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={122} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         Sonometer · steel wire driven by an electromagnet on {MAINS_HZ} Hz mains
       </text>
 
@@ -204,14 +204,14 @@ function Stage({ params, set, control }: StageApi) {
           <path
             d={`M ${x0} ${wireY} Q ${(x0 + bridgeX) / 2} ${wireY - swell} ${bridgeX} ${wireY}`}
             fill="none"
-            stroke="#25d0ee"
+            stroke="#7af0dc"
             strokeWidth={1.6}
             opacity={0.85}
           />
           <path
             d={`M ${x0} ${wireY} Q ${(x0 + bridgeX) / 2} ${wireY + swell} ${bridgeX} ${wireY}`}
             fill="none"
-            stroke="#25d0ee"
+            stroke="#7af0dc"
             strokeWidth={1.6}
             opacity={0.85}
           />
@@ -221,7 +221,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* Fixed and movable bridges. */}
       {[x0, bridgeX].map((bx, i) => (
         <g key={i}>
-          <path d={`M ${bx - 10} ${wireY + 8} L ${bx} ${wireY - 6} L ${bx + 10} ${wireY + 8} Z`} fill="url(#lab-brass)" stroke="#2c3a4b" strokeWidth={1} />
+          <path d={`M ${bx - 10} ${wireY + 8} L ${bx} ${wireY - 6} L ${bx + 10} ${wireY + 8} Z`} fill="url(#lab-brass)" stroke="#34433c" strokeWidth={1} />
         </g>
       ))}
       <line x1={x0} y1={wireY + 62} x2={bridgeX} y2={wireY + 62} className="dim-line" />
@@ -231,29 +231,29 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* Electromagnet over the middle of the vibrating segment. */}
       <g transform={`translate(${(x0 + bridgeX) / 2} ${wireY - 62})`}>
-        <rect x={-26} y={-18} width={52} height={30} rx={4} fill="#1d2836" stroke={m.magnet ? '#25d0ee' : '#3a5069'} strokeWidth={1.4} />
-        <text y={2} textAnchor="middle" style={{ fontSize: 12.5 }} fill={m.magnet ? '#25d0ee' : '#5e7189'}>
+        <rect x={-26} y={-18} width={52} height={30} rx={4} fill="#1c372a" stroke={m.magnet ? '#7af0dc' : '#465d52'} strokeWidth={1.4} />
+        <text y={2} textAnchor="middle" style={{ fontSize: 12.5 }} fill={m.magnet ? '#7af0dc' : '#cfe0d5'}>
           {m.magnet ? '~ 50 Hz' : 'off'}
         </text>
-        <line x1={-10} y1={12} x2={-10} y2={30} stroke="#94a8bd" strokeWidth={3} />
-        <line x1={10} y1={12} x2={10} y2={30} stroke="#94a8bd" strokeWidth={3} />
+        <line x1={-10} y1={12} x2={-10} y2={30} stroke="#9eb3a9" strokeWidth={3} />
+        <line x1={10} y1={12} x2={10} y2={30} stroke="#9eb3a9" strokeWidth={3} />
       </g>
 
       {/* Paper rider at the antinode. */}
       <g transform={`translate(${(x0 + bridgeX) / 2} ${m.amplitude > 0.5 ? wireY - 46 : wireY - 6})`}>
-        <path d="M -7 0 L 0 -7 L 7 0 L 0 7 Z" fill={m.amplitude > 0.5 ? '#ffc65c' : '#eaf1f8'} />
+        <path d="M -7 0 L 0 -7 L 7 0 L 0 7 Z" fill={m.amplitude > 0.5 ? '#ffc65c' : '#eef4f1'} />
       </g>
 
       {/* Pulley and the hanging load that sets the tension. */}
-      <circle cx={760} cy={wireY} r={16} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={3} />
+      <circle cx={760} cy={wireY} r={16} fill="url(#lab-metal)" stroke="#34433c" strokeWidth={3} />
       <circle cx={760} cy={wireY} r={4} fill="url(#lab-brass)" stroke="#6f5320" />
-      <line x1={776} y1={wireY} x2={776} y2={wireY + 70} stroke="#94a8bd" strokeWidth={1.6} />
-      <rect x={764} y={wireY + 70} width={24} height={10 + m.mass * 6} rx={2} fill="url(#lab-brass)" stroke="#2c3a4b" strokeWidth={1} />
-      <text x={776} y={wireY + 96 + m.mass * 6} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <line x1={776} y1={wireY} x2={776} y2={wireY + 70} stroke="#9eb3a9" strokeWidth={1.6} />
+      <rect x={764} y={wireY + 70} width={24} height={10 + m.mass * 6} rx={2} fill="url(#lab-brass)" stroke="#34433c" strokeWidth={1} />
+      <text x={776} y={wireY + 96 + m.mass * 6} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
         {m.mass.toFixed(1)} kg
       </text>
 
-      <text x={410} y={412} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={412} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         f = (1/2l)√(T/µ) = {m.wireFrequency.toFixed(1)} Hz → ν = f/2 = {m.mains.toFixed(2)} Hz
       </text>
 

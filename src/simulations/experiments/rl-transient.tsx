@@ -19,7 +19,7 @@ export { meta };
 const definition: ExperimentDefinition = {
   id: meta.id, slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, aim: meta.aim,
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
-  thumbLabel: meta.shortTitle, accent: '#25d0ee',
+  thumbLabel: meta.shortTitle, accent: '#7af0dc',
   controls: [
     { kind: 'slider', key: 'emf', label: 'Supply voltage', symbol: 'V_0', unit: 'V', min: 1, max: 12, step: 0.5, initial: 6, precision: 1, onStage: true },
     { kind: 'slider', key: 'r', label: 'Resistance', symbol: 'R', unit: 'Ω', min: 1, max: 200, step: 1, initial: 20, precision: 0, scale: 'log', onStage: true },
@@ -140,7 +140,7 @@ function compute(params: ParamValues): ModelOutput {
       xLabel: 't (ms)',
       yLabel: 'I (A)',
       series: [
-        { key: 'growth', label: 'build-up', color: '#25d0ee', points: growth },
+        { key: 'growth', label: 'build-up', color: '#7af0dc', points: growth },
         { key: 'decay', label: 'decay', color: '#ff6b7d', points: decay, dashed: true }
       ],
       guides: [
@@ -193,7 +193,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={110} width={780} height={310} rx={14} />
-      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         LR circuit · {m.growing ? 'current building up' : 'current decaying'} · τ = {(m.tau * 1000).toFixed(2)} ms
       </text>
 
@@ -205,12 +205,12 @@ function Stage({ params, set, control }: StageApi) {
       {/* The coil itself, drawn with the number of turns held fixed. */}
       {/* Soft-iron core running through the former, with a drop shadow on the board. */}
       <ellipse cx={(COIL_L + COIL_R) / 2} cy={TOP + 28} rx={(COIL_R - COIL_L) / 2} ry={5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
-      <rect x={COIL_L - 14} y={TOP - 8} width={COIL_R - COIL_L + 28} height={16} rx={3} fill="url(#lab-metal)" stroke="#07090d" />
+      <rect x={COIL_L - 14} y={TOP - 8} width={COIL_R - COIL_L + 28} height={16} rx={3} fill="url(#lab-metal)" stroke="#070d0a" />
       <SolenoidSvg x={COIL_L} y={TOP} length={COIL_R - COIL_L} radius={20} turns={16} live={live} />
-      <text x={(COIL_L + COIL_R) / 2} y={TOP + 36} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={(COIL_L + COIL_R) / 2} y={TOP + 36} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
         L = {num(params, 'l', 250).toFixed(0)} mH · back emf {m.backEmf.toFixed(2)} V
       </text>
-      <text x={RIGHT + 42} y={METER_Y + 4} style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={RIGHT + 42} y={METER_Y + 4} style={{ fontSize: 12.5 }} fill="#dcebe0">
         ammeter
       </text>
       <MeterFace x={RIGHT} y={METER_Y} deflection={frac} symbol="A" scale={0.62} value={`${m.current.toFixed(3)} A`} />
@@ -221,7 +221,7 @@ function Stage({ params, set, control }: StageApi) {
         <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <PotentialKey x={540} y={402} id="rl-potential" />
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         {m.growing ? 'I = I₀(1 − e^(−tR/L))' : 'I = I₀e^(−tR/L)'} → {m.current.toFixed(4)} A at t = {m.tMs.toFixed(1)} ms = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
 
@@ -231,7 +231,7 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('t', 'slider')} params={params} onChange={set} x={510} y={62} radius={19} label="Stopwatch — turn the dial to step through time" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={set} x={670} y={62} segmentWidth={64} label="Key position" />
     
-      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

@@ -21,9 +21,9 @@ export function ResistanceBox({
 }) {
   return (
     <g transform={`translate(${x} ${y})`} className="component">
-      <rect x={-42} y={-22} width={84} height={44} rx={5} fill="#1d2836" stroke="#3a5069" strokeWidth={1.3} />
-      <rect x={-34} y={-14} width={68} height={20} rx={3} fill="#0b1119" stroke="#293a4e" strokeWidth={1} />
-      <text y={1} textAnchor="middle" style={{ fontSize: 11.5 }} fill={live ? '#25d0ee' : '#8497ad'} fontFamily="ui-monospace, monospace">
+      <rect x={-42} y={-22} width={84} height={44} rx={5} fill="#1c372a" stroke="#465d52" strokeWidth={1.3} />
+      <rect x={-34} y={-14} width={68} height={20} rx={3} fill="var(--board)" stroke="#32453c" strokeWidth={1} />
+      <text y={1} textAnchor="middle" style={{ fontSize: 11.5 }} fill={live ? '#7af0dc' : '#dcebe0'} fontFamily="ui-monospace, monospace">
         {typeof value === 'number' ? `${value.toFixed(1)} Ω` : value}
       </text>
       {[-24, -8, 8, 24].map((cx) => (
@@ -32,7 +32,7 @@ export function ResistanceBox({
       <line x1={-52} y1={0} x2={-42} y2={0} className={`lead${live ? ' lead-live' : ''}`} />
       <line x1={42} y1={0} x2={52} y2={0} className={`lead${live ? ' lead-live' : ''}`} />
       {label ? (
-        <text y={-28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#b9c7d8">
+        <text y={-28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c1d0c9">
           {label}
         </text>
       ) : null}
@@ -134,16 +134,16 @@ export function SeriesLoop({
         label="Ammeter"
       />
 
-      <text x={410} y={132} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={132} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         Series circuit · terminal voltage {terminalV.toFixed(2)} V
       </text>
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         {closed ? 'Key closed — current flows through the loop' : 'Key open — the circuit is broken'}
       </text>
       {/* The moving cue on a live lead shows the direction of conventional
           current. Saying so on the apparatus is required: without it the
           animation implies electrons racing round the wire at drift speed. */}
-      <text x={410} y={460} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#4a5b6e">
+      <text x={410} y={460} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca">
         {FLOW_DISCLOSURE}
       </text>
 

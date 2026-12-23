@@ -20,11 +20,11 @@ export const INK: Record<
   positive: '#ff6b7d',
   negative: '#5aa9ff',
   field: '#7dd3fc',
-  current: '#25d0ee',
+  current: '#7af0dc',
   ray: '#ffd257',
   wave: '#6ee7ff',
-  neutral: '#94a8bd',
-  faint: 'rgba(148, 168, 189, 0.28)',
+  neutral: '#9eb3a9',
+  faint: 'rgba(195, 214, 202, 0.3)',
   hot: '#ffc65c',
   good: '#45d68b'
 };
@@ -130,14 +130,14 @@ export function charge(
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = '#0b1119';
+  ctx.fillStyle = '#0d3023';
   ctx.font = `700 ${Math.round(radius * 1.35)}px ui-sans-serif, system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(positive ? '+' : '−', at.x, at.y + 0.5);
 
   if (label) {
-    ctx.fillStyle = '#b9c7d8';
+    ctx.fillStyle = '#c1d0c9';
     ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
     ctx.fillText(label, at.x, at.y + radius + 13);
   }
@@ -334,7 +334,7 @@ export function caption(
   text: string,
   options: { color?: string; size?: number; align?: CanvasTextAlign; mono?: boolean } = {}
 ): void {
-  const { color = '#8497ad', size = 11, align = 'center', mono = false } = options;
+  const { color = '#bcd0c3', size = 11, align = 'center', mono = false } = options;
   ctx.save();
   ctx.fillStyle = color;
   ctx.font = `${size}px ${mono ? 'ui-monospace, SFMono-Regular, Menlo, monospace' : 'ui-sans-serif, system-ui, sans-serif'}`;
@@ -357,7 +357,7 @@ export function disclosure(
   bounds: { x: number; y: number; w: number; h: number }
 ): void {
   caption(ctx, { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h - 8 }, text, {
-    color: '#5e7189',
+    color: '#9db5a6',
     size: 9.5
   });
 }

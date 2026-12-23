@@ -119,7 +119,7 @@ const definition: ExperimentDefinition = {
   kind: meta.kind,
   difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     { kind: 'slider', key: 'emf', label: 'Battery emf', symbol: '\\varepsilon', unit: 'V', min: 0, max: 12, step: 0.1, initial: 6, precision: 1, onStage: true },
     { kind: 'slider', key: 'rInt', label: 'Internal resistance', symbol: 'r', unit: 'Ω', min: 0, max: 5, step: 0.05, initial: 0.5, onStage: true },

@@ -223,10 +223,10 @@ const ART: Record<GlyphKind, () => ReactNode> = {
           markerEnd="url(#g-arrow)"
         />
       ))}
-      <text x={50} y={16} fill="#ff6b7d" fontSize={11} fontWeight={700}>
+      <text x={50} y={16} fill="#ffb3bc" fontSize={11} fontWeight={700}>
         +
       </text>
-      <text x={106} y={16} fill="#5aa9ff" fontSize={11} fontWeight={700}>
+      <text x={106} y={16} fill="#a5d0ff" fontSize={11} fontWeight={700}>
         −
       </text>
     </>
@@ -734,7 +734,7 @@ const ART: Record<GlyphKind, () => ReactNode> = {
         width={10}
         height={68}
         rx={2}
-        fill="#cfdcea"
+        fill="#d6e3dd"
         opacity={0.7}
       />
       <path

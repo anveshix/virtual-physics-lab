@@ -27,7 +27,7 @@ export function makeDefectDefinition(c: DefectConfig): ExperimentDefinition {
     id: c.meta.id, slug: c.meta.slug, title: c.meta.title, shortTitle: c.meta.shortTitle,
     aim: c.meta.aim, unit: c.meta.unit, chapter: c.meta.chapter, kind: c.meta.kind,
     difficulty: c.meta.difficulty, practicalNo: c.meta.practicalNo,
-    thumbLabel: c.meta.shortTitle, accent: '#25d0ee',
+    thumbLabel: c.meta.shortTitle, accent: '#7af0dc',
     controls: [
       myopic
         ? { kind: 'slider', key: 'farPoint', label: 'Far point of the eye', symbol: 'd_f', unit: 'cm', min: 15, max: 200, step: 1, initial: 60, hint: 'The farthest object seen clearly without a lens' }
@@ -83,7 +83,7 @@ export function makeDefectCompute(c: DefectConfig) {
       graph: {
         title: myopic ? 'Farthest clearly seen distance against the far point' : 'Nearest clearly seen distance against the near point',
         xLabel: 'object distance (cm)', yLabel: 'image distance (cm)',
-        series: [{ key: 'v', label: 'v', color: '#25d0ee', points }]
+        series: [{ key: 'v', label: 'v', color: '#7af0dc', points }]
       },
       live: { x: obj * 100, y: imagePosition * 100 },
       description: myopic
@@ -149,7 +149,7 @@ export function makeDefectStage(c: DefectConfig) {
               stroke={power < 0 ? '#9d8cff' : '#45d68b'}
               strokeWidth={3}
             />
-            <text y={70} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+            <text y={70} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
               {power.toFixed(2)} D
             </text>
           </g>
@@ -160,7 +160,7 @@ export function makeDefectStage(c: DefectConfig) {
         </g>
         {[-20, 20].map((dy) => (
           <g key={dy}>
-            <line x1={objX} y1={EYE.cy + dy} x2={EYE.cx + 30} y2={EYE.cy + dy * 0.5} stroke="#25d0ee" strokeWidth={1.6} />
+            <line x1={objX} y1={EYE.cy + dy} x2={EYE.cx + 30} y2={EYE.cy + dy * 0.5} stroke="#7af0dc" strokeWidth={1.6} />
             <line
               x1={EYE.cx + 30}
               y1={EYE.cy + dy * 0.5}
@@ -183,13 +183,13 @@ export function makeDefectStage(c: DefectConfig) {
           </g>
         ))}
         <circle cx={sharp ? EYE.retinaX : focusX} cy={EYE.cy} r={sharp ? 5 : 9} fill={sharp ? '#45d68b' : '#ff7a90'} opacity={sharp ? 1 : 0.45} />
-        <text x={400} y={68} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+        <text x={400} y={68} textAnchor="middle" style={{ fontSize: 13 }} fill="#eef4f1" fontWeight={600}>
           {myopic ? 'Myopia — image forms in front of the retina' : 'Hypermetropia — image would form behind the retina'}
         </text>
-        <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+        <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
           {myopic ? `far point ${(farPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)` : `near point ${(nearPoint * 100).toFixed(0)} cm · correction ${formatNumber(ideal, 3)} m (${lensPower(ideal).toFixed(2)} D)`}
         </text>
-        <text x={400} y={352} textAnchor="middle" style={{ fontSize: 12.5 }} fill={sharp ? '#45d68b' : '#ff7a90'}>
+        <text x={400} y={352} textAnchor="middle" style={{ fontSize: 12.5 }} fill={sharp ? '#8ef0bb' : '#ff7a90'}>
           {sharp ? 'image falls on the retina — clear vision' : 'image misses the retina — blurred vision'}
         </text>
         <Knob

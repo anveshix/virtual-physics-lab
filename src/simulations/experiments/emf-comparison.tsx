@@ -15,7 +15,7 @@ export { meta };
 const definition: ExperimentDefinition = {
   id: meta.id, slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, aim: meta.aim,
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
-  thumbLabel: meta.shortTitle, accent: '#25d0ee', practicalNo: meta.practicalNo,
+  thumbLabel: meta.shortTitle, accent: '#7af0dc', practicalNo: meta.practicalNo,
   controls: [
     { kind: 'slider', key: 'emf1', label: 'EMF of cell E₁', symbol: '\\varepsilon_1', unit: 'V', min: 1.0, max: 2.5, step: 0.01, initial: 1.5, precision: 2 },
     { kind: 'slider', key: 'emf2', label: 'EMF of cell E₂', symbol: '\\varepsilon_2', unit: 'V', min: 1.0, max: 2.5, step: 0.01, initial: 1.2, precision: 2 },
@@ -87,7 +87,7 @@ function compute(params: ParamValues): ModelOutput {
     graph: {
       title: 'Balance length for E₂ against balance length for E₁',
       xLabel: 'l₁ (cm)', yLabel: 'l₂ (cm)',
-      series: [{ key: 'l2', label: 'l₂', color: '#25d0ee', points }]
+      series: [{ key: 'l2', label: 'l₂', color: '#7af0dc', points }]
     },
     live: { x: l1, y: l2 },
     description: `With a potential gradient of ${k.toFixed(4)} volt per centimetre, cell E₁ balances at ${l1.toFixed(1)} cm and cell E₂ at ${l2.toFixed(1)} cm, giving a ratio of ${measuredRatio.toFixed(4)} against the actual ratio of ${trueRatio.toFixed(4)}.`,
@@ -135,15 +135,15 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 900 520" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eef4f1" fontWeight={600}>
         Potentiometer comparison of two cells
       </text>
       <MetreBridgeWire x={A} y={WIRE_Y} length={620} jockeyCm={l1} live={wireOk} showScale />
-      <text x={A - 8} y={WIRE_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">A</text>
-      <text x={748} y={WIRE_Y + 4} style={{ fontSize: 12.5 }} fill="#8497ad">B</text>
+      <text x={A - 8} y={WIRE_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#dcebe0">A</text>
+      <text x={748} y={WIRE_Y + 4} style={{ fontSize: 12.5 }} fill="#dcebe0">B</text>
       <g transform={`translate(${A + (l2 / 100) * 620} 0)`}>
         <line x1={0} y1={WIRE_Y - 8} x2={0} y2={WIRE_Y - 30} stroke="#9d8cff" strokeWidth={2} strokeDasharray="4 3" />
-        <text y={WIRE_Y - 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9d8cff" fontFamily="ui-monospace, monospace">l₂ = {l2.toFixed(1)}</text>
+        <text y={WIRE_Y - 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cbbfff" fontFamily="ui-monospace, monospace">l₂ = {l2.toFixed(1)}</text>
       </g>
       <text x={jx + 10} y={WIRE_Y - 34} textAnchor="start" style={{ fontSize: 12.5 }} fill="#ffc65c" fontFamily="ui-monospace, monospace">
         l₁ = {l1.toFixed(1)}
@@ -157,22 +157,22 @@ function Stage({ params, set, control }: StageApi) {
       <BatteryCell x={208} y={150} emf={emf1} live label="E₁" />
       <BatteryCell x={208} y={96} emf={emf2} live label="E₂" />
       <circle cx={320} cy={150} r={4} fill="#ffc65c" />
-      <circle cx={320} cy={96} r={4} fill="#4a5c72" />
+      <circle cx={320} cy={96} r={4} fill="#54685f" />
       <circle cx={400} cy={123} r={4} fill="#ffc65c" />
       <line x1={400} y1={123} x2={320} y2={150} stroke="#ffc65c" strokeWidth={2.4} strokeLinecap="round" />
-      <text x={360} y={190} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">two-way key → E₁</text>
+      <text x={360} y={190} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">two-way key → E₁</text>
       {leads.map((l, n) => (
         <Lead key={n} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <MeterFace x={470} y={123} scale={0.55} deflection={deflection} symbol="G" zeroCentre value={nulled ? 'null' : `${(deflection * 30).toFixed(0)} div`} />
-      <text x={470} y={170} textAnchor="middle" style={{ fontSize: 12.5 }} fill={nulled ? '#45d68b' : '#ffc65c'}>
+      <text x={470} y={170} textAnchor="middle" style={{ fontSize: 12.5 }} fill={nulled ? '#8ef0bb' : '#ffc65c'}>
         {nulled ? 'null deflection' : 'move the jockey to the null'}
       </text>
-      <text x={450} y={490} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fa3b8">
+      <text x={450} y={490} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cbdad2">
         ε₁/ε₂ = l₁/l₂ = {l1.toFixed(1)}/{l2.toFixed(1)} = {(l1 / l2).toFixed(4)} · gradient {k.toFixed(4)} V/cm
       </text>
       <PotentialKey x={620} y={470} id="emf-potential" />
-      <text x={16} y={510} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={510} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
       {/* Two jockeys on the potentiometer wire: one for each cell. */}
       <DragX
         spec={control('l1', 'slider')}

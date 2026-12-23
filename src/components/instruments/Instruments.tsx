@@ -100,9 +100,9 @@ export function MeterFace({
     <g transform={`translate(${x} ${y}) scale(${scale})`} className="meter">
       <ellipse cy={R + 12} rx={R + 6} ry={7} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
       {/* Bezel: machined ring, black inner lip, then the dial. */}
-      <circle r={R + 11} fill="url(#lab-bezel)" stroke="#1f2a37" strokeWidth={1.2} />
-      <circle r={R + 6.5} fill="#0c1219" />
-      <circle r={R + 3} fill="url(#lab-dial)" stroke="#9fb0c2" strokeWidth={1} />
+      <circle r={R + 11} fill="url(#lab-bezel)" stroke="#1e382c" strokeWidth={1.2} />
+      <circle r={R + 6.5} fill="#0c1913" />
+      <circle r={R + 3} fill="url(#lab-dial)" stroke="#a8b9b1" strokeWidth={1} />
       <path
         d={`M ${Math.cos(degToRad(-sweep / 2 - 90)) * (R - 12)} ${Math.sin(degToRad(-sweep / 2 - 90)) * (R - 12)} A ${R - 12} ${R - 12} 0 0 1 ${Math.cos(degToRad(sweep / 2 - 90)) * (R - 12)} ${Math.sin(degToRad(sweep / 2 - 90)) * (R - 12)}`}
         fill="none"
@@ -111,7 +111,7 @@ export function MeterFace({
         opacity={0.55}
       />
       {ticks.map((t, i) => (
-        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.major ? '#1c2836' : '#66788c'} strokeWidth={t.major ? 1.6 : 0.9} />
+        <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke={t.major ? '#1b372a' : '#70837a'} strokeWidth={t.major ? 1.6 : 0.9} />
       ))}
       {/* the needle carries its own CSS transition, so it settles onto a new
           reading with a damped swing instead of jumping — a real moving-coil
@@ -121,12 +121,12 @@ export function MeterFace({
         <line x1={0} y1={7} x2={0} y2={-(R - 8)} stroke="#c0392b" strokeWidth={2} strokeLinecap="round" />
         <circle cy={7} r={2.6} fill="#7c2018" />
       </g>
-      <circle r={4} fill="url(#lab-bezel)" stroke="#1c2836" strokeWidth={0.8} className="stage-pin" />
-      <text y={-14} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={700} fill="#1c2836">
+      <circle r={4} fill="url(#lab-bezel)" stroke="#1b372a" strokeWidth={0.8} className="stage-pin" />
+      <text y={-14} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={700} fill="#1b372a">
         {symbol}
       </text>
       {value ? (
-        <text y={R - 8} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1c2836" fontFamily="ui-monospace, monospace">
+        <text y={R - 8} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1b372a" fontFamily="ui-monospace, monospace">
           {value}
         </text>
       ) : null}
@@ -137,7 +137,7 @@ export function MeterFace({
         opacity={0.2}
       />
       {label ? (
-        <text y={R + 28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text y={R + 28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -153,7 +153,7 @@ export interface ResistorProps extends Placed {
   live?: boolean;
 }
 
-const BAND = ['#111', '#7a4a1e', '#d33', '#f08a24', '#f2d227', '#2a9d4a', '#2f6bd1', '#8b44c9', '#8a8f96', '#f4f4f4'];
+const BAND = ['#111', '#7a4a1e', '#d33', '#f08a24', '#f2d227', '#2a9d4a', '#2f6bd1', '#8b44c9', '#8d9390', '#f4f4f4'];
 /** Colour bands for a resistance in ohms (two digits and a multiplier). */
 function bandsFor(ohms: number): string[] {
   if (!Number.isFinite(ohms) || ohms <= 0) return [BAND[1]!, BAND[0]!, BAND[2]!];
@@ -180,12 +180,12 @@ export function Resistor({ x = 0, y = 0, value, label, live }: ResistorProps) {
       <rect x={13} y={-8} width={3.4} height={16} fill="#c9a24a" />
       <rect x={-18} y={-6} width={36} height={3} rx={1.5} fill="#fff" opacity={0.35} />
       {label ? (
-        <text y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#b9c7d8">
+        <text y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c1d0c9">
           {label}
         </text>
       ) : null}
       {value !== undefined ? (
-        <text y={25} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">
+        <text y={25} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">
           {typeof value === 'number' ? `${value} Ω` : value}
         </text>
       ) : null}
@@ -214,14 +214,14 @@ export function Rheostat({
       <rect x={42} y={-3.5} width={8} height={7} rx={2} fill="#c79a4d" stroke="#6f5320" strokeWidth={0.6} />
       <line x1={-56} y1={0} x2={-50} y2={0} className={liveClass(live)} />
       <line x1={50} y1={0} x2={56} y2={0} className={liveClass(live)} />
-      <rect x={-46} y={-19} width={92} height={3.4} rx={1.7} fill="url(#lab-metal)" stroke="#44515f" strokeWidth={0.6} />
+      <rect x={-46} y={-19} width={92} height={3.4} rx={1.7} fill="url(#lab-metal)" stroke="#4b5852" strokeWidth={0.6} />
       <g transform={`translate(${-40 + f * 80} 0)`}>
-        <rect x={-4.5} y={-28} width={9} height={11} rx={2.5} fill="url(#lab-ebonite)" stroke="#07090d" />
-        <line x1={0} y1={-17} x2={0} y2={-9} stroke="#25d0ee" strokeWidth={2} />
-        <path d="M -4 -9 L 4 -9 L 0 -3 Z" fill="#25d0ee" className="stage-pin" />
+        <rect x={-4.5} y={-28} width={9} height={11} rx={2.5} fill="url(#lab-ebonite)" stroke="#070d0a" />
+        <line x1={0} y1={-17} x2={0} y2={-9} stroke="#7af0dc" strokeWidth={2} />
+        <path d="M -4 -9 L 4 -9 L 0 -3 Z" fill="#7af0dc" className="stage-pin" />
       </g>
       {label ? (
-        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -246,13 +246,13 @@ export function BatteryCell({
       <line x1={18} y1={0} x2={30} y2={0} className={liveClass(live)} />
       <ellipse cy={17} rx={w / 2 + 2} ry={3.5} fill="#000" opacity={0.4} filter="url(#lab-soft)" transform={`translate(${left + w / 2} 0)`} />
       <rect x={left - 4} y={-5} width={5} height={10} rx={1.5} fill="url(#lab-brass)" stroke="#6f5320" strokeWidth={0.6} />
-      <rect x={left} y={-13} width={w} height={26} rx={4} fill="url(#lab-cell)" stroke="#05080c" strokeWidth={1} />
+      <rect x={left} y={-13} width={w} height={26} rx={4} fill="url(#lab-cell)" stroke="#050c09" strokeWidth={1} />
       <rect x={left} y={-13} width={Math.min(w * 0.38, 18)} height={26} rx={4} fill="url(#lab-brass)" opacity={0.85} />
       <rect x={left + 3} y={-11} width={w - 6} height={5} rx={2.5} fill="#fff" opacity={0.2} />
       <text x={left + 6} y={4} style={{ fontSize: 12 }} fontWeight={800} fill="#2b1e06" textAnchor="middle">+</text>
-      <text x={18 - 6} y={4} style={{ fontSize: 13 }} fontWeight={800} fill="#cfdcea" textAnchor="middle">−</text>
+      <text x={18 - 6} y={4} style={{ fontSize: 13 }} fontWeight={800} fill="#d6e3dd" textAnchor="middle">−</text>
       {label ? (
-        <text y={32} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text y={32} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
           {emf !== undefined ? ` = ${emf.toFixed(2)} V` : ''}
         </text>
@@ -273,7 +273,7 @@ export function Switch({
     <g transform={`translate(${x} ${y})`} className="component">
       <line x1={-26} y1={0} x2={-14} y2={0} className={liveClass(live && closed)} />
       <line x1={14} y1={0} x2={26} y2={0} className={liveClass(live && closed)} />
-      <rect x={-20} y={3} width={40} height={9} rx={2} fill="url(#lab-ebonite)" stroke="#07090d" strokeWidth={0.8} />
+      <rect x={-20} y={3} width={40} height={9} rx={2} fill="url(#lab-ebonite)" stroke="#070d0a" strokeWidth={0.8} />
       <ellipse cy={15} rx={20} ry={3} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
       {[-12, 12].map((cx) => (
         <g key={cx}>
@@ -283,11 +283,11 @@ export function Switch({
       ))}
       <g transform={`rotate(${closed ? 0 : -52} -12 0)`}>
         <rect x={-12} y={-2} width={25} height={4} rx={1.5} fill="url(#lab-copper)" stroke="#6e3a14" strokeWidth={0.5} />
-        <rect x={6} y={-7} width={8} height={9} rx={3} fill="url(#lab-ebonite)" stroke="#07090d" strokeWidth={0.6} />
+        <rect x={6} y={-7} width={8} height={9} rx={3} fill="url(#lab-ebonite)" stroke="#070d0a" strokeWidth={0.6} />
       </g>
       {closed ? <circle cx={-12} cy={0} r={1.4} fill="#45d68b" /> : null}
       {label ? (
-        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text y={28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -319,11 +319,11 @@ export function TwoWayKey({
     <g className="component two-way-key">
       <line x1={o.x} y1={o.y} x2={to.x} y2={to.y} stroke="#45d68b" strokeWidth={2.8} strokeLinecap="round" />
       {[a, b].map((c, i) => (
-        <circle key={i} cx={c.x} cy={c.y} r={3.4} fill="#cfdcea" />
+        <circle key={i} cx={c.x} cy={c.y} r={3.4} fill="#d6e3dd" />
       ))}
-      <circle cx={o.x} cy={o.y} r={4} fill="#cfdcea" stroke="#45d68b" strokeWidth={1.2} />
+      <circle cx={o.x} cy={o.y} r={4} fill="#d6e3dd" stroke="#45d68b" strokeWidth={1.2} />
       {label && labelAt ? (
-        <text x={labelAt.x} y={labelAt.y} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text x={labelAt.x} y={labelAt.y} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -367,7 +367,7 @@ export function AngleArc({
   toAngleDeg,
   radius = 40,
   label,
-  color = '#8497ad'
+  color = '#bcd0c3'
 }: {
   centre: { x: number; y: number };
   fromAngleDeg: number;
@@ -428,7 +428,7 @@ export function LensSvg({
       <path d={d} fill="#bfe6f7" opacity={0.12} />
       <path d={convex ? `M ${x - t * 0.7} ${y - h * 0.7} Q ${x - t * 0.9} ${y} ${x - t * 0.7} ${y + h * 0.7}` : `M ${x - t * 0.5} ${y - h * 0.8} L ${x - t * 0.5} ${y + h * 0.8}`} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" />
       {label ? (
-        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -453,17 +453,17 @@ export function MirrorSvg({
   return (
     <g className="optic">
       {/* Glass body, hatched silvered back (the non-reflecting side), then the polished front. */}
-      <path d={d} fill="none" stroke="#1f3a4d" strokeWidth={12} transform={`translate(${dir * -6} 0)`} opacity={0.75} />
+      <path d={d} fill="none" stroke="#2a4237" strokeWidth={12} transform={`translate(${dir * -6} 0)`} opacity={0.75} />
       <path d={d} fill="none" stroke="#9fd8f2" strokeWidth={1} transform={`translate(${dir * -12} 0)`} opacity={0.5} />
       {Array.from({ length: 15 }, (_, i) => {
         const tt = (i + 0.5) / 15;
         const px = (1 - tt) * (1 - tt) * x + 2 * (1 - tt) * tt * (x + dir * bulge * 1.6) + tt * tt * x;
         const py = (1 - tt) * (1 - tt) * (y - h) + 2 * (1 - tt) * tt * y + tt * tt * (y + h);
-        return <line key={i} x1={px + dir * -12} y1={py - 4} x2={px + dir * -20} y2={py + 4} stroke="#6c7e94" strokeWidth={1.4} />;
+        return <line key={i} x1={px + dir * -12} y1={py - 4} x2={px + dir * -20} y2={py + 4} stroke="#768a81" strokeWidth={1.4} />;
       })}
       <path d={d} fill="none" stroke="#eef5fc" strokeWidth={3.2} style={{ filter: 'drop-shadow(0 0 5px #bfe6f7aa)' }} />
       {label ? (
-        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text x={x} y={y + h + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -512,11 +512,11 @@ export function CoilLoop({
     <g className="coil">
       <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#7a4219" strokeWidth={5} />
       <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="url(#lab-copper)" strokeWidth={3.4} />
-      {live ? <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#25d0ee" strokeWidth={1} opacity={0.8} /> : null}
-      <text y={-radius - 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      {live ? <ellipse rx={radius * 0.3} ry={radius} fill="none" stroke="#7af0dc" strokeWidth={1} opacity={0.8} /> : null}
+      <text y={-radius - 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
         N = {turns}
       </text>
-      <text y={radius + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill={live ? '#25d0ee' : '#5e7189'}>
+      <text y={radius + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill={live ? '#7af0dc' : '#cfe0d5'}>
         {direction > 0 ? '⊙ out of page' : '⊗ into page'}
       </text>
     </g>
@@ -576,7 +576,7 @@ export function ChargeGlyph({
         {positive ? '+' : '−'}
       </text>
       {label ? (
-        <text y={radius + 16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+        <text y={radius + 16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
           {label}
         </text>
       ) : null}
@@ -627,8 +627,8 @@ export function MetreBridgeWire({
         : null}
       <g transform={`translate(${x + f * length} ${y})`}>
         <rect x={-6} y={-30} width={12} height={20} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
-        <path d="M -3 -10 L 3 -10 L 0 0 Z" fill="#d9dee5" stroke="#6f7886" strokeWidth={0.6} />
-        <circle cx={0} cy={-34} r={3.5} fill={live ? '#25d0ee' : '#8497ad'} />
+        <path d="M -3 -10 L 3 -10 L 0 0 Z" fill="#dce2df" stroke="#75807b" strokeWidth={0.6} />
+        <circle cx={0} cy={-34} r={3.5} fill={live ? '#7af0dc' : '#bcd0c3'} />
       </g>
     </g>
   );
@@ -653,10 +653,10 @@ export function DiodeSvg({
       <line x1={18} y1={0} x2={30} y2={0} className={liveClass(conducting)} />
       {/* The component itself: a glass-bodied silicon diode, silver band at the cathode. */}
       <ellipse cx={0} cy={13} rx={17} ry={3} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
-      <rect x={-18} y={-9} width={36} height={18} rx={7} fill={conducting ? '#1d5a3a' : '#2a2320'} stroke="#07090d" />
+      <rect x={-18} y={-9} width={36} height={18} rx={7} fill={conducting ? '#1d5a3a' : '#2a2320'} stroke="#070d0a" />
       <rect x={-15} y={-7} width={30} height={5} rx={2.5} fill="#fff" opacity={0.28} />
-      <rect x={10} y={-9} width={6} height={18} fill="url(#lab-metal-h)" stroke="#07090d" />
-      <path d="M -9 -6 L 6 0 L -9 6 Z" fill={conducting ? '#7dffb0' : '#8497ad'} style={conducting ? { filter: 'drop-shadow(0 0 4px #45d68b)' } : undefined} />
+      <rect x={10} y={-9} width={6} height={18} fill="url(#lab-metal-h)" stroke="#070d0a" />
+      <path d="M -9 -6 L 6 0 L -9 6 Z" fill={conducting ? '#7dffb0' : '#bcd0c3'} style={conducting ? { filter: 'drop-shadow(0 0 4px #45d68b)' } : undefined} />
     </g>
   );
 }
@@ -672,15 +672,15 @@ export function LaserHead({ x = 0, y = 0, colour = '#ff5a5a', label }: Placed & 
   return (
     <g className="laser-head">
       <ellipse cx={x + 30} cy={y + 52} rx={40} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <rect x={x + 14} y={y + 16} width={10} height={36} fill="url(#lab-metal-h)" stroke="#07090d" />
-      <rect x={x + 2} y={y + 48} width={50} height={8} rx={3} fill="url(#lab-ebonite)" stroke="#07090d" />
-      <rect x={x} y={y - 16} width={54} height={32} rx={7} fill="url(#lab-metal)" stroke="#07090d" />
+      <rect x={x + 14} y={y + 16} width={10} height={36} fill="url(#lab-metal-h)" stroke="#070d0a" />
+      <rect x={x + 2} y={y + 48} width={50} height={8} rx={3} fill="url(#lab-ebonite)" stroke="#070d0a" />
+      <rect x={x} y={y - 16} width={54} height={32} rx={7} fill="url(#lab-metal)" stroke="#070d0a" />
       <rect x={x + 4} y={y - 13} width={46} height={5} rx={2.5} fill="#fff" opacity={0.3} />
       <rect x={x} y={y - 16} width={10} height={32} rx={4} fill="url(#lab-brass)" stroke="#6f5320" />
-      <rect x={x + 50} y={y - 7} width={6} height={14} rx={2} fill="#10161f" stroke="#07090d" />
+      <rect x={x + 50} y={y - 7} width={6} height={14} rx={2} fill="#101f18" stroke="#070d0a" />
       <circle cx={x + 56} cy={y} r={4} fill={colour} style={{ filter: `drop-shadow(0 0 8px ${colour})` }} />
       {label ? (
-        <text x={x + 27} y={y + 74} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">{label}</text>
+        <text x={x + 27} y={y + 74} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0">{label}</text>
       ) : null}
     </g>
   );

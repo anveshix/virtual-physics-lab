@@ -154,7 +154,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'Vₒᵤₜ (V)',
       series: [
         { key: 'reg', label: 'with Zener', color: '#ffb347', points: pts },
-        { key: 'div', label: 'no Zener (divider)', color: '#8497ad', points: unreg, dashed: true }
+        { key: 'div', label: 'no Zener (divider)', color: '#bcd0c3', points: unreg, dashed: true }
       ],
       markers: [{ x: d.vin, y: d.vout, label: `${d.vout.toFixed(2)} V`, color: '#45d68b' }],
       live: { x: d.vin, y: d.vout }
@@ -183,37 +183,37 @@ function Stage({ params, set, control }: StageApi) {
         <path d="M 420 195 V 230" />
         <path d="M 420 120 H 530" />
       </g>
-      <text x={110} y={106} textAnchor="start" style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">Vᵢₙ = {d.vin.toFixed(1)} V</text>
+      <text x={110} y={106} textAnchor="start" style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">Vᵢₙ = {d.vin.toFixed(1)} V</text>
       <Resistor x={300} y={120} value={d.rs} live />
       <text x={300} y={100} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">Rₛ = {d.rs.toFixed(0)} Ω</text>
       {/* zener diode, reverse biased: bar on the cathode side (top) */}
       <g transform="translate(420 175) rotate(90)">
-        <line x1={-20} y1={0} x2={-6} y2={0} stroke="#9fb0c2" strokeWidth={2} />
-        <line x1={6} y1={0} x2={20} y2={0} stroke="#9fb0c2" strokeWidth={2} />
-        <path d="M -6 -10 L -6 10 L 6 0 Z" fill={d.regulated ? '#ffb347' : '#33465c'} stroke="#ffe0a8" strokeWidth={1.2} />
+        <line x1={-20} y1={0} x2={-6} y2={0} stroke="#a8b9b1" strokeWidth={2} />
+        <line x1={6} y1={0} x2={20} y2={0} stroke="#a8b9b1" strokeWidth={2} />
+        <path d="M -6 -10 L -6 10 L 6 0 Z" fill={d.regulated ? '#ffb347' : '#3d5248'} stroke="#ffe0a8" strokeWidth={1.2} />
         <path d="M 6 -10 L 6 10" stroke="#ffe0a8" strokeWidth={2.2} />
       </g>
-      <text x={442} y={178} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">Vᴢ = {d.vz.toFixed(1)} V</text>
+      <text x={442} y={178} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">Vᴢ = {d.vz.toFixed(1)} V</text>
       <Resistor x={570} y={120} value={d.rl} live />
-      <text x={570} y={100} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">Rʟ = {d.rl.toFixed(0)} Ω</text>
+      <text x={570} y={100} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">Rʟ = {d.rl.toFixed(0)} Ω</text>
       <MeterFace x={690} y={176} deflection={Math.min(1, d.vout / Math.max(d.vin, 1e-9))} symbol="V" scale={0.5} value={`${d.vout.toFixed(2)} V`} />
 
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Zener current and dissipation</text>
-      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#c9d7e6">I_Z window: 5 mA – 40 mA</text>
-      <rect x={60} y={312} width={360} height={14} rx={7} fill="#1b2a3b" stroke="#33465c" />
-      <rect x={60} y={312} width={Math.max(0, Math.min(360, (d.iz / IZ_MAX) * 360))} height={14} rx={7} fill={d.regulated ? '#ffb347' : '#33465c'} />
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Zener current and dissipation</text>
+      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#d0dfd8">I_Z window: 5 mA – 40 mA</text>
+      <rect x={60} y={312} width={360} height={14} rx={7} fill="#1a3c2c" stroke="#3d5248" />
+      <rect x={60} y={312} width={Math.max(0, Math.min(360, (d.iz / IZ_MAX) * 360))} height={14} rx={7} fill={d.regulated ? '#ffb347' : '#3d5248'} />
       <line x1={60 + (IZ_MIN / IZ_MAX) * 360} y1={306} x2={60 + (IZ_MIN / IZ_MAX) * 360} y2={332} stroke="#45d68b" strokeWidth={1.5} />
-      <text x={60} y={344} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">I_Z = {(d.iz * 1e3).toFixed(1)} mA</text>
-      <text x={60} y={366} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">P_Z = {(d.pz * 1e3).toFixed(1)} mW</text>
+      <text x={60} y={344} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">I_Z = {(d.iz * 1e3).toFixed(1)} mA</text>
+      <text x={60} y={366} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">P_Z = {(d.pz * 1e3).toFixed(1)} mW</text>
 
-      <text x={460} y={300} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">Vᵢₙ − Vₒᵤₜ across Rₛ = {(d.vin - d.vout).toFixed(2)} V</text>
-      <text x={460} y={322} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">Load current = {((d.vout / d.rl) * 1e3).toFixed(2)} mA</text>
-      <text x={460} y={344} style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">Unregulated divider = {d.vunreg.toFixed(2)} V</text>
+      <text x={460} y={300} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">Vᵢₙ − Vₒᵤₜ across Rₛ = {(d.vin - d.vout).toFixed(2)} V</text>
+      <text x={460} y={322} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">Load current = {((d.vout / d.rl) * 1e3).toFixed(2)} mA</text>
+      <text x={460} y={344} style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">Unregulated divider = {d.vunreg.toFixed(2)} V</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         Vₒᵤₜ = {d.vout.toFixed(2)} V · {sup}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         Vᵢₙ = {d.vin.toFixed(1)} V · Vᴢ = {d.vz.toFixed(1)} V
       </text>
 

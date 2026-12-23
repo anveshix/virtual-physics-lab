@@ -142,7 +142,7 @@ function compute(params: ParamValues): ModelOutput {
       xLabel: 't (s)',
       yLabel: 'V (V)',
       series: [
-        { key: 'charge', label: 'charging', color: '#25d0ee', points: charge },
+        { key: 'charge', label: 'charging', color: '#7af0dc', points: charge },
         { key: 'discharge', label: 'discharging', color: '#ff6b7d', points: discharge, dashed: true }
       ],
       guides: [
@@ -193,7 +193,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={110} width={780} height={310} rx={14} />
-      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         RC circuit · {m.charging ? 'charging' : 'discharging'} · τ = {m.tau.toFixed(2)} s
       </text>
 
@@ -208,15 +208,15 @@ function Stage({ params, set, control }: StageApi) {
         {/* Electrolytic can: aluminium end caps, blue sleeve, white polarity stripe, charge glow. */}
         <rect x={-22} y={-40} width={44} height={66} rx={7} fill="#1a4fa0" stroke="#0a1d3d" />
         <rect x={-22} y={-40} width={44} height={66} rx={7} fill="url(#lab-sheen)" opacity={0.55} />
-        <rect x={-22} y={-42} width={44} height={8} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
-        <rect x={-22} y={20} width={44} height={8} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
-        <rect x={12} y={-32} width={7} height={50} fill="#e8eef6" opacity={0.85} />
-        <text x={15.5} y={-8} textAnchor="middle" style={{ fontSize: 12 }} fontWeight={800} fill="#1a2a45">−</text>
+        <rect x={-22} y={-42} width={44} height={8} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
+        <rect x={-22} y={20} width={44} height={8} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
+        <rect x={12} y={-32} width={7} height={50} fill="#ecf2ef" opacity={0.85} />
+        <text x={15.5} y={-8} textAnchor="middle" style={{ fontSize: 12 }} fontWeight={800} fill="#ffffff">−</text>
         <rect x={-17} y={-30} width={6} height={48} rx={3} fill="#0a1d3d" opacity={0.7} />
         <rect x={-17} y={18 - 48 * fill} width={6} height={48 * fill} rx={3} fill="#6ee7ff" style={{ filter: 'drop-shadow(0 0 5px #6ee7ff)' }} />
-        <text x={34} y={-4} style={{ fontSize: 14 }} fill="#a9bbcf">C = {num(params, 'c', 100).toFixed(0)} µF</text>
+        <text x={34} y={-4} style={{ fontSize: 14 }} fill="#dcebe0">C = {num(params, 'c', 100).toFixed(0)} µF</text>
       </g>
-      <text x={METER_X - 40} y={METER_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={METER_X - 40} y={METER_Y + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#dcebe0">
         V across C
       </text>
       <MeterFace x={METER_X} y={METER_Y} deflection={fill} symbol="V" scale={0.62} value={`${m.voltage.toFixed(2)} V`} />
@@ -226,7 +226,7 @@ function Stage({ params, set, control }: StageApi) {
         <Lead key={i} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
       <PotentialKey x={540} y={402} id="rc-potential" />
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         {m.charging ? 'V = V₀(1 − e^(−t/RC))' : 'V = V₀e^(−t/RC)'} → {m.voltage.toFixed(3)} V at t = {m.t.toFixed(1)} s = {(m.tau > 0 ? m.t / m.tau : 0).toFixed(2)} τ
       </text>
 
@@ -236,7 +236,7 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('t', 'slider')} params={params} onChange={set} x={510} y={62} radius={19} label="Stopwatch — turn the dial to step through time" />
       <StageSegmented spec={control('mode', 'segmented')} params={params} onChange={set} x={640} y={62} segmentWidth={88} label="Key position" />
     
-      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

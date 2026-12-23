@@ -145,7 +145,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'τ (ms)',
       series: [
         { key: 'tau', label: 'τ = m/(σB²at)', color: '#7fe0ff', points: curve(1) },
-        { key: 'half', label: 'B doubled', color: '#8497ad', points: curve(4), dashed: true }
+        { key: 'half', label: 'B doubled', color: '#bcd0c3', points: curve(4), dashed: true }
       ],
       markers: [{ x: num(params, 'sig', 5.96), y: d.tau * 1e3, label: `${(d.tau * 1e3).toFixed(1)} ms`, color: '#45d68b' }],
       live: { x: num(params, 'sig', 5.96), y: d.tau * 1e3 }
@@ -191,18 +191,18 @@ function Stage({ params, set, control }: StageApi) {
       ))}
       <line x1={470} y1={178} x2={520} y2={178} stroke="#ffd257" strokeWidth={2.5} markerEnd="url(#ray-head-warm)" />
       <text x={530} y={184} style={{ fontSize: 12 }} fill="#ffd991" fontFamily="ui-monospace, monospace">v₀ = {d.v0.toFixed(1)} m/s</text>
-            <text x={60} y={124} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">B = {d.b.toFixed(2)} T (⊙)</text>
+            <text x={60} y={124} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">B = {d.b.toFixed(2)} T (⊙)</text>
 
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Braking strength (initial retarding force, full scale 5 N)</text>
-      <rect x={60} y={290} width={560} height={14} rx={7} fill="#1b2a3b" stroke="#33465c" />
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Braking strength (initial retarding force, full scale 5 N)</text>
+      <rect x={60} y={290} width={560} height={14} rx={7} fill="#1a3c2c" stroke="#3d5248" />
       <rect x={60} y={290} width={560 * brakeFrac} height={14} rx={7} fill="#7fe0ff" fillOpacity={0.6} />
-      <text x={60} y={322} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">τ = {(d.tau * 1e3).toFixed(1)} ms · x = v₀τ = {(d.stop * 1e3).toFixed(2)} mm</text>
-      <text x={60} y={344} style={{ fontSize: 12 }} fill="#9fb3c8">Eddy loops (dashed = opposite sense) oppose the motion. Force ∝ σ, B², v and the volume in the field; it is zero for an insulator.</text>
+      <text x={60} y={322} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">τ = {(d.tau * 1e3).toFixed(1)} ms · x = v₀τ = {(d.stop * 1e3).toFixed(2)} mm</text>
+      <text x={60} y={344} style={{ fontSize: 12 }} fill="#c3d6ca">Eddy loops (dashed = opposite sense) oppose the motion. Force ∝ σ, B², v and the volume in the field; it is zero for an insulator.</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         τ = {(d.tau * 1e3).toFixed(1)} ms · F₀ = {d.f0.toFixed(2)} N
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         σ = {(d.sig / SIG_UNIT).toFixed(2)} × 10⁷ S/m · t = {(d.t * 1e3).toFixed(1)} mm · a = {(d.a * 1e4).toFixed(1)} cm²
       </text>
 

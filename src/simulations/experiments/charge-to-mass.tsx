@@ -275,15 +275,15 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
           <stop offset="100%" stopColor="#bfe6f7" stopOpacity={0.25} />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      <rect x={0} y={0} width={800} height={480} fill="var(--board)" />
       <rect x={0} y={TABLE} width={800} height={160} fill="url(#lab-bench)" />
-      <rect x={0} y={TABLE} width={800} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={TABLE} width={800} height={3} fill="#889f94" opacity={0.6} />
 
       {/* Cradle stands under the evacuated tube. */}
       {[150, 560].map((x) => (
         <g key={x}>
           <ellipse cx={x} cy={TABLE + 10} rx={44} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-          <path d={`M${x - 36} ${TABLE + 4} L${x - 22} ${TUBE_B + 2} L${x + 22} ${TUBE_B + 2} L${x + 36} ${TABLE + 4} Z`} fill="url(#lab-ebonite)" stroke="#07090d" />
+          <path d={`M${x - 36} ${TABLE + 4} L${x - 22} ${TUBE_B + 2} L${x + 22} ${TUBE_B + 2} L${x + 36} ${TABLE + 4} Z`} fill="url(#lab-ebonite)" stroke="#070d0a" />
         </g>
       ))}
 
@@ -300,20 +300,20 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
       <rect x={X0 - 36} y={TUBE_T + 3} width={X_SCREEN - X0 + 26} height={4} rx={2} fill="#fff" opacity={0.28} />
 
       {/* Electron gun: heated cathode, Wehnelt cylinder and anode with a pinhole. */}
-      <rect x={X0 - 40} y={Y_MID - 26} width={44} height={52} rx={6} fill="url(#lab-metal-h)" stroke="#3a4c60" />
+      <rect x={X0 - 40} y={Y_MID - 26} width={44} height={52} rx={6} fill="url(#lab-metal-h)" stroke="#44564e" />
       <rect x={X0 - 22} y={Y_MID - 7} width={14} height={14} rx={2} fill="#ff8a3d" style={{ filter: 'drop-shadow(0 0 6px #ff8a3d)' }} />
-      <rect x={X0 + 6} y={Y_MID - 40} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
-      <rect x={X0 + 6} y={Y_MID + 6} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#3a4c60" />
-      <text x={X0 - 18} y={Y_MID + 54} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#a9bbcf">{txt('gun', lang)}</text>
+      <rect x={X0 + 6} y={Y_MID - 40} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#44564e" />
+      <rect x={X0 + 6} y={Y_MID + 6} width={10} height={34} rx={2} fill="url(#lab-metal-h)" stroke="#44564e" />
+      <text x={X0 - 18} y={Y_MID + 54} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">{txt('gun', lang)}</text>
       <text x={X0 - 18} y={Y_MID + 70} textAnchor="middle" style={{ fontSize: 12.5 }} className="label-mono">{vAcc.toFixed(0)} V</text>
 
       {/* Deflection plates inside the tube, with charges on the facing surfaces. */}
-      <rect x={X_PLATE0} y={Y_MID - 66} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />
-      <rect x={X_PLATE0} y={Y_MID + 56} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#3a4c60" />
+      <rect x={X_PLATE0} y={Y_MID - 66} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#44564e" />
+      <rect x={X_PLATE0} y={Y_MID + 56} width={X_PLATE1 - X_PLATE0} height={10} rx={2} fill="url(#lab-metal)" stroke="#44564e" />
       {Array.from({ length: 6 }, (_, i) => (
         <g key={i}>
-          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID - 50} style={{ fontSize: 13 }} fill="#ff6b7d" fontWeight={800}>+</text>
-          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID + 52} style={{ fontSize: 14 }} fill="#5aa9ff" fontWeight={800}>−</text>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID - 50} style={{ fontSize: 13 }} fill="#ffb3bc" fontWeight={800}>+</text>
+          <text x={X_PLATE0 + 10 + i * 17} y={Y_MID + 52} style={{ fontSize: 14 }} fill="#a5d0ff" fontWeight={800}>−</text>
         </g>
       ))}
       {Array.from({ length: 5 }, (_, i) => (
@@ -339,7 +339,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
       <circle cx={X_SCREEN + 1} cy={y2Clamped} r={22} fill="url(#c2m-screen-glow)" />
       <circle cx={X_SCREEN + 1} cy={y2Clamped} r={5} fill="#f2ffd9" />
       <line x1={X_SCREEN - 30} y1={Y_MID} x2={X_SCREEN + 22} y2={Y_MID} stroke="#fff" strokeOpacity={0.35} strokeDasharray="3 3" />
-      <text x={X_SCREEN + 1} y={TUBE_B + 22} textAnchor="middle" style={{ fontSize: 12 }} fill="#a9bbcf">{txt('screen', lang)}</text>
+      <text x={X_SCREEN + 1} y={TUBE_B + 22} textAnchor="middle" style={{ fontSize: 12 }} fill="#dcebe0">{txt('screen', lang)}</text>
       <path ref={beamRef} d="M120 240 L700 240" fill="none" stroke="#ffd257" strokeWidth={2.6} strokeLinecap="round" opacity={0.55} style={{ filter: 'drop-shadow(0 0 6px #ffd25788)' }} />
       {/* A stream of electrons, spaced along the live beam path and re-timed every frame from the true speed v. */}
       {Array.from({ length: ELECTRON_COUNT }, (_, i) => (
@@ -353,7 +353,7 @@ function Stage({ params, set, control, running }: StageApi & { running: boolean 
           style={{ filter: 'drop-shadow(0 0 5px #6ee7ffaa)' }}
         />
       ))}
-      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 15 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 15 }} fill="#eef4f1" fontWeight={600}>
         {balanced ? txt('balanced', lang) : txt('deflected', lang)}
       </text>
       {/* The magnet's field is set on the apparatus, beside the deflection region. */}

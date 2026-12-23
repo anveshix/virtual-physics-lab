@@ -12,7 +12,7 @@ export default function NotFoundPage() {
     <div className="page">
       <div className="lost glass">
         <span className="lost-art" aria-hidden="true">
-          <ExperimentGlyph slug="total-internal-reflection" accent="#3ee6ff" />
+          <ExperimentGlyph slug="total-internal-reflection" accent="#7af0dc" />
         </span>
         <p className="lost-code">404</p>
         <h1>No apparatus on this bench</h1>

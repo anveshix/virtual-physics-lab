@@ -96,14 +96,14 @@ function Stage({ params, set, control }: StageApi) {
   const drawAxes = (x: number, angle: number, label: string, color: string) => (
     <g transform={`translate(${x} 236)`}>
       {/* Stand rising from the bench rail. */}
-      <rect x={-5} y={64} width={10} height={BENCH_Y - 236 - 64} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={-5} y={64} width={10} height={BENCH_Y - 236 - 64} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <rect x={-18} y={BENCH_Y - 236 - 8} width={36} height={12} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
       {/* Rotation mount: graduated ring around a tinted polaroid sheet. */}
-      <circle r={64} fill="#0d1621" fillOpacity={0.8} stroke="none" />
+      <circle r={64} fill="#0c2218" fillOpacity={0.8} stroke="none" />
       <circle r={72} fill="none" stroke="url(#lab-metal-h)" strokeWidth={12} />
-      <circle r={78} fill="none" stroke="#07090d" strokeWidth={1} />
+      <circle r={78} fill="none" stroke="#070d0a" strokeWidth={1} />
       {Array.from({ length: 36 }, (_, k) => (
-        <line key={k} x1={0} y1={-66} x2={0} y2={k % 3 === 0 ? -74 : -70} stroke="#10161f" strokeWidth={k % 9 === 0 ? 1.8 : 0.8} transform={`rotate(${k * 10})`} />
+        <line key={k} x1={0} y1={-66} x2={0} y2={k % 3 === 0 ? -74 : -70} stroke="#101f18" strokeWidth={k % 9 === 0 ? 1.8 : 0.8} transform={`rotate(${k * 10})`} />
       ))}
       <g transform={`rotate(${angle})`}>
         <path d="M-5 -78 L5 -78 L0 -64 Z" fill={color} />
@@ -136,15 +136,15 @@ function Stage({ params, set, control }: StageApi) {
       </defs>
       {/* Bench rail along the bottom. */}
       <ellipse cx={410} cy={BENCH_Y + 22} rx={350} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <rect x={40} y={BENCH_Y} width={740} height={16} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={40} y={BENCH_Y} width={740} height={16} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <rect x={40} y={BENCH_Y} width={740} height={3} rx={1.5} fill="#fff" opacity={0.35} />
       {/* Lamp house with the filament glowing inside. */}
-      <rect x={56} y={186} width={64} height={100} rx={8} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={56} y={186} width={64} height={100} rx={8} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <circle cx={104} cy={236} r={34} fill="url(#malus-bulb)" opacity={unpol ? 0.8 : 1} />
       <circle cx={104} cy={236} r={13} fill="#fffbe6" />
-      <rect x={82} y={BENCH_Y - 66} width={10} height={66} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={82} y={BENCH_Y - 66} width={10} height={66} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <circle cx={90} cy={236} r={0} fill="#ffe6a8" opacity={0} />
-      <text x={88} y={176} textAnchor="middle" style={{ fontSize: 14 }} fill="#a9bbcf">source</text>
+      <text x={88} y={176} textAnchor="middle" style={{ fontSize: 14 }} fill="#dcebe0">source</text>
       {unpol
         ? Array.from({ length: 8 }, (_, k) => (
             <line key={k} x1={120 + k * 14} y1={236 - 20} x2={120 + k * 14 + 8} y2={236 + 20} stroke="#ffd257" strokeWidth={1.4} opacity={0.5} transform={`rotate(${k * 22} ${124 + k * 14} 236)`} />
@@ -156,15 +156,15 @@ function Stage({ params, set, control }: StageApi) {
       {drawAxes(230, 0, 'polariser · 0°', '#ffd257')}
       <rect x={560} y={222} width={180} height={28} fill="#9d8cff" opacity={Math.max(0.04, frac * 0.9)} />
       {drawAxes(560, theta, `analyser · ${theta.toFixed(0)}°`, '#9d8cff')}
-      <rect x={742} y={150} width={16} height={172} rx={3} fill="#cfdcea" opacity={0.25 + frac * 0.75} />
-      <rect x={742} y={150} width={16} height={172} rx={3} fill="none" stroke="#9fb3c8" strokeWidth={2} />
+      <rect x={742} y={150} width={16} height={172} rx={3} fill="#d6e3dd" opacity={0.25 + frac * 0.75} />
+      <rect x={742} y={150} width={16} height={172} rx={3} fill="none" stroke="#c3d6ca" strokeWidth={2} />
       <circle cx={750} cy={236} r={34} fill="url(#malus-bulb)" opacity={frac * 0.9} />
-      <rect x={745} y={322} width={10} height={BENCH_Y - 322} fill="url(#lab-metal-h)" stroke="#07090d" />
-      <text x={750} y={BENCH_Y + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
-      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 17 }} fill="#eaf1f8" fontWeight={600}>
+      <rect x={745} y={322} width={10} height={BENCH_Y - 322} fill="url(#lab-metal-h)" stroke="#070d0a" />
+      <text x={750} y={BENCH_Y + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">screen</text>
+      <text x={410} y={44} textAnchor="middle" style={{ fontSize: 17 }} fill="#eef4f1" fontWeight={600}>
         I = I₀ cos²θ = {i.toFixed(2)} cd
       </text>
-      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0" fontFamily="ui-monospace, monospace">
         θ = {theta.toFixed(0)}° · transmission = {(frac * 100).toFixed(1)}%
       </text>
       <Knob

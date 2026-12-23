@@ -118,15 +118,15 @@ function renderGlyph(part: Part, current: number, voltage: number, live: boolean
       return (
         <g className="bench-bulb">
           {glow > 0.02 ? <circle r={30} fill="url(#lab-bulb)" opacity={0.25 + glow * 0.75} /> : null}
-          <circle r={15} fill="#101a26" stroke="#5e7189" strokeWidth={1.3} />
+          <circle r={15} fill="#0f271c" stroke="#9db5a6" strokeWidth={1.3} />
           <path
             d="M -7 6 L -3 -4 L 0 4 L 3 -4 L 7 6"
             fill="none"
-            stroke={glow > 0.02 ? '#ffd77a' : '#5e7189'}
+            stroke={glow > 0.02 ? '#ffd77a' : '#9db5a6'}
             strokeWidth={1.8}
             strokeLinecap="round"
           />
-          <rect x={-6} y={13} width={12} height={7} rx={1.5} fill="#8fa1b4" />
+          <rect x={-6} y={13} width={12} height={7} rx={1.5} fill="#98aba2" />
         </g>
       );
     }
@@ -174,8 +174,8 @@ function renderGlyph(part: Part, current: number, voltage: number, live: boolean
       const conducting = current > 1e-6;
       return (
         <g className="bench-diode">
-          <path d="M -11 -11 L 11 0 L -11 11 Z" fill={conducting ? '#45d68b' : '#5e7189'} stroke="#cfdcea" strokeWidth={1.2} />
-          <line x1={11} y1={-12} x2={11} y2={12} stroke="#cfdcea" strokeWidth={2.4} />
+          <path d="M -11 -11 L 11 0 L -11 11 Z" fill={conducting ? '#45d68b' : '#9db5a6'} stroke="#d6e3dd" strokeWidth={1.2} />
+          <line x1={11} y1={-12} x2={11} y2={12} stroke="#d6e3dd" strokeWidth={2.4} />
         </g>
       );
     }

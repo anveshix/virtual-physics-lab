@@ -134,7 +134,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'log₁₀ N',
       series: [
         { key: 'k', label: `k = ${d.k.toFixed(2)}`, color: '#ff7a59', points: mk(d.k) },
-        { key: 'crit', label: 'k = 1 (critical)', color: '#8497ad', points: mk(1), dashed: true }
+        { key: 'crit', label: 'k = 1 (critical)', color: '#bcd0c3', points: mk(1), dashed: true }
       ],
       markers: [{ x: d.g, y: Math.log10(Math.max(d.n, 1e-30)), label: `n = ${d.g}`, color: '#45d68b' }],
       live: { x: d.g, y: Math.log10(Math.max(d.n, 1e-30)) }
@@ -164,35 +164,35 @@ function Stage({ params, set, control }: StageApi) {
         const x = 92 + g * 124;
         return (
           <g key={g}>
-            {g > 0 && <line x1={x - 104} y1={168} x2={x - 22} y2={168} stroke="#4b5f76" strokeWidth={1.6} markerEnd="url(#ray-head-cool)" />}
+            {g > 0 && <line x1={x - 104} y1={168} x2={x - 22} y2={168} stroke="#7f998b" strokeWidth={1.6} markerEnd="url(#ray-head-cool)" />}
             {Array.from({ length: n }, (_, i) => (
-              <circle key={i} cx={x} cy={168 + (i - (n - 1) / 2) * 17} r={6.5} fill={g === 0 ? '#9fe6ff' : colour} stroke="#101a28" />
+              <circle key={i} cx={x} cy={168 + (i - (n - 1) / 2) * 17} r={6.5} fill={g === 0 ? '#9fe6ff' : colour} stroke="#0f291d" />
             ))}
-            <text x={x} y={106} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">gen {g}</text>
-            <text x={x} y={242} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{val >= 100 ? val.toFixed(0) : val.toFixed(2)}</text>
+            <text x={x} y={106} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca">gen {g}</text>
+            <text x={x} y={242} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{val >= 100 ? val.toFixed(0) : val.toFixed(2)}</text>
           </g>
         );
       })}
 
-      <text x={60} y={278} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Multiplication factor k = νp</text>
-      <rect x={60} y={292} width={340} height={14} rx={7} fill="#1b2a3b" stroke="#33465c" />
+      <text x={60} y={278} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Multiplication factor k = νp</text>
+      <rect x={60} y={292} width={340} height={14} rx={7} fill="#1a3c2c" stroke="#3d5248" />
       <rect x={60} y={292} width={gx(1) - 60} height={14} rx={7} fill="#7fe0ff" fillOpacity={0.35} />
       <rect x={gx(1)} y={292} width={gx(2.4) - gx(1)} height={14} fill="#ff7a59" fillOpacity={0.3} />
       <line x1={gx(1)} y1={286} x2={gx(1)} y2={312} stroke="#45d68b" strokeWidth={2} />
       <circle cx={gx(d.k)} cy={299} r={8} fill={colour} stroke="#fff" strokeWidth={1.5} />
-      <text x={gx(1)} y={326} textAnchor="middle" style={{ fontSize: 12 }} fill="#45d68b">k = 1</text>
-      <text x={60} y={326} style={{ fontSize: 12 }} fill="#9fe6ff">subcritical</text>
+      <text x={gx(1)} y={326} textAnchor="middle" style={{ fontSize: 12 }} fill="#8ef0bb">k = 1</text>
+      <text x={60} y={326} style={{ fontSize: 12 }} fill="#c9f3ff">subcritical</text>
       <text x={400} y={326} textAnchor="end" style={{ fontSize: 12 }} fill="#ffb09a">supercritical</text>
 
-      <text x={450} y={296} style={{ fontSize: 13 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{d.nu.toFixed(2)} × {d.p.toFixed(2)} = {d.k.toFixed(3)}</text>
+      <text x={450} y={296} style={{ fontSize: 13 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{d.nu.toFixed(2)} × {d.p.toFixed(2)} = {d.k.toFixed(3)}</text>
       <text x={450} y={320} style={{ fontSize: 13 }} fontWeight={700} fill={colour} fontFamily="ui-monospace, monospace">{d.state}</text>
-      <text x={450} y={344} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">fissions up to n = {d.g}: {d.fis.toPrecision(3)}</text>
-      <text x={450} y={364} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">energy ≈ {d.e.toExponential(2)} MeV</text>
+      <text x={450} y={344} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">fissions up to n = {d.g}: {d.fis.toPrecision(3)}</text>
+      <text x={450} y={364} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">energy ≈ {d.e.toExponential(2)} MeV</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         k = {d.k.toFixed(2)} · {d.state}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         N after {d.g} generations = {d.n < 1e5 ? d.n.toFixed(2) : d.n.toExponential(2)}
       </text>
 

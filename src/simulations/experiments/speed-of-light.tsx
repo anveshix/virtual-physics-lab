@@ -180,7 +180,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <RoomBackdrop />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eef4f1">
         Rotating-mirror method · f = {m.f.toFixed(0)} rev/s · D = {m.distance.toFixed(0)} m
       </text>
 
@@ -190,39 +190,39 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* Rotating mirror, spun by rAF. */}
       <g ref={mirrorRef} transform="translate(250 250)">
-        <rect x={-32} y={-3} width={64} height={6} rx={2} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={0.8} />
+        <rect x={-32} y={-3} width={64} height={6} rx={2} fill="url(#lab-metal)" stroke="#34433c" strokeWidth={0.8} />
       </g>
-      <circle cx={250} cy={250} r={40} fill="none" stroke="#3a5069" strokeWidth={1} strokeDasharray="3 4" />
-      <rect x={236} y={256} width={28} height={36} rx={4} fill="url(#lab-metal)" stroke="#07090d" />
+      <circle cx={250} cy={250} r={40} fill="none" stroke="#465d52" strokeWidth={1} strokeDasharray="3 4" />
+      <rect x={236} y={256} width={28} height={36} rx={4} fill="url(#lab-metal)" stroke="#070d0a" />
       <circle cx={250} cy={250} r={8} fill="url(#lab-brass)" stroke="#6f5320" />
-      <text x={250} y={306} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={250} y={306} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
         rotating mirror
       </text>
 
       {/* Long baseline to the distant fixed mirror. */}
       <Ray from={{ x: 250, y: 250 }} to={{ x: 700, y: 160 }} color="#ffd257" width={1.6} />
       <Ray from={{ x: 700, y: 168 }} to={{ x: 250, y: 258 }} color="#ffb454" width={1.4} />
-      <rect x={700} y={130} width={8} height={70} rx={2} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1} />
-      <text x={704} y={122} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">distant mirror</text>
+      <rect x={700} y={130} width={8} height={70} rx={2} fill="url(#lab-metal)" stroke="#34433c" strokeWidth={1} />
+      <text x={704} y={122} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">distant mirror</text>
       <line x1={250} y1={214} x2={700} y2={124} className="dim-line" />
-      <text x={475} y={158} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={475} y={158} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         D = {m.distance.toFixed(0)} m
       </text>
 
       {/* Measuring scale at the end of the optical lever. */}
-      <line x1={120} y1={200} x2={120} y2={20} stroke="#5e7189" strokeWidth={1.4} />
+      <line x1={120} y1={200} x2={120} y2={20} stroke="#9db5a6" strokeWidth={1.4} />
       {Array.from({ length: 9 }, (_, k) => (
-        <line key={k} x1={114} y1={30 + k * 20} x2={126} y2={30 + k * 20} stroke="#5e7189" strokeWidth={1} />
+        <line key={k} x1={114} y1={30 + k * 20} x2={126} y2={30 + k * 20} stroke="#9db5a6" strokeWidth={1} />
       ))}
-      <text x={120} y={226} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">scale · L = {m.lever.toFixed(1)} m</text>
+      <text x={120} y={226} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0">scale · L = {m.lever.toFixed(1)} m</text>
       <line x1={100} y1={110} x2={140} y2={110} stroke="#45d68b" strokeWidth={1.2} strokeDasharray="4 3" />
-      <text x={96} y={114} textAnchor="end" style={{ fontSize: 12.5 }} fill="#45d68b">zero</text>
+      <text x={96} y={114} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8ef0bb">zero</text>
       <circle cx={120} cy={110 - spotPx} r={5} fill="#ffd257" filter="url(#lab-glow)" />
       <text x={144} y={Math.max(70, 114 - spotPx)} style={{ fontSize: 12.5 }} fill="#ffd257" fontFamily="ui-monospace, monospace">
         s = {(m.shift * 1000).toFixed(4)} mm
       </text>
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         c = 8πfDL/s = {formatQuantity(m.cMeasured, 'm/s', 4)} · t = 2D/c = {formatQuantity(m.roundTrip, 's', 3)}
       </text>
 

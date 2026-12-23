@@ -24,7 +24,7 @@ const definition: ExperimentDefinition = {
   kind: meta.kind,
   difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     {
       kind: 'slider',
@@ -204,8 +204,8 @@ function compute(params: ParamValues): ModelOutput {
       xLabel: 'v (m/s)',
       yLabel: 'ε (V)',
       series: [
-        { key: 'b', label: `B = ${d.b.toFixed(2)} T`, color: '#25d0ee', points: line(d.b) },
-        { key: 'b2', label: `B = ${(2 * d.b).toFixed(2)} T`, color: '#8497ad', points: line(2 * d.b), dashed: true }
+        { key: 'b', label: `B = ${d.b.toFixed(2)} T`, color: '#7af0dc', points: line(d.b) },
+        { key: 'b2', label: `B = ${(2 * d.b).toFixed(2)} T`, color: '#bcd0c3', points: line(2 * d.b), dashed: true }
       ],
       markers: [{ x: d.v, y: d.emf, label: `${d.emf.toFixed(3)} V`, color: '#ffc65c' }],
       live: { x: d.v, y: d.emf }
@@ -241,10 +241,10 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       {/* the bench top with the field region */}
-      <rect x={50} y={88} width={700} height={268} rx={12} fill="url(#lab-bench)" stroke="#07090d" strokeWidth={1.6} />
-      <rect x={53} y={91} width={694} height={262} rx={10} fill="none" stroke="#7d93aa" strokeOpacity={0.4} />
+      <rect x={50} y={88} width={700} height={268} rx={12} fill="url(#lab-bench)" stroke="#070d0a" strokeWidth={1.6} />
+      <rect x={53} y={91} width={694} height={262} rx={10} fill="none" stroke="#889f94" strokeOpacity={0.4} />
       {dots.map((p, i) => (
         <g key={i} opacity={fieldAlpha}>
           <circle cx={p.x} cy={p.y} r={5.4} fill="none" stroke="#7fd4ff" strokeWidth={1.3} />
@@ -254,8 +254,8 @@ function Stage({ params, set, control }: StageApi) {
       <text x={730} y={342} textAnchor="end" style={{ fontSize: 12.5 }} fontWeight={650} fill="#9fdcff">B = {d.b.toFixed(2)} T ⊙ out of the page</text>
 
       {/* the rails and the closing wire; the rod slides on them */}
-      <rect x={RAIL_X0} y={Y1 - 4} width={290} height={8} rx={2} fill="url(#lab-metal-h)" stroke="#3a4656" />
-      <rect x={RAIL_X0} y={y2 - 4} width={290} height={8} rx={2} fill="url(#lab-metal-h)" stroke="#3a4656" />
+      <rect x={RAIL_X0} y={Y1 - 4} width={290} height={8} rx={2} fill="url(#lab-metal-h)" stroke="#414f48" />
+      <rect x={RAIL_X0} y={y2 - 4} width={290} height={8} rx={2} fill="url(#lab-metal-h)" stroke="#414f48" />
       <Lead d={loop} live={live} flow={live ? d.i * 3 : undefined} width={2.6} />
 
       {/* resistor on the left wire */}
@@ -264,16 +264,16 @@ function Stage({ params, set, control }: StageApi) {
         {[-12, -3, 6].map((yy, i) => (
           <rect key={i} x={-9} y={yy} width={18} height={4} fill={['#8b4a1f', '#3a2f26', '#b08a1f'][i]} />
         ))}
-        <text x={16} y={5} textAnchor="start" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#c9d7e6">R = {d.r.toFixed(1)} Ω</text>
+        <text x={16} y={5} textAnchor="start" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={700} fill="#d0dfd8">R = {d.r.toFixed(1)} Ω</text>
       </g>
       {/* ammeter in the top lead */}
       <MeterFace x={160} y={Y1} deflection={deflection} symbol="A" scale={0.5} zeroCentre value={`${d.i.toFixed(2)} A`} />
 
       {/* the sliding rod with ebonite end-caps */}
       <rect x={xRod - 4} y={Y1 - 14} width={8} height={lPx + 28} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
-      <rect x={xRod - 7} y={Y1 - 22} width={14} height={14} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
-      <rect x={xRod - 7} y={y2 + 8} width={14} height={14} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
-      <text x={xRod + 12} y={Y1 + lPx / 2 + 4} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffd991" paintOrder="stroke" stroke="#0a1019" strokeWidth={4}>l = {(d.l * 100).toFixed(0)} cm</text>
+      <rect x={xRod - 7} y={Y1 - 22} width={14} height={14} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
+      <rect x={xRod - 7} y={y2 + 8} width={14} height={14} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
+      <text x={xRod + 12} y={Y1 + lPx / 2 + 4} style={{ fontSize: 12.5 }} fontWeight={650} fill="#ffd991" paintOrder="stroke" stroke="var(--board)" strokeWidth={4}>l = {(d.l * 100).toFixed(0)} cm</text>
 
       {/* velocity (on the rod) and the opposing force */}
       {d.v !== 0 ? (
@@ -283,19 +283,19 @@ function Stage({ params, set, control }: StageApi) {
           {Math.abs(d.force) > 1e-6 ? (
             <>
               <line x1={xRod - dir * 18} y1={y2 + 38} x2={xRod - dir * (18 + Math.min(70, 14 + d.force * 3000))} y2={y2 + 38} stroke="#7fe0ff" strokeWidth={3.4} markerEnd="url(#ray-head-cool)" />
-              <text x={xRod - dir * 40} y={y2 + 58} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={700} fill="#9fe6ff">F = {formatQuantity(d.force, 'N', 2)}</text>
+              <text x={xRod - dir * 40} y={y2 + 58} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={700} fill="#c9f3ff">F = {formatQuantity(d.force, 'N', 2)}</text>
             </>
           ) : null}
         </>
       ) : null}
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         ε = Blv = {formatQuantity(d.emf, 'V', 3)} · I = {formatQuantity(d.i, 'A', 3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         Φ = Blx = {(d.flux * 1e3).toFixed(1)} mWb · P = εI = {formatQuantity(d.power, 'W', 3)}
       </text>
-      <text x={16} y={474} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={474} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
 
       <DragX
         spec={control('x', 'slider')}

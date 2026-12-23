@@ -137,7 +137,7 @@ function compute(params: ParamValues): ModelOutput {
       xLabel: 't (s)',
       yLabel: 'N',
       series: [{ key: 'n', label: 'N = N₀e^(−λt)', color: '#45d68b', points: pts }],
-      markers: [1, 2, 3, 4, 5].map((k) => ({ x: k * d.th, y: d.n0 / 2 ** k, label: k === 1 ? 'N₀/2' : `N₀/${2 ** k}`, color: '#8497ad' })),
+      markers: [1, 2, 3, 4, 5].map((k) => ({ x: k * d.th, y: d.n0 / 2 ** k, label: k === 1 ? 'N₀/2' : `N₀/${2 ** k}`, color: '#bcd0c3' })),
       live: inside ? { x: d.t, y: d.n } : undefined
     },
     description: `A sample of ${d.n0.toFixed(0)} nuclei with a half-life of ${d.th.toFixed(1)} seconds. After ${d.t.toFixed(1)} seconds, ${d.halves.toFixed(2)} half-lives, ${d.n.toFixed(0)} nuclei remain, ${(d.frac * 100).toFixed(1)} percent. The activity is ${spokenQuantity(d.a, 'becquerel', 3)}.`,
@@ -172,33 +172,33 @@ function Stage({ params, set, control }: StageApi) {
       <BenchBoard x={30} y={84} width={740} height={168} rx={12} />
       {dots}
       <circle cx={462} cy={112} r={5} fill="#ffb347" />
-      <text x={474} y={116} style={{ fontSize: 12.5 }} fill="#eaf1f8">parent nucleus (undecayed)</text>
+      <text x={474} y={116} style={{ fontSize: 12.5 }} fill="#eef4f1">parent nucleus (undecayed)</text>
       <circle cx={462} cy={136} r={5} fill="#1f5c63" stroke="#2fa3b0" />
-      <text x={474} y={140} style={{ fontSize: 12.5 }} fill="#eaf1f8">daughter (decayed)</text>
+      <text x={474} y={140} style={{ fontSize: 12.5 }} fill="#eef4f1">daughter (decayed)</text>
       <text x={462} y={176} style={{ fontSize: 13 }} fill="#ffd991" fontFamily="ui-monospace, monospace">N = {d.n.toFixed(0)}</text>
-      <text x={462} y={198} style={{ fontSize: 13 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">decayed = {(d.n0 - d.n).toFixed(0)}</text>
-      <text x={462} y={220} style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">(each dot = {(d.n0 / total).toFixed(0)} nuclei)</text>
+      <text x={462} y={198} style={{ fontSize: 13 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">decayed = {(d.n0 - d.n).toFixed(0)}</text>
+      <text x={462} y={220} style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">(each dot = {(d.n0 / total).toFixed(0)} nuclei)</text>
 
-      <text x={60} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Half-life ladder — each step halves the number</text>
+      <text x={60} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Half-life ladder — each step halves the number</text>
       {bars.map((b) => {
         const h = 62 * 2 ** -b;
         const on = b === Math.min(k, 5);
         return (
           <g key={b}>
-            <rect x={60 + b * 118} y={368 - h} width={84} height={h} rx={3} fill={on ? '#45d68b' : '#33465c'} />
-            <text x={102 + b * 118} y={Math.min(364 - h - 0, 360) - 0} textAnchor="middle" style={{ fontSize: 12 }} fill={on ? '#45d68b' : '#9fb3c8'}>
+            <rect x={60 + b * 118} y={368 - h} width={84} height={h} rx={3} fill={on ? '#45d68b' : '#3d5248'} />
+            <text x={102 + b * 118} y={Math.min(364 - h - 0, 360) - 0} textAnchor="middle" style={{ fontSize: 12 }} fill={on ? '#8ef0bb' : '#c3d6ca'}>
               {b === 0 ? 'N₀' : `N₀/${2 ** b}`} · {(b * d.th).toFixed(0)} s
             </text>
           </g>
         );
       })}
-      <text x={780} y={300} textAnchor="end" style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">A = {d.a.toFixed(0)} Bq</text>
-      <text x={780} y={322} textAnchor="end" style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">λ = {d.lam.toFixed(4)} s⁻¹</text>
+      <text x={780} y={300} textAnchor="end" style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">A = {d.a.toFixed(0)} Bq</text>
+      <text x={780} y={322} textAnchor="end" style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">λ = {d.lam.toFixed(4)} s⁻¹</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         t = {d.t.toFixed(1)} s = {d.halves.toFixed(2)} half-lives
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         N/N₀ = {(d.frac * 100).toFixed(1)} % · τ = {d.tau.toFixed(1)} s
       </text>
 

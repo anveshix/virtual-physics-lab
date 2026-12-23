@@ -177,28 +177,28 @@ function Stage({ params, set, control }: StageApi) {
       {/* primary coil, driven by the ac source */}
       <SolenoidSvg x={190} y={150} length={120} radius={16} turns={turnsDraw(d.n1)} live />
       <text x={250} y={116} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">primary N₁ = {d.n1.toFixed(0)}</text>
-      <text x={250} y={200} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">I₀ = {d.i0.toFixed(1)} A at {d.f.toFixed(0)} Hz</text>
+      <text x={250} y={200} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">I₀ = {d.i0.toFixed(1)} A at {d.f.toFixed(0)} Hz</text>
       {/* secondary coil, open circuit to a meter */}
       <SolenoidSvg x={480} y={150} length={120} radius={16} turns={turnsDraw(d.n2)} live />
-      <text x={540} y={116} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">secondary N₂ = {d.n2.toFixed(0)}</text>
+      <text x={540} y={116} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">secondary N₂ = {d.n2.toFixed(0)}</text>
       <MeterFace x={690} y={170} deflection={Math.min(1, d.emf / 1)} symbol="V" scale={0.4} value={`${(d.emf * 1e3).toFixed(1)} mV`} />
       {/* shared flux path */}
       <path d="M 300 176 Q 400 140 470 176" fill="none" stroke="#ffc65c" strokeDasharray="5 5" strokeWidth={1.6} markerEnd="url(#ray-head-warm)" />
       <text x={400} y={236} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffe9c4">flux linked with both coils</text>
-      <text x={60} y={216} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">M = μ₀N₁N₂A/l = {(d.m * 1e3).toFixed(3)} mH</text>
+      <text x={60} y={216} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">M = μ₀N₁N₂A/l = {(d.m * 1e3).toFixed(3)} mH</text>
 
       {/* normalised traces */}
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Current and emf: emf is 90° out of phase (normalised)</text>
-      <line x1={60} y1={traceY} x2={740} y2={traceY} stroke="#2a394b" />
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Current and emf: emf is 90° out of phase (normalised)</text>
+      <line x1={60} y1={traceY} x2={740} y2={traceY} stroke="#32433b" />
       <path d={trace((ph) => Math.sin(ph))} fill="none" stroke="#ffb347" strokeWidth={2} />
       <path d={trace((ph) => -Math.cos(ph))} fill="none" stroke="#7fe0ff" strokeWidth={2} strokeDasharray="5 4" />
-      <text x={740} y={traceY - amp - 6} textAnchor="end" style={{ fontSize: 12 }} fill="#ffb347">I₁</text>
+      <text x={740} y={traceY - amp - 6} textAnchor="end" style={{ fontSize: 12 }} fill="#ffcf8a">I₁</text>
       <text x={740} y={traceY + amp + 14} textAnchor="end" style={{ fontSize: 12 }} fill="#7fe0ff">ε₂</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         M = {(d.m * 1e3).toFixed(3)} mH · ε₀ = {(d.emf * 1e3).toFixed(1)} mV
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         ε₀ = MωI₀ with ω = {d.w.toFixed(1)} rad/s
       </text>
 

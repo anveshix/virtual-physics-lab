@@ -29,7 +29,7 @@ const definition: ExperimentDefinition = {
   kind: meta.kind,
   difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     {
       kind: 'slider',
@@ -347,14 +347,14 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="1" stopColor="#6fb8e6" stopOpacity={0.16} />
         </radialGradient>
         <linearGradient id="gauss-floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#101a28" />
-          <stop offset="1" stopColor="#070c14" />
+          <stop offset="0" stopColor="#1a4d39" />
+          <stop offset="1" stopColor="#0d3023" />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={80} width={W} height={330} fill="url(#gauss-floor)" />
       {/* graticule: the axis the charges sit on, ticked every 10 cm from the centre */}
-      <line x1={30} y1={CY} x2={W - 30} y2={CY} stroke="#2a3b50" strokeDasharray="5 5" />
+      <line x1={30} y1={CY} x2={W - 30} y2={CY} stroke="#8fae9e" strokeDasharray="5 5" />
       {Array.from({ length: 25 }, (_, i) => {
         const cm = (i - 12) * 5;
         const px = CX + cm * PX;
@@ -362,9 +362,9 @@ function Stage({ params, set, control }: StageApi) {
         const major = cm % 10 === 0;
         return (
           <g key={cm}>
-            <line x1={px} y1={CY - (major ? 5 : 3)} x2={px} y2={CY + (major ? 5 : 3)} stroke="#4d6783" />
+            <line x1={px} y1={CY - (major ? 5 : 3)} x2={px} y2={CY + (major ? 5 : 3)} stroke="#5a7669" />
             {major && cm !== 0 ? (
-              <text x={px} y={CY + 20} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#5d7690" fontFamily="ui-monospace, monospace">
+              <text x={px} y={CY + 20} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#b5c9bc" fontFamily="ui-monospace, monospace">
                 {cm}
               </text>
             ) : null}
@@ -391,28 +391,28 @@ function Stage({ params, set, control }: StageApi) {
       ))}
       {traced.crossings.map((c, i) => (
         <g key={i}>
-          <circle cx={c.x} cy={c.y} r={4.6} fill={c.outward ? '#ffc65c' : '#25d0ee'} stroke="#06101a" strokeWidth={1} />
+          <circle cx={c.x} cy={c.y} r={4.6} fill={c.outward ? '#ffc65c' : '#7af0dc'} stroke="#061a11" strokeWidth={1} />
         </g>
       ))}
 
       <ChargeGlyph x={qPos.x} y={qPos.y} q={q} radius={14} />
       <ChargeGlyph x={QPos.x} y={QPos.y} q={Q} radius={14} />
-      <text x={qPos.x} y={qPos.y - 26} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={650} fill={q >= 0 ? '#ff97a4' : '#8fc0ff'}>
+      <text x={qPos.x} y={qPos.y - 26} textAnchor="middle" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={650} fill={q >= 0 ? '#ff97a4' : '#8fc0ff'}>
         q = {q.toFixed(1)} μC
       </text>
-      <text x={QPos.x} y={QPos.y - 26} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={650} fill={Q >= 0 ? '#ff97a4' : '#8fc0ff'}>
+      <text x={QPos.x} y={QPos.y - 26} textAnchor="middle" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 13 }} fontWeight={650} fill={Q >= 0 ? '#ff97a4' : '#8fc0ff'}>
         Q = {Q.toFixed(1)} μC
       </text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         Φ = q<tspan baselineShift="sub" style={{ fontSize: 12 }}>enc</tspan>/ε₀ = {formatQuantity(flux, 'N m²/C', 3)}
       </text>
-      <text x={400} y={60} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={60} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         encloses {(e.qEnc * 1e6).toFixed(1)} μC · q {e.insideCharge ? 'inside' : 'outside'} · Q {e.outsideEnclosed ? 'inside' : 'outside'}
       </text>
       {showLines ? (
-        <text x={400} y={414} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
-          crossings: <tspan fill="#ffc65c">{outs} out</tspan> · <tspan fill="#25d0ee">{ins} in</tspan>
+        <text x={400} y={414} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
+          crossings: <tspan fill="#ffc65c">{outs} out</tspan> · <tspan fill="#7af0dc">{ins} in</tspan>
         </text>
       ) : null}
 
