@@ -202,7 +202,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'ε (mV)',
       series: [
         { key: 'now', label: `v = ${v0.toFixed(0)} cm/s`, color: '#ffc65c', points: at(v0) },
-        { key: 'twice', label: `v = ${(2 * v0).toFixed(0)} cm/s`, color: '#8497ad', points: at(2 * v0), dashed: true }
+        { key: 'twice', label: `v = ${(2 * v0).toFixed(0)} cm/s`, color: '#bcd0c3', points: at(2 * v0), dashed: true }
       ],
       markers: [{ x: num(params, 'x', -8), y: c.emf * 1e3, label: `${(c.emf * 1e3).toFixed(1)} mV`, color: '#ff9ed6' }],
       live: { x: num(params, 'x', -8), y: c.emf * 1e3 }
@@ -234,9 +234,9 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={246} width={W} height={H - 246} fill="url(#lab-bench)" />
-      <rect x={0} y={246} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={246} width={W} height={3} fill="#889f94" opacity={0.6} />
 
       {/* wooden track with a centimetre rule; the coil stands in its middle */}
       <rect x={160} y={256} width={480} height={28} rx={4} fill="url(#lab-wood)" stroke="#2b1a0c" />
@@ -256,7 +256,7 @@ function Stage({ params, set, control }: StageApi) {
         );
       })}
       <ellipse cx={COIL_X} cy={290} rx={60} ry={5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
-      <rect x={COIL_X - 8} y={AXIS_Y + 38} width={16} height={218 - AXIS_Y - 20} fill="url(#lab-metal-h)" stroke="#3a4656" />
+      <rect x={COIL_X - 8} y={AXIS_Y + 38} width={16} height={218 - AXIS_Y - 20} fill="url(#lab-metal-h)" stroke="#414f48" />
 
       {/* the coil: turns shown in proportion to N */}
       <g transform={`translate(${COIL_X - 36} ${AXIS_Y})`}>
@@ -272,7 +272,7 @@ function Stage({ params, set, control }: StageApi) {
         <rect x={mx - half + 3} y={AXIS_Y - 12} width={2 * half - 6} height={6} rx={3} fill="#fff" opacity={0.3} />
         <text x={mx - half / 2} y={AXIS_Y + 6} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={800} fill="#fff">S</text>
         <text x={mx + half / 2} y={AXIS_Y + 6} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={800} fill="#fff">N</text>
-        <rect x={mx - half + 4} y={AXIS_Y + 14} width={2 * half - 8} height={6} rx={2} fill="url(#lab-ebonite)" stroke="#07090d" />
+        <rect x={mx - half + 4} y={AXIS_Y + 14} width={2 * half - 8} height={6} rx={2} fill="url(#lab-ebonite)" stroke="#070d0a" />
         {Math.abs(vCm) > 0 ? (
           <g>
             <line
@@ -294,10 +294,10 @@ function Stage({ params, set, control }: StageApi) {
       <path d={`M ${COIL_X + 36} ${AXIS_Y + 38} Q ${COIL_X + 60} 330 ${COIL_X + 56} 346`} fill="none" stroke="#d9a96f" strokeWidth={2.6} />
       <MeterFace x={COIL_X} y={372} deflection={deflection} symbol="G" scale={0.78} zeroCentre value={`${(c.emf * 1e3).toFixed(1)} mV`} />
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         ε = −N dΦ/dt = {formatQuantity(c.emf, 'V', 3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         Φ = {(c.flux * 1e6).toFixed(1)} μWb · dΦ/dt = {(c.dPhiDt * 1e3).toFixed(2)} mWb/s
       </text>
 

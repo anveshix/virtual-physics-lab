@@ -155,7 +155,7 @@ function Stage({ params, set, control }: StageApi) {
   const magnetBody = (
     <g>
       <ellipse cx={100} cy={AX + 46} rx={86} ry={7} fill="#000" opacity={0.35} filter="url(#lz-blur)" />
-      <rect x={22} y={AX + 18} width={156} height={10} rx={3} fill="url(#lab-metal)" stroke="#44515f" />
+      <rect x={22} y={AX + 18} width={156} height={10} rx={3} fill="url(#lab-metal)" stroke="#4b5852" />
       <rect x={24} y={AX - 20} width={76} height={40} rx={8} fill={pole > 0 ? 'url(#lz-south)' : 'url(#lz-north)'} />
       <rect x={100} y={AX - 20} width={76} height={40} rx={8} fill={pole > 0 ? 'url(#lz-north)' : 'url(#lz-south)'} />
       <rect x={30} y={AX - 16} width={140} height={7} rx={3.5} fill="#fff" opacity={0.28} />
@@ -185,7 +185,7 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="0" stopColor="#9fc9ff" /><stop offset="0.5" stopColor="#3b82e0" /><stop offset="1" stopColor="#173f85" />
         </linearGradient>
         <linearGradient id="lz-table" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#26323f" /><stop offset="1" stopColor="#0f161e" />
+          <stop offset="0" stopColor="#254033" /><stop offset="1" stopColor="#0f1e17" />
         </linearGradient>
         <linearGradient id="lz-former" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#bfe6f7" stopOpacity="0.38" /><stop offset="0.5" stopColor="#bfe6f7" stopOpacity="0.07" /><stop offset="1" stopColor="#bfe6f7" stopOpacity="0.3" />
@@ -195,26 +195,26 @@ function Stage({ params, set, control }: StageApi) {
         </radialGradient>
       </defs>
       {/* Wall and bench top. */}
-      <rect x={0} y={0} width={800} height={440} fill="#0a1019" />
+      <rect x={0} y={0} width={800} height={440} fill="var(--board)" />
       <rect x={0} y={282} width={800} height={158} fill="url(#lz-table)" />
-      <rect x={0} y={282} width={800} height={3} fill="#5b7186" opacity={0.7} />
+      <rect x={0} y={282} width={800} height={3} fill="#667b71" opacity={0.7} />
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 15 }} fontWeight={650} fill="#eef4f1">
         {motion === 'still' ? 'Magnet at rest — no change of flux, no current' : `${pole > 0 ? 'North' : 'South'} pole ${motion === 'in' ? 'entering' : 'leaving'} the coil`}
       </text>
-      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         N = {turns.toFixed(0)} turns · R = {(radius * 100).toFixed(1)} cm · circuit {resistance.toFixed(0)} Ω · ε = {formatQuantity(emf, 'V', 3)}
       </text>
 
       {/* Track the magnet slides on, with a centimetre scale. */}
-      <rect x={40} y={AX + 30} width={COIL_X - 30} height={9} rx={2} fill="url(#lab-metal)" stroke="#44515f" />
+      <rect x={40} y={AX + 30} width={COIL_X - 30} height={9} rx={2} fill="url(#lab-metal)" stroke="#4b5852" />
       {Array.from({ length: 24 }, (_, i) => (
-        <line key={i} x1={48 + i * 15} y1={AX + 39} x2={48 + i * 15} y2={AX + (i % 5 === 0 ? 50 : 45)} stroke="#8fa3b8" strokeWidth={1} />
+        <line key={i} x1={48 + i * 15} y1={AX + 39} x2={48 + i * 15} y2={AX + (i % 5 === 0 ? 50 : 45)} stroke="#99aea4" strokeWidth={1} />
       ))}
 
       {/* Coil: shadow, former, then the rear half of every winding. */}
       <ellipse cx={COIL_X + COIL_L / 2} cy={AX + RY + 14} rx={COIL_L / 2 + 20} ry={9} fill="#000" opacity={0.4} filter="url(#lz-blur)" />
-      <rect x={COIL_X - 8} y={AX + RY + 4} width={COIL_L + 16} height={10} rx={3} fill="url(#lab-metal)" stroke="#44515f" />
+      <rect x={COIL_X - 8} y={AX + RY + 4} width={COIL_L + 16} height={10} rx={3} fill="url(#lab-metal)" stroke="#4b5852" />
       <rect x={COIL_X} y={AX - RY} width={COIL_L} height={RY * 2} fill="url(#lz-former)" stroke="#9fd8f2" strokeOpacity={0.5} />
       {wind.map((x) => (
         <ellipse key={`b${x}`} cx={x} cy={AX} rx={7} ry={RY} fill="none" stroke="#7a4219" strokeWidth={4} opacity={0.8} />
@@ -233,11 +233,11 @@ function Stage({ params, set, control }: StageApi) {
       {live ? (
         <g fontWeight={700} fontSize={12} fill="#ffd257">
           <g transform={`translate(${COIL_X + COIL_L / 2} ${AX - RY - 12})`}>
-            <circle r={10} fill="#0a1019" stroke="#ffd257" strokeWidth={1.6} />
+            <circle r={10} fill="var(--board)" stroke="#ffd257" strokeWidth={1.6} />
             {anticlockwise ? <path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#ffd257" strokeWidth={1.8} /> : <circle r={2.6} fill="#ffd257" />}
           </g>
           <g transform={`translate(${COIL_X + COIL_L / 2} ${AX + RY + 36})`}>
-            <circle r={10} fill="#0a1019" stroke="#ffd257" strokeWidth={1.6} />
+            <circle r={10} fill="var(--board)" stroke="#ffd257" strokeWidth={1.6} />
             {anticlockwise ? <circle r={2.6} fill="#ffd257" /> : <path d="M-4 -4 L4 4 M4 -4 L-4 4" stroke="#ffd257" strokeWidth={1.8} />}
           </g>
           <text x={COIL_X + COIL_L / 2 + 22} y={AX - RY - 8} style={{ fontSize: 12.5 }} fontWeight={600}>induced current</text>
@@ -257,12 +257,12 @@ function Stage({ params, set, control }: StageApi) {
       <path d={`M${COIL_X + 4} ${AX + RY + 4} C ${COIL_X + 4} 292, 425 296, 425 318`} fill="none" stroke="#c44" strokeWidth={3.2} strokeLinecap="round" />
       <path d={`M${COIL_X + COIL_L - 4} ${AX + RY + 4} C ${COIL_X + COIL_L - 4} 292, 515 296, 515 318`} fill="none" stroke="#111" strokeWidth={3.2} strokeLinecap="round" />
       <g transform="translate(470 372)">
-        <rect x={-92} y={-58} width={184} height={112} rx={12} fill="#1b2430" stroke="#3a4a5c" strokeWidth={1.5} />
+        <rect x={-92} y={-58} width={184} height={112} rx={12} fill="#1a3126" stroke="#42544c" strokeWidth={1.5} />
         <rect x={-86} y={-52} width={172} height={100} rx={9} fill="none" stroke="#ffffff" strokeOpacity={0.06} />
         <MeterFace scale={1.05} deflection={deflection} symbol="G" zeroCentre value={`${(current * 1000).toFixed(2)} mA`} />
         <circle cx={-45} cy={-58} r={6} fill="#c44" stroke="#222" /><circle cx={45} cy={-58} r={6} fill="#111" stroke="#555" />
       </g>
-      <text x={470} y={434} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8">
+      <text x={470} y={434} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca">
         centre-zero galvanometer · {current === 0 ? 'no deflection' : current > 0 ? 'deflects one way' : 'deflection reversed'}
       </text>
       {/* The magnet is driven at a set speed through the coil. */}

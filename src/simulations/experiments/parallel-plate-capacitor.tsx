@@ -27,7 +27,7 @@ const DIELECTRICS = [
 const definition: ExperimentDefinition = {
   id: meta.id, slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, aim: meta.aim,
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
-  thumbLabel: meta.shortTitle, accent: '#25d0ee',
+  thumbLabel: meta.shortTitle, accent: '#7af0dc',
   controls: [
     { kind: 'slider', key: 'area', label: 'Plate area', symbol: 'A', unit: 'cm²', min: 10, max: 2000, step: 10, initial: 400 },
     { kind: 'slider', key: 'sep', label: 'Plate separation', symbol: 'd', unit: 'mm', min: 0.2, max: 20, step: 0.1, initial: 2, precision: 1 },
@@ -176,7 +176,7 @@ function Stage({ params, set, control }: StageApi) {
     <g>
       <ellipse cx={x + T / 2} cy={BASE + 4} rx={34} ry={6} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
       {/* insulating stand */}
-      <rect x={x + T / 2 - 20} y={BASE - 2} width={40} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={x + T / 2 - 20} y={BASE - 2} width={40} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <rect x={x + T / 2 - 4.5} y={bot} width={9} height={BASE - bot} fill="#bfe6f7" opacity={0.55} stroke="#9fd8f2" strokeOpacity={0.6} />
       {/* the plate itself, with a bright edge and a binding post */}
       <rect x={x} y={top} width={T} height={plateH} rx={2.5} fill="url(#lab-metal-h)" stroke={side === 'l' ? '#ff6b7d' : '#5aa9ff'} strokeOpacity={0.8} />
@@ -188,9 +188,9 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      <rect x={0} y={0} width={800} height={480} fill="var(--board)" />
       <rect x={0} y={TABLE} width={800} height={160} fill="url(#lab-bench)" />
-      <rect x={0} y={TABLE} width={800} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={TABLE} width={800} height={3} fill="#889f94" opacity={0.6} />
 
       {/* Leads from each plate's binding post to the cell. */}
       <polyline points={`${xl - T + T / 2},${bot + 5} ${xl - T + T / 2},${batteryY} ${cx - 30},${batteryY}`} fill="none" className={wire} />
@@ -218,11 +218,11 @@ function Stage({ params, set, control }: StageApi) {
       {plate(xr, 'r')}
       {Array.from({ length: nCharge }, (_, i) => (
         <g key={i}>
-          <text x={xl - 6 - T + T / 2 + 14} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 15 }} fill="#ff6b7d" fontWeight={800}>+</text>
-          <text x={xr + 6} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 16 }} fill="#5aa9ff" fontWeight={800}>−</text>
+          <text x={xl - 6 - T + T / 2 + 14} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 15 }} fill="#ffb3bc" fontWeight={800}>+</text>
+          <text x={xr + 6} y={chargeY(i) + 5} textAnchor="middle" style={{ fontSize: 16 }} fill="#a5d0ff" fontWeight={800}>−</text>
         </g>
       ))}
-      <text x={xl - T - 14} y={cy} textAnchor="end" style={{ fontSize: 13 }} fontWeight={700} fill="#ff97a4">+Q</text>
+      <text x={xl - T - 14} y={cy} textAnchor="end" style={{ fontSize: 13 }} fontWeight={700} fill="#ffc4cb">+Q</text>
       <text x={xr + T + 14} y={cy} style={{ fontSize: 13 }} fontWeight={700} fill="#8fc0ff">−Q</text>
       {/* Separation d, between the inner faces, and the plate area A. */}
       <line x1={xl} y1={top - 18} x2={xr} y2={top - 18} className="dim-line" />
@@ -237,16 +237,16 @@ function Stage({ params, set, control }: StageApi) {
       <text x={xr + T + 72} y={cy + 4} style={{ fontSize: 12 }} fontWeight={600} className="measure-text">
         A = {areaCm2} cm²
       </text>
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={650}>
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 16 }} fill="#eef4f1" fontWeight={650}>
         κ = {kappa} · {mediumName}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         C = {(r.capacitance * 1e12).toFixed(2)} pF · Q = {(r.charge * 1e9).toFixed(2)} nC · E = {formatQuantity(r.field, 'V/m', 3)}
       </text>
-      <text x={400} y={446} textAnchor="middle" style={{ fontSize: 12 }} fill="#8fa3b8">
+      <text x={400} y={446} textAnchor="middle" style={{ fontSize: 12 }} fill="#cbdad2">
         {connected ? 'Battery connected — V is fixed, Q changes with geometry' : 'Battery disconnected — Q is fixed, V changes with geometry'}
       </text>
-      <text x={400} y={466} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189" fontFamily="ui-monospace, monospace">
+      <text x={400} y={466} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5" fontFamily="ui-monospace, monospace">
         ε₀ = {formatNumber(CONSTANTS.EPSILON_0, 4)} F/m
       </text>
       {/* The plate separation dial and the battery link sit with the capacitor. */}

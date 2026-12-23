@@ -186,7 +186,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <RoomBackdrop />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eef4f1">
         Single slit · a = {m.widthUm.toFixed(0)} µm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
@@ -197,9 +197,9 @@ function Stage({ params, set, control }: StageApi) {
       ))}
 
       {/* The slit itself, drawn to the model's aperture. */}
-      <rect x={slitX - 5} y={100} width={10} height={150 - Math.max(m.widthUm / 22, 3)} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
-      <rect x={slitX - 5} y={axisY + Math.max(m.widthUm / 22, 3)} width={10} height={150} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
-      <text x={slitX} y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">a = {m.widthUm.toFixed(0)} µm</text>
+      <rect x={slitX - 5} y={100} width={10} height={150 - Math.max(m.widthUm / 22, 3)} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY + Math.max(m.widthUm / 22, 3)} width={10} height={150} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
+      <text x={slitX} y={92} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">a = {m.widthUm.toFixed(0)} µm</text>
 
       {/* Diffracted envelope opening out towards the screen. */}
       <path
@@ -209,7 +209,7 @@ function Stage({ params, set, control }: StageApi) {
       />
 
       {/* The fringe pattern on the screen. */}
-      <rect x={screenX} y={axisY - 40 * mmToPx} width={26} height={80 * mmToPx} fill="#0b1119" stroke="#3a5069" strokeWidth={1.2} />
+      <rect x={screenX} y={axisY - 40 * mmToPx} width={26} height={80 * mmToPx} fill="var(--board)" stroke="#465d52" strokeWidth={1.2} />
       <g ref={patternRef}>
         {Array.from({ length: 160 }, (_, k) => (
           <rect
@@ -222,7 +222,7 @@ function Stage({ params, set, control }: StageApi) {
           />
         ))}
       </g>
-      <text x={screenX + 13} y={axisY + 40 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
+      <text x={screenX + 13} y={axisY + 40 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">screen</text>
 
       {/* Probe on the screen. */}
       <g transform={`translate(${screenX + 40} ${axisY + m.probeMm * mmToPx})`}>
@@ -234,7 +234,7 @@ function Stage({ params, set, control }: StageApi) {
         </text>
       </g>
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         a sin θ = mλ · w = 2λD/a = {(m.centralWidth * 1000).toFixed(3)} mm · θ₁ = {m.halfWidthDeg.toFixed(3)}°
       </text>
 

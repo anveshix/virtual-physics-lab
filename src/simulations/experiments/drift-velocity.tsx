@@ -133,7 +133,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'v_d (μm/s)',
       series: [
         { key: 'd1', label: `d = ${num(params, 'd', 1).toFixed(1)} mm`, color: '#ffd257', points: curve(num(params, 'd', 1)) },
-        { key: 'd2', label: `d = ${(2 * num(params, 'd', 1)).toFixed(1)} mm`, color: '#8497ad', points: curve(2 * num(params, 'd', 1)), dashed: true }
+        { key: 'd2', label: `d = ${(2 * num(params, 'd', 1)).toFixed(1)} mm`, color: '#bcd0c3', points: curve(2 * num(params, 'd', 1)), dashed: true }
       ],
       markers: [{ x: d.i, y: d.vd * 1e6, label: `${(d.vd * 1e6).toFixed(1)} μm/s`, color: '#45d68b' }],
       live: { x: d.i, y: d.vd * 1e6 }
@@ -165,19 +165,19 @@ function Stage({ params, set, control }: StageApi) {
       {/* copper wire */}
       <rect x={110} y={160 - diaClamped / 2} width={580} height={diaClamped} rx={diaClamped / 2} fill="#b87333" fillOpacity={0.55} stroke="#d99a5e" />
       {dots}
-      <text x={400} y={112} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9d7e6">free electrons: random thermal motion, no net drift without a field</text>
+      <text x={400} y={112} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#d0dfd8">free electrons: random thermal motion, no net drift without a field</text>
       <text x={130} y={200} style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">d = {(d.d * 1e3).toFixed(2)} mm · A = {(d.a * 1e6).toFixed(3)} mm²</text>
 
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Drift velocity compared with thermal speed</text>
-      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#c9d7e6">v_d</text>
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Drift velocity compared with thermal speed</text>
+      <text x={60} y={300} style={{ fontSize: 12.5 }} fill="#d0dfd8">v_d</text>
       <rect x={120} y={288} width={Math.max(2, Math.min(560, d.vd * 1e3 * 560 / 0.5))} height={14} rx={3} fill="#ffd257" />
-      <text x={120} y={318} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{(d.vd * 1e6).toFixed(1)} μm/s — drawn on a scale of 0.5 mm/s full width</text>
-      <text x={60} y={346} style={{ fontSize: 12.5 }} fill="#c9d7e6">Thermal speed ≈ 10⁵ m/s (about 10¹⁰ times larger; not to scale)</text>
+      <text x={120} y={318} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{(d.vd * 1e6).toFixed(1)} μm/s — drawn on a scale of 0.5 mm/s full width</text>
+      <text x={60} y={346} style={{ fontSize: 12.5 }} fill="#d0dfd8">Thermal speed ≈ 10⁵ m/s (about 10¹⁰ times larger; not to scale)</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         v_d = {(d.vd * 1e6).toFixed(1)} μm/s · I = {d.i.toFixed(1)} A
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         I = n e A v_d · J = {(d.j / 1e6).toFixed(2)} A/mm²
       </text>
 

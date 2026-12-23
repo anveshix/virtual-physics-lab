@@ -54,7 +54,7 @@ const NUCLEON_R = 0.055;
 const ELECTRON_R = 0.024;
 const PROTON_COLOR = 0xff7a63;
 const NEUTRON_COLOR = 0x6f8dff;
-const ELECTRON_COLOR = 0x25d0ee;
+const ELECTRON_COLOR = 0x7af0dc;
 
 /** Nucleon positions for each nucleus, with the proton/neutron assignment. */
 const CLUSTERS: Record<NucleusKind, { at: [number, number, number]; proton: boolean }[]> = {
@@ -166,7 +166,7 @@ export interface CyclotronModel {
 export function buildCyclotronModel(): CyclotronModel {
   const group = new THREE.Group();
   const leftMaterial = new THREE.MeshStandardMaterial({
-    color: 0xa8bccf, metalness: 0.35, roughness: 0.34, side: THREE.DoubleSide
+    color: 0xb2c5bc, metalness: 0.35, roughness: 0.34, side: THREE.DoubleSide
   });
   const rightMaterial = leftMaterial.clone();
   const gapMaterial = new THREE.MeshBasicMaterial({
@@ -174,16 +174,16 @@ export function buildCyclotronModel(): CyclotronModel {
   });
 
   const shell = new THREE.MeshStandardMaterial({
-    color: 0x33475f, metalness: 0.3, roughness: 0.55, side: THREE.DoubleSide
+    color: 0x3e544a, metalness: 0.3, roughness: 0.55, side: THREE.DoubleSide
   });
   const lid = new THREE.MeshStandardMaterial({
-    color: 0x46607d, metalness: 0.35, roughness: 0.45, side: THREE.DoubleSide
+    color: 0x546f62, metalness: 0.35, roughness: 0.45, side: THREE.DoubleSide
   });
 
   // The bench the machine stands on, so the cutaway has something to sit in.
   const bench = new THREE.Mesh(
     new THREE.CircleGeometry(2.3, 64),
-    new THREE.MeshStandardMaterial({ color: 0x0b1524, roughness: 0.95, metalness: 0.05 })
+    new THREE.MeshStandardMaterial({ color: 0x0a2518, roughness: 0.95, metalness: 0.05 })
   );
   bench.name = 'bench';
   bench.rotation.x = -Math.PI / 2;
@@ -363,8 +363,8 @@ export class CyclotronScene {
     if (THREE.PCFSoftShadowMap !== undefined) this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(this.renderer.domElement);
 
-    this.scene.background = new THREE.Color(0x0a1019);
-    this.scene.fog = new THREE.Fog(0x0a1019, 5, 12);
+    this.scene.background = new THREE.Color(0x14402f);
+    this.scene.fog = new THREE.Fog(0x14402f, 5, 12);
 
     const controls = new OrbitControls(this.camera, this.renderer.domElement);
     controls.enableDamping = true;
@@ -404,8 +404,8 @@ export class CyclotronScene {
   }
 
   private buildLights(): void {
-    this.scene.add(new THREE.AmbientLight(0x6d8bb5, 0.7));
-    this.scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x1a2433, 0.55));
+    this.scene.add(new THREE.AmbientLight(0x7fa392, 0.7));
+    this.scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x193427, 0.55));
     const key = new THREE.DirectionalLight(0xe4f1ff, 1.5);
     key.position.set(2.2, 3.2, 2.4);
     key.castShadow = true;

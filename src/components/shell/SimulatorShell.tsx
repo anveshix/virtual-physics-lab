@@ -92,8 +92,8 @@ function ReadoutCell({ r }: { r: Readout }) {
     if (!el || typeof el.animate !== "function" || !motionAllowed()) return;
     el.animate(
       [
-        { outlineColor: "rgba(124, 247, 212, 0.75)" },
-        { outlineColor: "rgba(124, 247, 212, 0)" },
+        { outlineColor: "rgba(168, 111, 0, 0.9)" },
+        { outlineColor: "rgba(168, 111, 0, 0)" },
       ],
       { duration: 650, easing: "ease-out" },
     );
@@ -192,7 +192,7 @@ export function SimulatorShell({
     <article
       ref={articleRef}
       className={`simulator${show ? " is-show" : ""}`}
-      style={{ "--accent": info?.accent ?? "#25d0ee" } as CSSProperties}
+      style={{ "--accent": info?.accent ?? "#7af0dc" } as CSSProperties}
     >
       <header className="sim-head page">
         <nav className="breadcrumb" aria-label="Breadcrumb">

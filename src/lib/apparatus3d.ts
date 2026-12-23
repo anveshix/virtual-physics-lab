@@ -82,7 +82,7 @@ export class ApparatusScene {
     this.controls = controls;
 
     // Soft lab ambience plus one shadow-casting key light.
-    scene.add(new THREE.AmbientLight(0x5f7fa8, 0.7));
+    scene.add(new THREE.AmbientLight(0x719685, 0.7));
     const key = new THREE.DirectionalLight(0xdff1ff, 1.15);
     key.position.set(2, 3, 1.4);
     key.castShadow = true;
@@ -93,7 +93,7 @@ export class ApparatusScene {
 
     const table = new THREE.Mesh(
       new THREE.PlaneGeometry(6, 6),
-      new THREE.MeshStandardMaterial({ color: 0x0d1830, roughness: 0.9, metalness: 0.05 })
+      new THREE.MeshStandardMaterial({ color: 0x3f7a60, roughness: 0.9, metalness: 0.05 })
     );
     table.rotation.x = -Math.PI / 2;
     table.receiveShadow = true;
@@ -159,7 +159,7 @@ export class ApparatusScene {
 
     const rail = new THREE.Mesh(
       new THREE.BoxGeometry(2.2, 0.05, 0.16),
-      new THREE.MeshStandardMaterial({ color: 0x394a63, roughness: 0.4, metalness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x44594f, roughness: 0.4, metalness: 0.6 })
     );
     rail.position.y = 0.06;
     rail.castShadow = true;
@@ -259,7 +259,7 @@ function pinMesh(THREE: any, color: number): any {
 function standMesh(THREE: any, height: number): any {
   const stand = new THREE.Mesh(
     new THREE.CylinderGeometry(0.03, 0.045, height, 16),
-    new THREE.MeshStandardMaterial({ color: 0x263650, roughness: 0.5, metalness: 0.4 })
+    new THREE.MeshStandardMaterial({ color: 0x30463c, roughness: 0.5, metalness: 0.4 })
   );
   stand.position.y = -height / 2;
   stand.castShadow = true;
@@ -267,18 +267,19 @@ function standMesh(THREE: any, height: number): any {
   return stand;
 }
 
-/** Dark-lab vertical gradient (#10192d → #0b132b) matching the app theme. */
+/** Green-board vertical gradient (#1a4d39 → #0d3023) matching the app theme. */
 function makeGradientTexture(THREE: any): any {
   const canvas = document.createElement('canvas');
   canvas.width = 2;
   canvas.height = 256;
   const ctx = canvas.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#10192d');
-  grad.addColorStop(1, '#0b132b');
+  grad.addColorStop(0, '#1a4d39');
+  grad.addColorStop(1, '#0d3023');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 2, 256);
   const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
 }

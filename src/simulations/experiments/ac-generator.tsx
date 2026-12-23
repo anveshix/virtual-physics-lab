@@ -209,7 +209,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'ε (V)',
       series: [
         { key: 'f', label: `f = ${g.f.toFixed(0)} Hz`, color: '#ff9ed6', points: wave(g.f) },
-        { key: 'f2', label: `f = ${Math.min(2 * g.f, 200).toFixed(0)} Hz`, color: '#8497ad', points: wave(Math.min(2 * g.f, 200)), dashed: true }
+        { key: 'f2', label: `f = ${Math.min(2 * g.f, 200).toFixed(0)} Hz`, color: '#bcd0c3', points: wave(Math.min(2 * g.f, 200)), dashed: true }
       ],
       markers: [{ x: g.theta, y: g.emf, label: `${g.emf.toFixed(1)} V`, color: '#ffc65c' }],
       live: { x: g.theta, y: g.emf }
@@ -338,17 +338,17 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="1" stopColor="#020a07" />
         </radialGradient>
         <linearGradient id="acg-iron" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a5a70" />
-          <stop offset="0.18" stopColor="#334155" />
-          <stop offset="0.55" stopColor="#1b2534" />
-          <stop offset="1" stopColor="#0d1420" />
+          <stop offset="0" stopColor="#54665e" />
+          <stop offset="0.18" stopColor="#3c4c45" />
+          <stop offset="0.55" stopColor="#1a3528" />
+          <stop offset="1" stopColor="#0d2017" />
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
 
       {/* pole pieces of the permanent magnet, joined by the iron yoke below */}
-      <rect x={96} y={196} width={618} height={18} rx={7} fill="url(#acg-iron)" stroke="#060b12" strokeWidth={1.2} />
-      <rect x={104} y={199} width={602} height={3} rx={1.5} fill="#8fa3bd" opacity={0.35} />
+      <rect x={96} y={196} width={618} height={18} rx={7} fill="url(#acg-iron)" stroke="#06120c" strokeWidth={1.2} />
+      <rect x={104} y={199} width={602} height={3} rx={1.5} fill="#9ab2a7" opacity={0.35} />
       <rect x={100} y={66} width={110} height={130} rx={8} fill="url(#lab-north)" stroke="#5a0e1a" strokeWidth={1.4} />
       <rect x={590} y={66} width={110} height={130} rx={8} fill="url(#lab-south)" stroke="#0e2a5c" strokeWidth={1.4} />
       <rect x={106} y={72} width={98} height={11} rx={5} fill="#fff" opacity={0.2} />
@@ -386,7 +386,7 @@ function Stage({ params, set, control }: StageApi) {
            The brushes sit opposite each other across the ring, so each keeps
            its own half and the output never reverses. */
         <g className="split-ring">
-          <ellipse cx={ringMid.x} cy={ringMid.y} rx={RING_RX} ry={RING_RY} transform={`rotate(${RING_TILT} ${ringMid.x} ${ringMid.y})`} fill="#141b25" stroke="#0a0f16" strokeWidth={1} />
+          <ellipse cx={ringMid.x} cy={ringMid.y} rx={RING_RX} ry={RING_RY} transform={`rotate(${RING_TILT} ${ringMid.x} ${ringMid.y})`} fill="#14251d" stroke="#0a1610" strokeWidth={1} />
           <path d={ringArc(ringMid, RING_TOP + SPLIT_GAP, RING_TOP + Math.PI - SPLIT_GAP)} fill="none" stroke="#c9a227" strokeWidth={3.2} strokeLinecap="round" />
           <path d={ringArc(ringMid, RING_TOP + Math.PI + SPLIT_GAP, RING_TOP + 2 * Math.PI - SPLIT_GAP)} fill="none" stroke="#c9a227" strokeWidth={3.2} strokeLinecap="round" />
           {[
@@ -394,11 +394,11 @@ function Stage({ params, set, control }: StageApi) {
             { c: brushR, dir: -1 }
           ].map(({ c, dir }, i) => (
             <g key={i}>
-              <rect x={c.x - 7} y={c.y - 6} width={14} height={12} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
-              <rect x={c.x - 4.5} y={c.y - 6} width={9} height={3} rx={1.5} fill="#5b6472" />
+              <rect x={c.x - 7} y={c.y - 6} width={14} height={12} rx={2} fill="#2b3631" stroke="#070d0a" strokeWidth={0.9} />
+              <rect x={c.x - 4.5} y={c.y - 6} width={9} height={3} rx={1.5} fill="#616c67" />
               <path
                 d={`M ${c.x} ${c.y + 6 * dir} l -3.5 ${2.5 * dir} l 7 ${3.5 * dir} l -7 ${3.5 * dir} l 7 ${3.5 * dir} l -3.5 ${2.5 * dir}`}
-                stroke="#9fb0c2"
+                stroke="#a8b9b1"
                 strokeWidth={1.1}
                 fill="none"
                 opacity={0.85}
@@ -411,14 +411,14 @@ function Stage({ params, set, control }: StageApi) {
         /* Two slip rings, each with a carbon brush pressed on it by a spring. */
         rings.map((r, i) => (
           <g key={i} className="slip-ring">
-            <ellipse cx={r.x} cy={r.y} rx={16} ry={6} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="#1b2430" stroke="#c9a227" strokeWidth={3.2} />
+            <ellipse cx={r.x} cy={r.y} rx={16} ry={6} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="#1a3126" stroke="#c9a227" strokeWidth={3.2} />
             <ellipse cx={r.x} cy={r.y} rx={10.5} ry={3} transform={`rotate(${RING_TILT} ${r.x} ${r.y})`} fill="none" stroke="#8a6d1f" strokeWidth={1} />
             {/* the brush: a carbon block riding on the ring, sprung from a bracket below */}
-            <rect x={r.x - 8} y={r.y + BRUSH_DROP - 7} width={16} height={14} rx={2} fill="#2b2f36" stroke="#07090d" strokeWidth={0.9} />
-            <rect x={r.x - 5} y={r.y + BRUSH_DROP - 7} width={10} height={3.4} rx={1.5} fill="#5b6472" />
+            <rect x={r.x - 8} y={r.y + BRUSH_DROP - 7} width={16} height={14} rx={2} fill="#2b3631" stroke="#070d0a" strokeWidth={0.9} />
+            <rect x={r.x - 5} y={r.y + BRUSH_DROP - 7} width={10} height={3.4} rx={1.5} fill="#616c67" />
             <path
               d={`M ${r.x} ${r.y + BRUSH_DROP + 7} l -4 3 l 8 4 l -8 4 l 8 4 l -4 3`}
-              stroke="#9fb0c2"
+              stroke="#a8b9b1"
               strokeWidth={1.1}
               fill="none"
               opacity={0.85}
@@ -447,9 +447,9 @@ function Stage({ params, set, control }: StageApi) {
         const m = sideMid(a);
         return (
           <g key={i}>
-            <circle cx={m.x} cy={m.y} r={10} fill="#101a28" stroke="#9fb0c2" strokeWidth={1.2} />
+            <circle cx={m.x} cy={m.y} r={10} fill="#0f291d" stroke="#a8b9b1" strokeWidth={1.2} />
             {Math.abs(sign) < 0.001 ? (
-              <circle cx={m.x} cy={m.y} r={2} fill="#5d7690" />
+              <circle cx={m.x} cy={m.y} r={2} fill="#6a8377" />
             ) : sign * (i === 0 ? -1 : 1) > 0 ? (
               <g>
                 <circle cx={m.x} cy={m.y} r={4.5} fill="none" stroke="#ffc65c" strokeWidth={1.6} />
@@ -466,8 +466,8 @@ function Stage({ params, set, control }: StageApi) {
       })}
 
       {/* the normal to the coil, and the angle it makes with the field */}
-      <line x1={CX} y1={CY} x2={CX + normal.x * 46} y2={CY + normal.y * 46} stroke="#25d0ee" strokeWidth={2.4} markerEnd="url(#ray-head-cool)" />
-      <text x={CX + normal.x * 62} y={CY + normal.y * 62 + 4} textAnchor="middle" paintOrder="stroke" stroke="#0a1019" strokeWidth={4} style={{ fontSize: 12.5 }} fontWeight={700} fill="#7fe0ff">n</text>
+      <line x1={CX} y1={CY} x2={CX + normal.x * 46} y2={CY + normal.y * 46} stroke="#7af0dc" strokeWidth={2.4} markerEnd="url(#ray-head-cool)" />
+      <text x={CX + normal.x * 62} y={CY + normal.y * 62 + 4} textAnchor="middle" paintOrder="stroke" stroke="var(--board)" strokeWidth={4} style={{ fontSize: 12.5 }} fontWeight={700} fill="#7fe0ff">n</text>
       <path d={`M ${CX + 30} ${CY} A 30 30 0 ${g.theta > 180 ? 1 : 0} 0 ${(CX + Math.cos(th) * 30).toFixed(1)} ${(CY - Math.sin(th) * 30).toFixed(1)}`} fill="none" stroke="#ffd991" strokeWidth={1.4} opacity={g.theta > 1 && g.theta < 359 ? 1 : 0} />
 
       {/* leads from the brush brackets out to the lamp */}
@@ -486,22 +486,22 @@ function Stage({ params, set, control }: StageApi) {
       {/* the external circuit the generator feeds — the lamp glows with the emf */}
       <g className="acg-load">
         <circle cx={720} cy={232} r={24} fill="#ffd257" opacity={0.05 + 0.2 * Math.min(1, Math.abs(g.emf) / Math.max(g.peak, 1e-9))} style={{ filter: 'blur(6px)' }} />
-        <circle cx={720} cy={232} r={16} fill="#141d29" stroke="#c9a227" strokeWidth={1.6} />
+        <circle cx={720} cy={232} r={16} fill="#132a1f" stroke="#c9a227" strokeWidth={1.6} />
         <path d="M 709 221 L 731 243 M 731 221 L 709 243" stroke="#ffd257" strokeWidth={1.5} strokeLinecap="round" />
         <rect x={712} y={248} width={16} height={7} rx={2} fill="url(#lab-brass)" stroke="#5e4416" strokeWidth={0.8} />
-        <text x={720} y={272} textAnchor="middle" style={{ fontSize: 11 }} fill="#8497ad">lamp</text>
+        <text x={720} y={272} textAnchor="middle" style={{ fontSize: 11 }} fill="#dcebe0">lamp</text>
       </g>
 
       {/* labels for the parts that carry the current out */}
-      <g className="acg-labels" style={{ fontSize: 11.5 }} fill="#9fb3c8">
+      <g className="acg-labels" style={{ fontSize: 11.5 }} fill="#c3d6ca">
         <text x={452} y={238} textAnchor="end">{dc ? 'split ring' : 'slip rings'}</text>
-        <line x1={457} y1={234} x2={(dc ? ringMid.x : rings[0].x) - 17} y2={(dc ? ringMid.y : rings[0].y) + 1} stroke="#5e7189" strokeWidth={1} />
+        <line x1={457} y1={234} x2={(dc ? ringMid.x : rings[0].x) - 17} y2={(dc ? ringMid.y : rings[0].y) + 1} stroke="#9db5a6" strokeWidth={1} />
         <text x={452} y={260} textAnchor="end">carbon brushes</text>
-        <line x1={457} y1={256} x2={(dc ? brushL.x : rings[0].x) - 11} y2={(dc ? brushL.y : rings[0].y + BRUSH_DROP) + 4} stroke="#5e7189" strokeWidth={1} />
+        <line x1={457} y1={256} x2={(dc ? brushL.x : rings[0].x) - 11} y2={(dc ? brushL.y : rings[0].y + BRUSH_DROP) + 4} stroke="#9db5a6" strokeWidth={1} />
       </g>
 
       {/* the waveform on a scope screen with the live point */}
-      <rect x={sc.x - 16} y={sc.y - 14} width={sc.w + 32} height={sc.h + 44} rx={12} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={sc.x - 16} y={sc.y - 14} width={sc.w + 32} height={sc.h + 44} rx={12} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <rect x={sc.x} y={sc.y} width={sc.w} height={sc.h} rx={6} fill="url(#acg-crt)" stroke="#0f3b2a" />
       {[90, 180, 270].map((t) => (
         <line key={t} x1={sx(t)} y1={sc.y} x2={sx(t)} y2={sc.y + sc.h} stroke="#1c6a49" strokeOpacity={0.5} />
@@ -514,7 +514,7 @@ function Stage({ params, set, control }: StageApi) {
       {[0, 90, 180, 270, 360].map((t) => (
         <g key={t}>
           <line x1={sx(t)} y1={sc.y + sc.h} x2={sx(t)} y2={sc.y + sc.h + 4} stroke="#2fb67f" strokeOpacity={0.6} />
-          <text x={sx(t)} y={sc.y + sc.h + 17} textAnchor={t === 0 ? 'start' : t === 360 ? 'end' : 'middle'} style={{ fontSize: 11 }} fill="#7d93aa" fontFamily="ui-monospace, monospace">{t}°</text>
+          <text x={sx(t)} y={sc.y + sc.h + 17} textAnchor={t === 0 ? 'start' : t === 360 ? 'end' : 'middle'} style={{ fontSize: 11 }} fill="#889f94" fontFamily="ui-monospace, monospace">{t}°</text>
         </g>
       ))}
       {/* scope readouts, boxed like the ones on a real instrument */}
@@ -528,10 +528,10 @@ function Stage({ params, set, control }: StageApi) {
         θ = {g.theta.toFixed(0)}° · ε = {g.emf === 0 ? '0' : `${g.emf > 0 ? '+' : ''}${g.emf.toFixed(0)}`} V
       </text>
 
-      <text x={400} y={28} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={28} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         ε = NBAω {dc ? '|sin θ|' : 'sin θ'} = {formatQuantity(g.emf, 'V', 3)}
       </text>
-      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={50} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         peak ε₀ = {formatQuantity(g.peak, 'V', 3)} · rms = {formatQuantity(g.peak / Math.SQRT2, 'V', 3)} · θ = {g.theta.toFixed(0)}° · N = {g.n.toFixed(0)} · A = {(g.a * 1e4).toFixed(0)} cm²
       </text>
 

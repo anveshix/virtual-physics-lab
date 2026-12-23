@@ -177,45 +177,45 @@ function Stage({ params, set, control }: StageApi) {
       <SvgDefs />
       <BenchBoard x={30} y={84} width={740} height={280} rx={12} />
       {/* axes */}
-      <g stroke="#4b5f76" strokeWidth={1.2}>
+      <g stroke="#7f998b" strokeWidth={1.2}>
         <line x1={X0} y1={YB} x2={X1} y2={YB} />
         <line x1={X0} y1={YT - 6} x2={X0} y2={YB} />
       </g>
       {[0, 2, 4, 6, 8, 10].map((v) => (
         <g key={v}>
-          <line x1={X0 - 4} y1={py(v)} x2={X1} y2={py(v)} stroke="#2a394b" strokeDasharray="2 5" />
-          <text x={X0 - 10} y={py(v) + 4} textAnchor="end" style={{ fontSize: 12 }} fill="#9fb3c8">{v}</text>
+          <line x1={X0 - 4} y1={py(v)} x2={X1} y2={py(v)} stroke="#32433b" strokeDasharray="2 5" />
+          <text x={X0 - 10} y={py(v) + 4} textAnchor="end" style={{ fontSize: 12 }} fill="#c3d6ca">{v}</text>
         </g>
       ))}
       {[0, 50, 100, 150, 200, 250].map((a) => (
-        <text key={a} x={px(a)} y={YB + 17} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">{a}</text>
+        <text key={a} x={px(a)} y={YB + 17} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca">{a}</text>
       ))}
-      <text x={X1} y={YB + 33} textAnchor="end" style={{ fontSize: 12.5 }} fill="#c9d7e6">mass number A</text>
-      <text x={X0 + 10} y={YT - 8} style={{ fontSize: 12.5 }} fill="#c9d7e6">B/A (MeV per nucleon)</text>
+      <text x={X1} y={YB + 33} textAnchor="end" style={{ fontSize: 12.5 }} fill="#d0dfd8">mass number A</text>
+      <text x={X0 + 10} y={YT - 8} style={{ fontSize: 12.5 }} fill="#d0dfd8">B/A (MeV per nucleon)</text>
       {/* regions */}
       <rect x={px(12)} y={YT + 4} width={px(56) - px(12)} height={22} rx={4} fill="#7fe0ff" fillOpacity={0.16} />
-      <text x={(px(12) + px(56)) / 2} y={YT + 20} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fe6ff">fusion region</text>
+      <text x={(px(12) + px(56)) / 2} y={YT + 20} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9f3ff">fusion region</text>
       <rect x={px(56)} y={YT + 4} width={px(250) - px(56)} height={22} rx={4} fill="#ff9ba8" fillOpacity={0.14} />
       <text x={(px(56) + px(250)) / 2} y={YT + 20} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffb4bd">fission region</text>
       <path d={path} fill="none" stroke="#ffb347" strokeWidth={2.6} />
       {REAL.map((r) => (
-        <circle key={r.a} cx={px(r.a)} cy={py(r.v)} r={3.6} fill="#eaf1f8" stroke="#101a28" />
+        <circle key={r.a} cx={px(r.a)} cy={py(r.v)} r={3.6} fill="#eef4f1" stroke="#0f291d" />
       ))}
-      <text x={px(4) - 4} y={py(7.074) - 14} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6">⁴He</text>
-      <text x={px(peak)} y={py(8.79) - 20} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6">⁵⁶Fe</text>
-      <text x={px(235)} y={py(7.591) - 14} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6">²³⁵U</text>
+      <text x={px(4) - 4} y={py(7.074) - 14} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8">⁴He</text>
+      <text x={px(peak)} y={py(8.79) - 20} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8">⁵⁶Fe</text>
+      <text x={px(235)} y={py(7.591) - 14} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8">²³⁵U</text>
       <path d={`M ${px(2)} ${py(1.112)} L ${px(4)} ${py(7.074)} L ${px(12)} ${py(7.68)}`} fill="none" stroke="#ffb347" strokeWidth={1.6} strokeDasharray="4 4" />
       {/* the chosen nucleus */}
       <line x1={px(d.a)} y1={py(d.bea)} x2={px(d.a)} y2={YB} stroke="#45d68b" strokeDasharray="4 3" />
       <circle cx={px(d.a)} cy={py(d.bea)} r={7} fill="#45d68b" stroke="#fff" strokeWidth={1.5} />
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         A = {d.a.toFixed(0)} · B = {d.b.toFixed(0)} MeV · B/A = {d.bea.toFixed(2)} MeV
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         fuse two: {d.qFus >= 0 ? '+' : ''}{d.qFus.toFixed(0)} MeV · split in two: {d.qFis >= 0 ? '+' : ''}{d.qFis.toFixed(0)} MeV
       </text>
-      <text x={X1} y={YB - 14} textAnchor="end" style={{ fontSize: 12 }} fill="#9fb3c8">white dots: measured values</text>
+      <text x={X1} y={YB - 14} textAnchor="end" style={{ fontSize: 12 }} fill="#c3d6ca">white dots: measured values</text>
 
       <Knob spec={control('a', 'slider')} params={params} onChange={(k, v) => set(k, v)} x={400} y={424} radius={16} label="Mass number A" />
     </svg>

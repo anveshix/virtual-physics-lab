@@ -309,9 +309,9 @@ function HeroApparatus() {
     >
       <defs>
         <linearGradient id="hero-wall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1d2c3c" />
-          <stop offset="62%" stopColor="#131e2a" />
-          <stop offset="100%" stopColor="#0b131c" />
+          <stop offset="0%" stopColor="#1c3d2e" />
+          <stop offset="62%" stopColor="#122b1f" />
+          <stop offset="100%" stopColor="#0b1c14" />
         </linearGradient>
         <linearGradient id="hero-bench" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#5a3d26" />
@@ -319,9 +319,9 @@ function HeroApparatus() {
           <stop offset="100%" stopColor="#1a1109" />
         </linearGradient>
         <linearGradient id="hero-case" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#33455a" />
-          <stop offset="8%" stopColor="#22303f" />
-          <stop offset="100%" stopColor="#121a24" />
+          <stop offset="0%" stopColor="#3d5047" />
+          <stop offset="8%" stopColor="#214032" />
+          <stop offset="100%" stopColor="#12241c" />
         </linearGradient>
         <linearGradient id="hero-brass" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffe6a8" />
@@ -368,7 +368,7 @@ function HeroApparatus() {
         height="238"
         rx="16"
         fill="url(#hero-case)"
-        stroke="#405974"
+        stroke="#4d675b"
         strokeWidth="1.2"
       />
       <rect
@@ -386,8 +386,8 @@ function HeroApparatus() {
             cx={sx}
             cy={sy}
             r={4.4}
-            fill="#93a7ba"
-            stroke="#26303c"
+            fill="#9db0a7"
+            stroke="#253d32"
             strokeWidth="0.8"
           />
           <line
@@ -395,7 +395,7 @@ function HeroApparatus() {
             y1={sy}
             x2={sx + 2.6}
             y2={sy}
-            stroke="#222c37"
+            stroke="#21382d"
             strokeWidth="1.2"
           />
         </g>
@@ -411,7 +411,7 @@ function HeroApparatus() {
         stroke="#1d3b31"
         strokeWidth="0.9"
       />
-      <text x="76" y="58" fontSize="9" fill="#8fa3b8" letterSpacing="0.16em">
+      <text x="76" y="58" fontSize="9" fill="#99aea4" letterSpacing="0.16em">
         VIRTUAL PHYSICS LAB
       </text>
       <rect
@@ -443,8 +443,8 @@ function HeroApparatus() {
         width="448"
         height="158"
         rx="9"
-        fill="#0a1219"
-        stroke="#33475d"
+        fill="var(--board)"
+        stroke="#3e5249"
         strokeWidth="1.4"
       />
       <rect
@@ -590,7 +590,7 @@ function HeroApparatus() {
           opacity="0.45"
           transform="translate(1 3)"
         />
-        <circle r="13" fill="#1b242f" stroke="#4a5c70" strokeWidth="1.2" />
+        <circle r="13" fill="#1b3026" stroke="#54665e" strokeWidth="1.2" />
         {Array.from({ length: 20 }, (_, i) => {
           const a = (i * 18 * Math.PI) / 180;
           return (
@@ -606,7 +606,7 @@ function HeroApparatus() {
             />
           );
         })}
-        <circle r="9.4" fill="#26374a" stroke="#2c3e52" />
+        <circle r="9.4" fill="#2f4139" stroke="#364840" />
         <rect
           x="-1.6"
           y="-8.4"
@@ -619,7 +619,7 @@ function HeroApparatus() {
       </g>
       {[
         [58, 250, "#a8313c", "+"],
-        [86, 250, "#1d2530", "−"],
+        [86, 250, "#1d3027", "−"],
       ].map(([px, py, cap, sign], i) => (
         <g key={i}>
           <circle

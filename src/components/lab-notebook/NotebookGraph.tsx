@@ -166,7 +166,7 @@ export function NotebookGraph({
           },
         ]
       : [],
-    markers: points.map((p) => ({ ...p, color: "#25d0ee" })),
+    markers: points.map((p) => ({ ...p, color: "#7af0dc" })),
   };
 
   return (

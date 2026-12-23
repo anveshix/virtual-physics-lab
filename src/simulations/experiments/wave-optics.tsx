@@ -212,7 +212,7 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <RoomBackdrop />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eef4f1">
         Young’s double slit · d = {m.sepMm.toFixed(2)} mm · λ = {m.lambdaNm} nm · D = {m.distance.toFixed(2)} m
       </text>
 
@@ -222,15 +222,15 @@ function Stage({ params, set, control }: StageApi) {
       ))}
 
       {/* Double slit: the two apertures are drawn to the model's separation. */}
-      <rect x={slitX - 5} y={110} width={10} height={140 - gapPx / 2 - 3} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
-      <rect x={slitX - 5} y={axisY - gapPx / 2 + 3} width={10} height={gapPx - 6} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
-      <rect x={slitX - 5} y={axisY + gapPx / 2 + 3} width={10} height={140} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
-      <text x={slitX} y={102} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <rect x={slitX - 5} y={110} width={10} height={140 - gapPx / 2 - 3} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY - gapPx / 2 + 3} width={10} height={gapPx - 6} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
+      <rect x={slitX - 5} y={axisY + gapPx / 2 + 3} width={10} height={140} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
+      <text x={slitX} y={102} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
         d = {m.sepMm.toFixed(2)} mm · a = {m.widthUm.toFixed(0)} µm
       </text>
 
       {/* The fringe pattern on the screen. */}
-      <rect x={screenX} y={axisY - 20 * mmToPx} width={28} height={40 * mmToPx} fill="#0b1119" stroke="#3a5069" strokeWidth={1.2} />
+      <rect x={screenX} y={axisY - 20 * mmToPx} width={28} height={40 * mmToPx} fill="var(--board)" stroke="#465d52" strokeWidth={1.2} />
       <g ref={patternRef}>
         {Array.from({ length: 180 }, (_, k) => (
           <rect
@@ -243,7 +243,7 @@ function Stage({ params, set, control }: StageApi) {
           />
         ))}
       </g>
-      <text x={screenX + 14} y={axisY + 20 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">screen</text>
+      <text x={screenX + 14} y={axisY + 20 * mmToPx + 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">screen</text>
 
       {/* Fringe-width caliper on the screen. */}
       {m.coherent && m.beta * 1000 * mmToPx > 6 ? (
@@ -263,7 +263,7 @@ function Stage({ params, set, control }: StageApi) {
         </text>
       </g>
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         β = λD/d = {(m.beta * 1000).toFixed(4)} mm → λ = βd/D = {(m.lambdaMeasured * 1e9).toFixed(1)} nm
       </text>
 

@@ -172,40 +172,40 @@ function Stage({ params, set, control }: StageApi) {
       {/* The photocell: an evacuated glass envelope with metal end caps and pins. */}
       <rect x={150} y={70} width={520} height={300} rx={40} fill="url(#lab-glass)" opacity={0.28} stroke="#bfe6f7" strokeOpacity={0.7} strokeWidth={2} />
       <rect x={162} y={80} width={496} height={8} rx={4} fill="#fff" opacity={0.18} />
-      <text x={410} y={104} textAnchor="middle" style={{ fontSize: 13 }} fill="#8fa3b8">evacuated glass tube</text>
+      <text x={410} y={104} textAnchor="middle" style={{ fontSize: 13 }} fill="#cbdad2">evacuated glass tube</text>
       <rect x={176} y={360} width={24} height={16} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
       <rect x={618} y={360} width={24} height={16} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
-      <rect x={180} y={150} width={16} height={140} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={180} y={150} width={16} height={140} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
       {r.emits ? <rect x={194} y={150} width={5} height={140} rx={2} fill={beam} opacity={0.5} style={{ filter: `drop-shadow(0 0 8px ${beam})` }} /> : null}
-      <text x={188} y={312} textAnchor="middle" style={{ fontSize: 13 }} fill="#6ee7ff" fontWeight={600}>emitter</text>
-      <text x={188} y={329} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">{phi.toFixed(2)} eV</text>
-      <rect x={620} y={140} width={14} height={160} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
-      <text x={627} y={318} textAnchor="middle" style={{ fontSize: 13 }} fill="#6ee7ff" fontWeight={600}>collector</text>
+      <text x={188} y={312} textAnchor="middle" style={{ fontSize: 13 }} fill="#b5f2ff" fontWeight={600}>emitter</text>
+      <text x={188} y={329} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0">{phi.toFixed(2)} eV</text>
+      <rect x={620} y={140} width={14} height={160} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
+      <text x={627} y={318} textAnchor="middle" style={{ fontSize: 13 }} fill="#b5f2ff" fontWeight={600}>collector</text>
       {r.emits ? (
         <rect x={196} y={190} width={424} height={60} fill={beam} opacity={0.07 + Math.min(intensity / 10, 1) * 0.1} />
       ) : null}
       {/* Lamp house outside the tube, throwing a cone of light through the glass onto the emitter. */}
       <polygon points="64,196 64,224 196,156 196,284" fill="url(#pe-cone)" opacity={0.35 + Math.min(intensity / 10, 1) * 0.65} />
-      <rect x={6} y={170} width={60} height={80} rx={8} fill="url(#lab-ebonite)" stroke="#07090d" />
-      <rect x={6} y={170} width={14} height={80} rx={5} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={6} y={170} width={60} height={80} rx={8} fill="url(#lab-ebonite)" stroke="#070d0a" />
+      <rect x={6} y={170} width={14} height={80} rx={5} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <circle cx={66} cy={210} r={26} fill="url(#pe-lamp-glow)" opacity={0.6 + Math.min(intensity / 10, 1) * 0.4} />
       <circle cx={66} cy={210} r={9} fill="#fff" />
-      <text x={40} y={274} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">λ = {lambdaNm} nm</text>
-      <text x={40} y={291} textAnchor="middle" style={{ fontSize: 13 }} fill="#a9bbcf">E = {r.photonEnergyEv.toFixed(2)} eV</text>
+      <text x={40} y={274} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0">λ = {lambdaNm} nm</text>
+      <text x={40} y={291} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0">E = {r.photonEnergyEv.toFixed(2)} eV</text>
       <g ref={electronsRef}>
         {Array.from({ length: 14 }, (_, i) => (
           <circle key={i} cx={230} cy={180 + (i % 7) * 14} r={5} fill="#7dc0ff" stroke="#e6f2ff" strokeWidth={0.8} opacity={0} />
         ))}
       </g>
-      <path d="M188 150 V120 H627 V140" className="lead" stroke="#8497ad" />
-      <path d="M188 290 V336 H400" className="lead" stroke="#8497ad" />
-      <path d="M627 300 V336 H470" className="lead" stroke="#8497ad" />
+      <path d="M188 150 V120 H627 V140" className="lead" stroke="#bcd0c3" />
+      <path d="M188 290 V336 H400" className="lead" stroke="#bcd0c3" />
+      <path d="M627 300 V336 H470" className="lead" stroke="#bcd0c3" />
       <BatteryCellInline x={435} y={336} v={v} />
       <MeterFace x={435} y={412} scale={0.62} deflection={deflection} symbol="A" value={`${formatQuantity(r.netCurrent, 'A', 3)}`} />
-      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 17 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 17 }} fill="#eef4f1" fontWeight={600}>
         {r.emits ? `Photoemission · K max = ${r.maxKineticEnergyEv.toFixed(2)} eV` : 'No photoemission — photon energy below the work function'}
       </text>
-      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={410} y={63} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0" fontFamily="ui-monospace, monospace">
         V = {v.toFixed(2)} V · V₀ = {r.stoppingPotential.toFixed(2)} V · λ₀ = {r.thresholdWavelengthNm.toFixed(0)} nm
       </text>
       <Knob
@@ -242,10 +242,10 @@ function Stage({ params, set, control }: StageApi) {
 function BatteryCellInline({ x, y, v }: { x: number; y: number; v: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
-      <line x1={-16} y1={0} x2={-4} y2={0} className="lead" stroke="#8497ad" />
-      <line x1={4} y1={0} x2={16} y2={0} className="lead" stroke="#8497ad" />
-      <line x1={-4} y1={-10} x2={-4} y2={10} stroke="#cfdcea" strokeWidth={2.6} />
-      <line x1={4} y1={-6} x2={4} y2={6} stroke="#cfdcea" strokeWidth={2.6} />
+      <line x1={-16} y1={0} x2={-4} y2={0} className="lead" stroke="#bcd0c3" />
+      <line x1={4} y1={0} x2={16} y2={0} className="lead" stroke="#bcd0c3" />
+      <line x1={-4} y1={-10} x2={-4} y2={10} stroke="#d6e3dd" strokeWidth={2.6} />
+      <line x1={4} y1={-6} x2={4} y2={6} stroke="#d6e3dd" strokeWidth={2.6} />
       <text y={-16} textAnchor="middle" style={{ fontSize: 12.5 }} className="measure-text">
         {v.toFixed(2)} V
       </text>

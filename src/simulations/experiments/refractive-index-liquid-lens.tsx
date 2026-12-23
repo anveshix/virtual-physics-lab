@@ -184,13 +184,13 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <RoomBackdrop />
-      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={36} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         Convex lens on a plane mirror {m.withLiquid ? `· ${m.liquid.label} film` : '· dry'}
       </text>
 
       {/* Plane mirror on the bench. */}
-      <rect x={280} y={mirrorY} width={260} height={14} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1.2} />
-      <text x={556} y={mirrorY + 12} style={{ fontSize: 12.5 }} fill="#8497ad">plane mirror</text>
+      <rect x={280} y={mirrorY} width={260} height={14} fill="url(#lab-metal)" stroke="#34433c" strokeWidth={1.2} />
+      <text x={556} y={mirrorY + 12} style={{ fontSize: 12.5 }} fill="#dcebe0">plane mirror</text>
 
       {/* Liquid film between the mirror and the lens. */}
       {m.withLiquid ? (
@@ -210,7 +210,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* Object needle and its image, drawn from the model's parallax state. */}
       <line x1={410} y1={needleY} x2={410} y2={needleY + 30} stroke="#45d68b" strokeWidth={2.6} />
       <path d={`M 405 ${needleY + 8} L 410 ${needleY} L 415 ${needleY + 8} Z`} fill="#45d68b" />
-      <text x={424} y={needleY + 6} style={{ fontSize: 12.5 }} fill="#45d68b">needle</text>
+      <text x={424} y={needleY + 6} style={{ fontSize: 12.5 }} fill="#8ef0bb">needle</text>
 
       <g opacity={coincident ? 1 : 0.55}>
         <line
@@ -222,7 +222,7 @@ function Stage({ params, set, control }: StageApi) {
           strokeWidth={2.2}
           strokeDasharray="5 3"
         />
-        <text x={coincident ? 396 : 452} y={lensY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} style={{ fontSize: 12.5 }} fill={coincident ? '#ffc65c' : '#ff6b7d'}>
+        <text x={coincident ? 396 : 452} y={lensY - m.target * scale + 6} textAnchor={coincident ? 'end' : 'start'} style={{ fontSize: 12.5 }} fill={coincident ? '#ffc65c' : '#ffb3bc'}>
           image
         </text>
       </g>
@@ -238,12 +238,12 @@ function Stage({ params, set, control }: StageApi) {
         : null}
 
       <line x1={640} y1={lensY} x2={640} y2={lensY - 45 * scale} className="dim-line" />
-      <line x1={632} y1={lensY} x2={648} y2={lensY} stroke="#5e7189" strokeWidth={1.2} />
-      <text x={632} y={lensY - m.needle * scale / 2} textAnchor="end" style={{ fontSize: 13 }} fill="#a9bbcf">
+      <line x1={632} y1={lensY} x2={648} y2={lensY} stroke="#9db5a6" strokeWidth={1.2} />
+      <text x={632} y={lensY - m.needle * scale / 2} textAnchor="end" style={{ fontSize: 13 }} fill="#dcebe0">
         h = {m.needle.toFixed(2)} cm
       </text>
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         f₁ = {m.f1.toFixed(2)} cm · F = {m.combination.toFixed(2)} cm · f₂ = {m.f2.toFixed(2)} cm · R = {m.roc.toFixed(1)} cm
       </text>
 

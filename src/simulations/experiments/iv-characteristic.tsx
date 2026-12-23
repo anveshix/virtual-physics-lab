@@ -368,7 +368,7 @@ function compute(params: ParamValues): ModelOutput {
       {
         key: 'iv',
         label: reading.isDiode ? 'device characteristic' : 'I = V/R',
-        color: reading.isDiode ? '#ff7a90' : '#25d0ee',
+        color: reading.isDiode ? '#ff7a90' : '#7af0dc',
         points: characteristic(params)
       },
       ...(reading.isDiode

@@ -159,7 +159,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 480" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={800} height={480} fill="#0a1019" />
+      <rect x={0} y={0} width={800} height={480} fill="var(--board)" />
       {/* Two charged plates set up the external field, + above and − below, so E points down. */}
       <g>
         <rect x={150} y={418} width={500} height={7} rx={2} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
@@ -173,10 +173,10 @@ function Stage({ params, set, control }: StageApi) {
           </g>
         ))}
       </g>
-      <text x={400} y={16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" letterSpacing={1}>
+      <text x={400} y={16} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0" letterSpacing={1}>
         CROSS-SECTION THROUGH THE CENTRE OF THE CAGE
       </text>
-      <circle cx={400} cy={240} r={r - 14} fill="#0b121c" opacity={0.45} />
+      <circle cx={400} cy={240} r={r - 14} fill="#0b1c14" opacity={0.45} />
       {/* External field, uniform and downward. Outside the shell the lines end on the
           induced negative charge at the top and restart from the positive charge at the bottom. */}
       {Array.from({ length: 9 }, (_, i) => {
@@ -202,7 +202,7 @@ function Stage({ params, set, control }: StageApi) {
         const t = (deg * Math.PI) / 180;
         return (
           <g key={deg} fontSize={30} fontWeight={700} textAnchor="middle">
-            <text x={400 + (r + 20) * Math.sin(t)} y={240 - (r + 20) * Math.cos(t) + 5} fill="#ff6b7d">−</text>
+            <text x={400 + (r + 20) * Math.sin(t)} y={240 - (r + 20) * Math.cos(t) + 5} fill="#ffb3bc">−</text>
             <text x={400 + (r + 20) * Math.sin(t)} y={240 + (r + 20) * Math.cos(t) + 5} fill="#7dd3fc">+</text>
           </g>
         );
@@ -211,22 +211,22 @@ function Stage({ params, set, control }: StageApi) {
       <g>
         {Array.from({ length: cells }, (_, i) => {
           const a0 = ((i + 0.5) / cells) * Math.PI * 2;
-          return <circle key={i} cx={400 + r * Math.cos(a0)} cy={240 + r * Math.sin(a0)} r={Math.min(Math.max(2.5 + thickness * 2.2, 3), pitch / 2 - 0.5)} fill="url(#lab-metal)" stroke="#2a3446" strokeWidth={0.6} />;
+          return <circle key={i} cx={400 + r * Math.cos(a0)} cy={240 + r * Math.sin(a0)} r={Math.min(Math.max(2.5 + thickness * 2.2, 3), pitch / 2 - 0.5)} fill="url(#lab-metal)" stroke="#313f38" strokeWidth={0.6} />;
         })}
       </g>
-      <text x={400} y={228} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={228} textAnchor="middle" style={{ fontSize: 13 }} fill="#eef4f1" fontWeight={600}>
         E inside
       </text>
-      <text x={400} y={250} textAnchor="middle" style={{ fontSize: 14 }} fill="#25d0ee" fontFamily="ui-monospace, monospace">
+      <text x={400} y={250} textAnchor="middle" style={{ fontSize: 14 }} fill="#7af0dc" fontFamily="ui-monospace, monospace">
         {formatQuantity(eIn, 'V/m', 3)}
       </text>
-      <text x={400} y={270} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
+      <text x={400} y={270} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0" fontFamily="ui-monospace, monospace">
         {formatQuantity(freq, 'Hz', 3)}
       </text>
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 12 }} fill="#8497ad">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 12 }} fill="#dcebe0">
         External field E₀ = {eExt.toFixed(0)} kV/m
       </text>
-      <text x={400} y={460} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">
+      <text x={400} y={460} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca">
         Mesh pitch {(hole * 1.0).toFixed(1)} mm · shell {thickness.toFixed(2)} mm
       </text>
       {/* The signal generator that drives the external field. */}

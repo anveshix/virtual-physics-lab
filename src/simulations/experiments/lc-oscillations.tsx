@@ -169,7 +169,7 @@ function compute(params: ParamValues): ModelOutput {
       series: [
         { key: 'ue', label: 'Electric U_E', color: '#7fe0ff', points: pts((x) => x.ue) },
         { key: 'ub', label: 'Magnetic U_B', color: '#ff9ba8', points: pts((x) => x.ub) },
-        { key: 'u', label: 'Total', color: '#8497ad', points: pts((x) => x.ue + x.ub), dashed: true }
+        { key: 'u', label: 'Total', color: '#bcd0c3', points: pts((x) => x.ue + x.ub), dashed: true }
       ],
       markers: inside ? [{ x: d.t * 1e3, y: d.ue * 1e3, label: 'U_E', color: '#7fe0ff' }, { x: d.t * 1e3, y: d.ub * 1e3, label: 'U_B', color: '#ff9ba8' }] : [],
       live: inside ? { x: d.t * 1e3, y: d.ue * 1e3 } : undefined
@@ -209,11 +209,11 @@ function Stage({ params, set, control }: StageApi) {
         <path d={`M 550 ${TOP} V ${BOT} H 412`} />
       </g>
       <SolenoidSvg x={360} y={TOP} length={80} radius={15} turns={9} live />
-      <text x={400} y={TOP - 28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">L = {(d.l * 1e3).toFixed(0)} mH</text>
+      <text x={400} y={TOP - 28} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">L = {(d.l * 1e3).toFixed(0)} mH</text>
       {/* capacitor: plate shade shows the sign and size of the charge */}
-      <rect x={388} y={BOT - 22} width={5} height={44} rx={1.5} fill={plateL} stroke="#9fb0c2" />
-      <rect x={407} y={BOT - 22} width={5} height={44} rx={1.5} fill={plateR} stroke="#9fb0c2" />
-      <text x={320} y={BOT - 8} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">C = {(d.c * 1e6).toFixed(1)} μF</text>
+      <rect x={388} y={BOT - 22} width={5} height={44} rx={1.5} fill={plateL} stroke="#a8b9b1" />
+      <rect x={407} y={BOT - 22} width={5} height={44} rx={1.5} fill={plateR} stroke="#a8b9b1" />
+      <text x={320} y={BOT - 8} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">C = {(d.c * 1e6).toFixed(1)} μF</text>
       <text x={376} y={BOT - 26} textAnchor="end" style={{ fontSize: 12.5 }} fill="#ff9d94">{qn >= 0 ? '+' : '−'}</text>
       <text x={424} y={BOT - 26} style={{ fontSize: 12.5 }} fill="#7fc7ff">{qn >= 0 ? '−' : '+'}</text>
       {/* current arrow */}
@@ -221,29 +221,29 @@ function Stage({ params, set, control }: StageApi) {
         <line x1={550} y1={185 + 22 * inorm} x2={550} y2={185 - 22 * inorm} stroke="#ffd257" strokeWidth={3} markerEnd="url(#ray-head-warm)" />
       )}
       <text x={566} y={190} style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">i = {(d.i * 1e3).toFixed(1)} mA</text>
-      <text x={236} y={178} textAnchor="end" style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">q = {(d.q * 1e6).toFixed(1)} μC</text>
-      <text x={236} y={196} textAnchor="end" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">t = {(d.t * 1e3).toFixed(1)} ms</text>
+      <text x={236} y={178} textAnchor="end" style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">q = {(d.q * 1e6).toFixed(1)} μC</text>
+      <text x={236} y={196} textAnchor="end" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">t = {(d.t * 1e3).toFixed(1)} ms</text>
 
       {/* energy bars */}
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Energy exchange (full bar = initial energy)</text>
-      <text x={60} y={304} style={{ fontSize: 12 }} fill="#c9d7e6">Electric U_E</text>
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Energy exchange (full bar = initial energy)</text>
+      <text x={60} y={304} style={{ fontSize: 12 }} fill="#d0dfd8">Electric U_E</text>
       <rect x={160} y={292} width={wUe} height={16} rx={3} fill="#7fe0ff" />
-      <text x={160 + wUe + 8} y={304} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{(d.ue * 1e3).toFixed(2)} mJ</text>
-      <text x={60} y={330} style={{ fontSize: 12 }} fill="#c9d7e6">Magnetic U_B</text>
+      <text x={160 + wUe + 8} y={304} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{(d.ue * 1e3).toFixed(2)} mJ</text>
+      <text x={60} y={330} style={{ fontSize: 12 }} fill="#d0dfd8">Magnetic U_B</text>
       <rect x={160} y={318} width={wUb} height={16} rx={3} fill="#ff9ba8" />
-      <text x={160 + wUb + 8} y={330} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{(d.ub * 1e3).toFixed(2)} mJ</text>
-      <text x={60} y={356} style={{ fontSize: 12 }} fill="#c9d7e6">Total</text>
-      <rect x={160} y={344} width={Math.max(0, (d.ue + d.ub) * sc)} height={16} rx={3} fill="none" stroke="#8497ad" strokeDasharray="4 3" />
-      <text x={160 + Math.max(0, (d.ue + d.ub) * sc) + 8} y={356} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{((d.ue + d.ub) * 1e3).toFixed(2)} mJ</text>
+      <text x={160 + wUb + 8} y={330} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{(d.ub * 1e3).toFixed(2)} mJ</text>
+      <text x={60} y={356} style={{ fontSize: 12 }} fill="#d0dfd8">Total</text>
+      <rect x={160} y={344} width={Math.max(0, (d.ue + d.ub) * sc)} height={16} rx={3} fill="none" stroke="#bcd0c3" strokeDasharray="4 3" />
+      <text x={160 + Math.max(0, (d.ue + d.ub) * sc) + 8} y={356} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{((d.ue + d.ub) * 1e3).toFixed(2)} mJ</text>
 
-      <text x={560} y={296} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">ω₀ = {d.w0.toFixed(0)} rad/s</text>
-      <text x={560} y={318} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">T = {(d.period * 1e3).toFixed(2)} ms</text>
+      <text x={560} y={296} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">ω₀ = {d.w0.toFixed(0)} rad/s</text>
+      <text x={560} y={318} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">T = {(d.period * 1e3).toFixed(2)} ms</text>
       <text x={560} y={340} style={{ fontSize: 12.5 }} fill={d.r > 0.01 ? '#ffb4bd' : '#45d68b'} fontFamily="ui-monospace, monospace">{d.r > 0.01 ? `damping: e^(−t/${(1e3 / d.alpha).toFixed(0)} ms)` : 'undamped'}</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         f₀ = {d.f0.toFixed(1)} Hz · T = {(d.period * 1e3).toFixed(2)} ms
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         q = {(d.q * 1e6).toFixed(1)} μC · i = {(d.i * 1e3).toFixed(1)} mA
       </text>
 

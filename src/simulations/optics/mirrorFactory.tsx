@@ -244,7 +244,7 @@ export function makeMirrorStage(config: MirrorConfig) {
                     ...(config.concave ? [{ x: cX, label: 'C = 2F', color: '#9d8cff' }] : [{ x: xOf(g, 2 * img.focalLength * 100), label: '2F' }])
                   ]}
                 />
-                <line x1={g.originX} y1={g.axisY - 8} x2={g.originX} y2={g.axisY + 8} stroke="#cfdcea" strokeWidth={2} />
+                <line x1={g.originX} y1={g.axisY - 8} x2={g.originX} y2={g.axisY + 8} stroke="#d6e3dd" strokeWidth={2} />
               </>
             }
           >

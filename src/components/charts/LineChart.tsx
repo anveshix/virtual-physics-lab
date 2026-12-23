@@ -187,7 +187,7 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
                 y1={PAD.top}
                 x2={sx(g.value)}
                 y2={H - PAD.bottom}
-                stroke={g.color ?? "#8497ad"}
+                stroke={g.color ?? "#bcd0c3"}
                 strokeDasharray="5 4"
                 strokeWidth={1.2}
               />
@@ -196,7 +196,7 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
                   x={sx(g.value) + 4}
                   y={PAD.top + 12}
                   className="chart-guide-label"
-                  fill={g.color ?? "#8497ad"}
+                  fill={g.color ?? "#dcebe0"}
                 >
                   {g.label}
                 </text>
@@ -209,7 +209,7 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
                 y1={sy(g.value)}
                 x2={W - PAD.right}
                 y2={sy(g.value)}
-                stroke={g.color ?? "#8497ad"}
+                stroke={g.color ?? "#bcd0c3"}
                 strokeDasharray="5 4"
                 strokeWidth={1.2}
               />
@@ -219,7 +219,7 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
                   y={sy(g.value) - 5}
                   textAnchor="end"
                   className="chart-guide-label"
-                  fill={g.color ?? "#8497ad"}
+                  fill={g.color ?? "#dcebe0"}
                 >
                   {g.label}
                 </text>
@@ -280,7 +280,7 @@ export function LineChart({ spec }: { spec: GraphSpec }) {
               cy={sy(live.y)}
               r={5.5}
               fill="none"
-              stroke="#25d0ee"
+              stroke="#7af0dc"
               strokeWidth={2.4}
             />
           </g>

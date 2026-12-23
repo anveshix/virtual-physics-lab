@@ -252,7 +252,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'M (kA/m)',
       series: ferroNow
         ? [
-            { key: 'up', label: 'H rising', color: '#25d0ee', points: up },
+            { key: 'up', label: 'H rising', color: '#7af0dc', points: up },
             { key: 'down', label: 'H falling', color: '#ffc65c', points: down }
           ]
         : [{ key: 'line', label: 'M = χH', color: '#9d8cff', points: up }],
@@ -308,18 +308,18 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="1" stopColor="#010a07" />
         </radialGradient>
         <radialGradient id="mm-lensfill" cx="0.4" cy="0.35" r="0.8">
-          <stop offset="0" stopColor="#1b2a40" />
-          <stop offset="1" stopColor="#0b121d" />
+          <stop offset="0" stopColor="#1a412f" />
+          <stop offset="1" stopColor="#0b1d15" />
         </radialGradient>
       </defs>
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={396} width={W} height={H - 396} fill="url(#lab-bench)" />
-      <rect x={0} y={396} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={396} width={W} height={3} fill="#889f94" opacity={0.6} />
 
       {/* the specimen: a closed ring wound with a magnetising coil */}
       <ellipse cx={170} cy={354} rx={88} ry={12} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
-      <ellipse cx={170} cy={236} rx={92} ry={92} fill="none" stroke="#2a3340" strokeWidth={34} />
-      <circle cx={170} cy={236} r={92} fill="none" stroke={s.ferro ? '#8d99a8' : '#7a7f88'} strokeWidth={30} />
+      <ellipse cx={170} cy={236} rx={92} ry={92} fill="none" stroke="#2f3a35" strokeWidth={34} />
+      <circle cx={170} cy={236} r={92} fill="none" stroke={s.ferro ? '#94a19b' : '#7d8481'} strokeWidth={30} />
       <circle cx={170} cy={236} r={92} fill="none" stroke="#fff" strokeOpacity={0.18} strokeWidth={8} strokeDasharray="1 600" />
       {Array.from({ length: nTurns * 2 }, (_, i) => {
         const a = (i / (nTurns * 2)) * Math.PI * 2;
@@ -329,9 +329,9 @@ function Stage({ params, set, control }: StageApi) {
         const y2 = 236 + Math.sin(a + 0.12) * 110;
         return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="url(#lab-copper)" strokeWidth={4.2} strokeLinecap="round" />;
       })}
-      <text x={170} y={226} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">H = nI</text>
+      <text x={170} y={226} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">H = nI</text>
       <text x={170} y={246} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={700} fill="#ffd991" fontFamily="ui-monospace, monospace">{(s.H / 1e3).toFixed(s.hMax < 1e4 ? 2 : 1)} kA/m</text>
-      <text x={170} y={360} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">Rowland ring · {s.mat.name}</text>
+      <text x={170} y={360} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">Rowland ring · {s.mat.name}</text>
 
       {/* the magnified domains */}
       <circle cx={cx} cy={cy} r={lens + 5} fill="url(#lab-brass)" stroke="#6f5320" />
@@ -356,13 +356,13 @@ function Stage({ params, set, control }: StageApi) {
         })}
       </g>
       <circle cx={cx} cy={cy} r={lens} fill="url(#lab-glass)" opacity={0.18} />
-      <text x={cx} y={cy - lens - 16} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">atomic moments / domains, magnified</text>
+      <text x={cx} y={cy - lens - 16} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">atomic moments / domains, magnified</text>
       <text x={cx} y={cy + lens + 24} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={700} fill="#ffd991" fontFamily="ui-monospace, monospace">
         {s.ferro ? `M/Ms = ${(s.M / Math.max(s.ms, 1e-9)).toFixed(2)}` : 'M/Ms ≈ 0'} · μr = {fmt(s.mur)}
       </text>
 
       {/* the oscilloscope screen showing M against H */}
-      <rect x={scr.x - 12} y={scr.y - 12} width={scr.w + 24} height={scr.h + 40} rx={14} fill="url(#lab-ebonite)" stroke="#07090d" strokeWidth={1.4} />
+      <rect x={scr.x - 12} y={scr.y - 12} width={scr.w + 24} height={scr.h + 40} rx={14} fill="url(#lab-ebonite)" stroke="#070d0a" strokeWidth={1.4} />
       <rect x={scr.x} y={scr.y} width={scr.w} height={scr.h} rx={8} fill="url(#mm-crt)" stroke="#0f3b2a" />
       {[1, 2, 3].map((i) => (
         <g key={i}>
@@ -377,14 +377,14 @@ function Stage({ params, set, control }: StageApi) {
       <circle cx={sx(s.H)} cy={sy(s.M)} r={5.5} fill="#fff" style={{ filter: 'drop-shadow(0 0 6px #b8ffe0)' }} />
       <text x={scr.x + scr.w - 6} y={scr.y + scr.h / 2 - 6} textAnchor="end" style={{ fontSize: 11.5 }} fill="#5dffb0" fontFamily="ui-monospace, monospace">H</text>
       <text x={scr.x + scr.w / 2 + 6} y={scr.y + 14} style={{ fontSize: 11.5 }} fill="#5dffb0" fontFamily="ui-monospace, monospace">M</text>
-      <text x={scr.x + scr.w / 2} y={scr.y + scr.h + 20} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={scr.x + scr.w / 2} y={scr.y + scr.h + 20} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         {s.ferro ? `H ${rising ? 'rising' : 'falling'} · Mr = ${(s.mr / 1e3).toPrecision(3)} kA/m` : 'M = χH — a straight line'}
       </text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         {s.mat.name}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         χ = {fmt(s.chi)} · B = {formatQuantity(s.B, 'T', 3)} · T = {T.toFixed(0)} K{s.mat.ms !== undefined && T >= T_CURIE ? ' (above Curie point)' : ''}
       </text>
 

@@ -165,7 +165,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'η (%)',
       series: [
         { key: 'eta', label: 'with iron loss', color: '#ffb347', points: curve(d.pfe) },
-        { key: 'eta0', label: 'no iron loss', color: '#8497ad', points: curve(0), dashed: true }
+        { key: 'eta0', label: 'no iron loss', color: '#bcd0c3', points: curve(0), dashed: true }
       ],
       markers: [{ x: d.rl, y: d.eta * 100, label: `${(d.eta * 100).toFixed(1)} %`, color: '#45d68b' }],
       live: { x: d.rl, y: d.eta * 100 }
@@ -218,44 +218,44 @@ function Stage({ params, set, control }: StageApi) {
         <path d="M 656 134 H 700 V 204 H 512" />
       </g>
       {/* laminated soft-iron core */}
-      <path d="M 300 100 H 500 V 238 H 300 Z M 336 126 V 212 H 464 V 126 Z" fillRule="evenodd" fill="url(#lab-metal)" stroke="#3a4656" strokeWidth={1.5} />
+      <path d="M 300 100 H 500 V 238 H 300 Z M 336 126 V 212 H 464 V 126 Z" fillRule="evenodd" fill="url(#lab-metal)" stroke="#414f48" strokeWidth={1.5} />
       <path d="M 318 205 V 113 H 482 V 205" fill="none" stroke="#ffc65c" strokeWidth={2} strokeDasharray="6 5" markerEnd="url(#ray-head-warm)" />
       <text x={400} y={156} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffe9c4">flux Φ (ac)</text>
-      <text x={400} y={178} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8">iron core</text>
+      <text x={400} y={178} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca">iron core</text>
       <Winding cx={318} turns={turnsDrawn(d.np)} color="#ffa24c" />
       <Winding cx={482} turns={turnsDrawn(d.ns)} color="#ff7a3c" />
       {/* source */}
-      <circle cx={130} cy={170} r={22} fill="#101a28" stroke="#9fb0c2" strokeWidth={1.6} />
+      <circle cx={130} cy={170} r={22} fill="#0f291d" stroke="#a8b9b1" strokeWidth={1.6} />
       <path d="M 116 170 Q 123 156 130 170 T 144 170" fill="none" stroke="#ffc65c" strokeWidth={2.4} />
-      <text x={130} y={110} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={650} fill="#eaf1f8">V_p = {d.vp.toFixed(0)} V</text>
+      <text x={130} y={110} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={650} fill="#eef4f1">V_p = {d.vp.toFixed(0)} V</text>
       <text x={210} y={166} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">I_p = {d.ip.toFixed(2)} A</text>
-      <text x={246} y={126} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffb347">N_p = {d.np.toFixed(0)}</text>
+      <text x={246} y={126} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffcf8a">N_p = {d.np.toFixed(0)}</text>
       {/* load */}
       <Resistor x={620} y={134} value={d.rl} live />
-      <text x={620} y={106} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={650} fill="#eaf1f8">V_s = {d.vs.toFixed(1)} V</text>
+      <text x={620} y={106} textAnchor="middle" style={{ fontSize: 13 }} fontWeight={650} fill="#eef4f1">V_s = {d.vs.toFixed(1)} V</text>
       <text x={590} y={190} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">I_s = {d.is.toFixed(2)} A</text>
-      <text x={556} y={126} textAnchor="middle" style={{ fontSize: 12 }} fill="#ff9d6a">N_s = {d.ns.toFixed(0)}</text>
+      <text x={556} y={126} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffc3a0">N_s = {d.ns.toFixed(0)}</text>
 
       {/* power balance */}
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Power balance</text>
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Power balance</text>
       <rect x={130} y={288} width={d.pin * scale} height={16} rx={3} fill="#ffb347" />
-      <text x={60} y={301} style={{ fontSize: 12 }} fill="#c9d7e6">P in</text>
-      <text x={130 + d.pin * scale + 8} y={301} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{d.pin.toFixed(1)} W</text>
+      <text x={60} y={301} style={{ fontSize: 12 }} fill="#d0dfd8">P in</text>
+      <text x={130 + d.pin * scale + 8} y={301} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{d.pin.toFixed(1)} W</text>
       <rect x={130} y={314} width={d.ps * scale} height={16} rx={3} fill="#45d68b" />
-      <text x={60} y={327} style={{ fontSize: 12 }} fill="#c9d7e6">P out</text>
-      <text x={130 + d.ps * scale + 8} y={327} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{d.ps.toFixed(1)} W</text>
+      <text x={60} y={327} style={{ fontSize: 12 }} fill="#d0dfd8">P out</text>
+      <text x={130 + d.ps * scale + 8} y={327} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{d.ps.toFixed(1)} W</text>
       <rect x={130} y={340} width={Math.max(2, lossW * scale)} height={16} rx={3} fill="#ff6b6b" />
-      <text x={60} y={353} style={{ fontSize: 12 }} fill="#c9d7e6">Losses</text>
-      <text x={130 + Math.max(2, lossW * scale) + 8} y={353} style={{ fontSize: 12 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">{lossW.toFixed(2)} W</text>
+      <text x={60} y={353} style={{ fontSize: 12 }} fill="#d0dfd8">Losses</text>
+      <text x={130 + Math.max(2, lossW * scale) + 8} y={353} style={{ fontSize: 12 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">{lossW.toFixed(2)} W</text>
 
-      <text x={540} y={290} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">Copper loss I_s²r = {d.pcu.toFixed(2)} W</text>
-      <text x={540} y={312} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">Iron loss = {d.pfe.toFixed(2)} W</text>
-      <text x={540} y={340} style={{ fontSize: 14 }} fontWeight={700} fill="#45d68b" fontFamily="ui-monospace, monospace">η = {(d.eta * 100).toFixed(1)} %</text>
+      <text x={540} y={290} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">Copper loss I_s²r = {d.pcu.toFixed(2)} W</text>
+      <text x={540} y={312} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">Iron loss = {d.pfe.toFixed(2)} W</text>
+      <text x={540} y={340} style={{ fontSize: 14 }} fontWeight={700} fill="#8ef0bb" fontFamily="ui-monospace, monospace">η = {(d.eta * 100).toFixed(1)} %</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         V_s/V_p = {(d.vs / d.vp).toFixed(3)} · N_s/N_p = {d.ratio.toFixed(3)}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         {kind} transformer · I_p/I_s = {(d.ip / d.is).toFixed(3)}
       </text>
 

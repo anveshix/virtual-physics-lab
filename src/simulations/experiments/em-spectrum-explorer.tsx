@@ -185,10 +185,10 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 740 360" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={370} y={26} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={370} y={26} textAnchor="middle" style={{ fontSize: 16 }} fill="#eef4f1" fontWeight={600}>
         {band.name} — λ = {formatQuantity(lambdaM, 'm', 3)}
       </text>
-      <text x={370} y={46} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">
+      <text x={370} y={46} textAnchor="middle" style={{ fontSize: 13 }} fill="#c3d6ca">
         used for {band.use}
       </text>
 
@@ -200,7 +200,7 @@ function Stage({ params, set, control }: StageApi) {
           })}
         </linearGradient>
       </defs>
-      <rect x={0} y={0} width={740} height={360} fill="#0a1019" />
+      <rect x={0} y={0} width={740} height={360} fill="var(--board)" />
 
       {/* The spectrum bar: one segment per band on a log-wavelength axis; the visible slice is a true rainbow. */}
       {BANDS.map((b, i) => {
@@ -212,32 +212,32 @@ function Stage({ params, set, control }: StageApi) {
         const vis = b.name === 'Visible light';
         return (
           <g key={b.name}>
-            <rect x={x0} y={barY} width={Math.max(1, x1 - x0)} height={34} fill={vis ? 'url(#em-rainbow)' : b.color} opacity={active ? 1 : 0.4} stroke="#0a1019" strokeWidth={1.5} />
-            <text x={(x0 + x1) / 2} y={barY - 8} textAnchor="middle" style={{ fontSize: 11 }} fontWeight={active ? 700 : 500} fill={active ? '#eaf1f8' : '#8497ad'}>
+            <rect x={x0} y={barY} width={Math.max(1, x1 - x0)} height={34} fill={vis ? 'url(#em-rainbow)' : b.color} opacity={active ? 1 : 0.4} stroke="var(--board)" strokeWidth={1.5} />
+            <text x={(x0 + x1) / 2} y={barY - 8} textAnchor="middle" style={{ fontSize: 11 }} fontWeight={active ? 700 : 500} fill={active ? '#eef4f1' : '#dcebe0'}>
               {b.name === 'Visible light' ? 'Visible' : b.name === 'Ultraviolet' ? 'UV' : b.name === 'Infrared' ? 'IR' : b.name === 'Gamma ray' ? 'γ' : b.name === 'Radio wave' ? 'Radio' : b.name === 'Microwave' ? 'Micro' : b.name}
             </text>
           </g>
         );
       })}
-      <rect x={barX} y={barY} width={barW} height={34} fill="none" stroke="#3a5069" strokeWidth={1.2} />
+      <rect x={barX} y={barY} width={barW} height={34} fill="none" stroke="#465d52" strokeWidth={1.2} />
       {[[-12, '1 pm'], [-9, '1 nm'], [-6, '1 µm'], [-3, '1 mm'], [0, '1 m'], [3, '1 km']].map(([e, lbl]) => {
         const tx = barX + ((Number(e) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * barW;
         return (
           <g key={String(lbl)}>
-            <line x1={tx} y1={barY + 34} x2={tx} y2={barY + 42} stroke="#5e7189" />
-            <text x={tx} y={barY + 56} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8">{lbl}</text>
+            <line x1={tx} y1={barY + 34} x2={tx} y2={barY + 42} stroke="#9db5a6" />
+            <text x={tx} y={barY + 56} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca">{lbl}</text>
           </g>
         );
       })}
       <g style={{ filter: 'drop-shadow(0 0 6px #fff)' }}>
-        <polygon points={`${markerX - 7},${barY - 28} ${markerX + 7},${barY - 28} ${markerX},${barY - 14}`} fill="#eaf1f8" />
+        <polygon points={`${markerX - 7},${barY - 28} ${markerX + 7},${barY - 28} ${markerX},${barY - 14}`} fill="#eef4f1" />
         <line x1={markerX} y1={barY - 14} x2={markerX} y2={barY + 34} stroke="#fff" strokeWidth={2} />
       </g>
 
       {/* Electromagnetic wave: E and B oscillate in perpendicular planes, both perpendicular to the direction of travel. */}
-      <rect x={150} y={196} width={550} height={146} rx={12} fill="#0d1621" stroke="#26374a" />
-      <line x1={WX - 20} y1={WY} x2={WX + WW + 14} y2={WY} stroke="#5e7189" strokeWidth={1.4} markerEnd="url(#lab-arrow)" />
-      <text x={WX + WW + 8} y={WY + 22} textAnchor="end" style={{ fontSize: 14 }} fill="#cfdcea" fontWeight={700}>c →</text>
+      <rect x={150} y={196} width={550} height={146} rx={12} fill="#0c2218" stroke="#2f4139" />
+      <line x1={WX - 20} y1={WY} x2={WX + WW + 14} y2={WY} stroke="#9db5a6" strokeWidth={1.4} markerEnd="url(#lab-arrow)" />
+      <text x={WX + WW + 8} y={WY + 22} textAnchor="end" style={{ fontSize: 14 }} fill="#d6e3dd" fontWeight={700}>c →</text>
       {Array.from({ length: STEMS }, (_, k) => (
         <g key={k}>
           <line ref={(el) => { bStems.current[k] = el; }} stroke="#9d8cff" strokeWidth={1.4} opacity={0.55} />
@@ -248,7 +248,7 @@ function Stage({ params, set, control }: StageApi) {
       <path ref={eRef} d="" fill="none" stroke={visibleColor} strokeWidth={2.8} strokeLinecap="round" style={{ filter: `drop-shadow(0 0 5px ${visibleColor})` }} />
       <text x={164} y={218} style={{ fontSize: 14 }} fill={visibleColor} fontWeight={700}>E  (electric field)</text>
       <text x={164} y={236} style={{ fontSize: 14 }} fill="#b6a8ff" fontWeight={700}>B  (magnetic field)</text>
-      <text x={425} y={334} textAnchor="middle" style={{ fontSize: 12 }} fill="#8497ad">
+      <text x={425} y={334} textAnchor="middle" style={{ fontSize: 12 }} fill="#dcebe0">
         E ⟂ B ⟂ direction of travel · illustrative, not to scale
       </text>
 

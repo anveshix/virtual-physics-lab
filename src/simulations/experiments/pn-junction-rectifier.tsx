@@ -192,46 +192,46 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 640 340" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={320} y={24} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={320} y={24} textAnchor="middle" style={{ fontSize: 13 }} fill="#eef4f1" fontWeight={600}>
         {half ? 'Half-wave rectifier' : 'Full-wave (centre-tap) rectifier'} — V_dc = {m.vdc.toFixed(2)} V
       </text>
 
       {/* Scopes: the input across the secondary and the output across R. */}
-      <rect x={20} y={38} width={290} height={94} fill="#0d1621" stroke="#26374a" rx={6} />
-      <line x1={30} y1={85} x2={300} y2={85} stroke="#293a4e" strokeWidth={1} />
+      <rect x={20} y={38} width={290} height={94} fill="#0c2218" stroke="#2f4139" rx={6} />
+      <line x1={30} y1={85} x2={300} y2={85} stroke="#32453c" strokeWidth={1} />
       <path d={inputPath} fill="none" stroke="#ffc65c" strokeWidth={2} />
-      <text x={28} y={52} style={{ fontSize: 12.5 }} fill="#5e7189">input V_in · peak {v0.toFixed(1)} V</text>
-      <rect x={330} y={38} width={290} height={94} fill="#0d1621" stroke="#26374a" rx={6} />
-      <line x1={340} y1={120} x2={610} y2={120} stroke="#293a4e" strokeWidth={1} />
+      <text x={28} y={52} style={{ fontSize: 12.5 }} fill="#cfe0d5">input V_in · peak {v0.toFixed(1)} V</text>
+      <rect x={330} y={38} width={290} height={94} fill="#0c2218" stroke="#2f4139" rx={6} />
+      <line x1={340} y1={120} x2={610} y2={120} stroke="#32453c" strokeWidth={1} />
       <path d={outputPath} fill="none" stroke="#5aa9ff" strokeWidth={2} />
-      <text x={338} y={52} style={{ fontSize: 12.5 }} fill="#5e7189">output V_out across R</text>
+      <text x={338} y={52} style={{ fontSize: 12.5 }} fill="#cfe0d5">output V_out across R</text>
       {[30, 340].map((x0) => (
-        <line key={x0} x1={scopeX(x0, deg)} y1={58} x2={scopeX(x0, deg)} y2={128} stroke="#eaf1f8" strokeDasharray="2 3" opacity={0.6} />
+        <line key={x0} x1={scopeX(x0, deg)} y1={58} x2={scopeX(x0, deg)} y2={128} stroke="#eef4f1" strokeDasharray="2 3" opacity={0.6} />
       ))}
 
       {/* Circuit: secondary → diode(s) → load → back to the secondary. */}
       <path d={coil} fill="none" stroke="#c9a46a" strokeWidth={2} />
-      <text x={78} y={(T + B) / 2 + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">
+      <text x={78} y={(T + B) / 2 + 4} textAnchor="end" style={{ fontSize: 12.5 }} fill="#dcebe0">
         {half ? 'secondary' : ''}
       </text>
       <g transform={`translate(190 ${T})`}>
         <DiodeSvg forward live={d1On} />
       </g>
-      <text x={190} y={T - 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">D₁</text>
+      <text x={190} y={T - 18} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">D₁</text>
       {half ? null : (
         <>
           <g transform={`translate(190 ${B})`}>
             <DiodeSvg forward live={d2On} />
           </g>
-          <text x={190} y={B + 26} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">D₂</text>
-          <text x={56} y={203} textAnchor="end" style={{ fontSize: 12.5 }} fill="#8497ad">tap</text>
+          <text x={190} y={B + 26} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">D₂</text>
+          <text x={56} y={203} textAnchor="end" style={{ fontSize: 12.5 }} fill="#dcebe0">tap</text>
         </>
       )}
       <Resistor x={436} y={T} value={1000} label="load R" live={on} />
       {leads.map((l, k) => (
         <Lead key={k} d={l.d} live={l.flow !== 0} flow={l.flow} potential={P(l.v)} width={2.2} />
       ))}
-      <text x={436} y={T + 46} textAnchor="middle" style={{ fontSize: 12.5 }} fill={on ? '#5aa9ff' : '#5e7189'}>
+      <text x={436} y={T + 46} textAnchor="middle" style={{ fontSize: 12.5 }} fill={on ? '#a5d0ff' : '#cfe0d5'}>
         V_out = {out.toFixed(2)} V {on ? '' : '· diode blocks'}
       </text>
 
@@ -254,7 +254,7 @@ function Stage({ params, set, control }: StageApi) {
         label="Input peak amplitude"
       />
     
-      <text x={90} y={280} style={{ fontSize: 10 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={90} y={280} style={{ fontSize: 10 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

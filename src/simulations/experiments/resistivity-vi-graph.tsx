@@ -34,7 +34,7 @@ const definition: ExperimentDefinition = {
   difficulty: meta.difficulty,
   practicalNo: meta.practicalNo,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     {
       kind: 'segmented',
@@ -196,7 +196,7 @@ function Stage({ params, set, control }: StageApi) {
         <>
           <ResistanceBox x={400} y={350} value={`${m.resistance.toFixed(2)} Ω`} live={m.current > 0} />
           <VoltmeterBranch x={400} y={300} voltage={m.voltage} span={150} potentials={[top / m.emf, (top - m.voltage) / m.emf]} />
-          <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">
+          <text x={400} y={392} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">
             Wire under test: {m.wire.label} · L = {(m.lengthM * 100).toFixed(0)} cm · d = {(m.diaM * 1000).toFixed(2)} mm
           </text>
 

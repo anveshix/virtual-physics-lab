@@ -149,7 +149,7 @@ bench dock. This is what makes the lab feel like a real bench.
 | Add a motion | `src/lab/motion/tokens.ts` (a token must state its meaning) |
 | Change shell/panels/tabs | `src/components/shell/SimulatorShell.tsx` |
 | Change on-apparatus handles | `src/components/controls/StageKit.tsx` |
-| Change look/theme | `src/styles/lab.css` (tokens) + `lab-scene.css` (scene) |
+| Change look/theme | `src/styles/glass.css` (tokens: page in `:root`, green board in the block after it; use `var(--board)` for a stage backdrop) + `lab-scene.css` (scene) |
 | Translate a string | `src/i18n/strings.ts` or `experiments-hi.ts` |
 | Change routes | `src/app/routes/AppRoutes.tsx` |
 | Change the syllabus map | the `unit`/`chapter` in the meta + `src/data/units.ts` |

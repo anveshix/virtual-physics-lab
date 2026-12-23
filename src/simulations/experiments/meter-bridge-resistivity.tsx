@@ -15,7 +15,7 @@ export { meta };
 const definition: ExperimentDefinition = {
   id: meta.id, slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, aim: meta.aim,
   unit: meta.unit, chapter: meta.chapter, kind: meta.kind, difficulty: meta.difficulty,
-  thumbLabel: meta.shortTitle, accent: '#25d0ee', practicalNo: meta.practicalNo,
+  thumbLabel: meta.shortTitle, accent: '#7af0dc', practicalNo: meta.practicalNo,
   controls: [
     { kind: 'slider', key: 'length', label: 'Length of the test wire', symbol: 'L', unit: 'cm', min: 20, max: 200, step: 1, initial: 100 },
     { kind: 'slider', key: 'dia', label: 'Diameter of the wire', symbol: 'd', unit: 'mm', min: 0.05, max: 1.5, step: 0.01, initial: 0.5, precision: 2 },
@@ -97,7 +97,7 @@ function compute(params: ParamValues): ModelOutput {
     graph: {
       title: 'Unknown resistance against the balance length',
       xLabel: 'l (cm)', yLabel: 'R (Ω)',
-      series: [{ key: 'r', label: 'R', color: '#25d0ee', points }]
+      series: [{ key: 'r', label: 'R', color: '#7af0dc', points }]
     },
     live: { x: balance, y: measuredR },
     description: `A balance length of ${balance.toFixed(1)} cm against a known ${known.toFixed(1)} ohm gives R = ${measuredR.toFixed(3)} ohm. For a wire ${(length * 100).toFixed(0)} cm long and ${(dia * 1000).toFixed(2)} mm in diameter this corresponds to a resistivity of ${spokenQuantity(rhoMeasured, 'ohm metre', 3)}.`,
@@ -119,10 +119,10 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 900 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={900} height={460} fill="#0a1019" />
+      <rect x={0} y={0} width={900} height={460} fill="var(--board)" />
       <rect x={0} y={318} width={900} height={142} fill="url(#lab-bench)" />
-      <rect x={0} y={318} width={900} height={3} fill="#7d93aa" opacity={0.6} />
-      <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eaf1f8" fontWeight={600}>
+      <rect x={0} y={318} width={900} height={3} fill="#889f94" opacity={0.6} />
+      <text x={450} y={34} textAnchor="middle" style={{ fontSize: 14 }} fill="#eef4f1" fontWeight={600}>
         Metre bridge · resistance and resistivity of a wire
       </text>
       <MetreBridgeWire x={130} y={250} length={640} jockeyCm={balance} live showScale />
@@ -142,11 +142,11 @@ function Stage({ params, set, control }: StageApi) {
       />
       <g transform="translate(150 360)">
         <Resistor x={0} y={0} value={`${measuredR.toFixed(2)} Ω`} label="R" live />
-        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">test wire</text>
+        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">test wire</text>
       </g>
       <g transform="translate(760 360)">
         <Resistor x={0} y={0} value={`${known.toFixed(1)} Ω`} label="S" live />
-        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8497ad">known</text>
+        <text y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#dcebe0">known</text>
       </g>
       {/* The resistance box dial sets the known arm. */}
       <Knob
@@ -161,7 +161,7 @@ function Stage({ params, set, control }: StageApi) {
       <BatteryCell x={320} y={360} emf={emf} live label="E" />
       <Switch x={440} y={360} closed live label="K" />
       <MeterFace x={560} y={360} scale={0.55} deflection={0} symbol="G" zeroCentre value="null" />
-      <text x={450} y={432} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={450} y={432} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         R/S = l/(100−l) → {measuredR.toFixed(3)}/{known.toFixed(1)} = {(balance / (100 - balance)).toFixed(4)} · wire {(length * 100).toFixed(0)} cm × {(dia * 1000).toFixed(2)} mm
       </text>
     </svg>

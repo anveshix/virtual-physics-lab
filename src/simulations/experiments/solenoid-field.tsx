@@ -22,10 +22,10 @@ export { meta };
  */
 const CORES = [
   { value: 'air', label: 'Air (no core)', mu: 1, bSat: Number.POSITIVE_INFINITY, color: 'transparent', edge: 'transparent' },
-  { value: 'aluminium', label: 'Aluminium', mu: 1.00002, bSat: Number.POSITIVE_INFINITY, color: '#c6d0dc', edge: '#7d8b9d' },
-  { value: 'ferrite', label: 'Ferrite', mu: 2000, bSat: 0.4, color: '#2f3540', edge: '#12161d' },
-  { value: 'steel', label: 'Silicon steel', mu: 4000, bSat: 1.6, color: '#66748a', edge: '#2f3948' },
-  { value: 'iron', label: 'Annealed iron', mu: 5000, bSat: 1.8, color: '#98a5b8', edge: '#4a5666' },
+  { value: 'aluminium', label: 'Aluminium', mu: 1.00002, bSat: Number.POSITIVE_INFINITY, color: '#cbd6d1', edge: '#85958e' },
+  { value: 'ferrite', label: 'Ferrite', mu: 2000, bSat: 0.4, color: '#333c38', edge: '#121d18' },
+  { value: 'steel', label: 'Silicon steel', mu: 4000, bSat: 1.6, color: '#6f8179', edge: '#35423c' },
+  { value: 'iron', label: 'Annealed iron', mu: 5000, bSat: 1.8, color: '#a0b0a9', edge: '#515f58' },
   { value: 'permalloy', label: 'Permalloy', mu: 80000, bSat: 1.0, color: '#b3a892', edge: '#635a48' }
 ];
 const coreOf = (key: string) => CORES.find((c) => c.value === key) ?? (CORES[0] as (typeof CORES)[number]);
@@ -217,8 +217,8 @@ function compute(params: ParamValues): ModelOutput {
       live: { x: m.probeCm, y: m.exact * 1000 },
       guides: [
         { axis: 'y', value: m.ideal * 1000, label: m.core.value === 'air' ? 'µ₀nI' : 'µ₀µrnI', color: '#ffc65c' },
-        { axis: 'x', value: -m.lengthCm / 2, label: 'end', color: '#5e7189' },
-        { axis: 'x', value: m.lengthCm / 2, label: 'end', color: '#5e7189' }
+        { axis: 'x', value: -m.lengthCm / 2, label: 'end', color: '#9db5a6' },
+        { axis: 'x', value: m.lengthCm / 2, label: 'end', color: '#9db5a6' }
       ]
     }),
     issues,
@@ -241,9 +241,9 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={820} height={470} fill="#0a1019" />
+      <rect x={0} y={0} width={820} height={470} fill="var(--board)" />
       <rect x={0} y={TABLE} width={820} height={160} fill="url(#lab-bench)" />
-      <rect x={0} y={TABLE} width={820} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={TABLE} width={820} height={3} fill="#889f94" opacity={0.6} />
       {/* Wooden cradles carrying the former. */}
       {[-1, 1].map((sd) => (
         <g key={`st${sd}`}>
@@ -251,7 +251,7 @@ function Stage({ params, set, control }: StageApi) {
           <path d={`M${centreX + sd * (halfPx - 20) - 26} ${TABLE + 3} L${centreX + sd * (halfPx - 20) - 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 14} ${axisY + radiusPx + 4} L${centreX + sd * (halfPx - 20) + 26} ${TABLE + 3} Z`} fill="url(#lab-wood)" stroke="#2b1a0c" />
         </g>
       ))}
-      <text x={410} y={38} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={38} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         Solenoid · N = {m.turns.toFixed(0)} · L = {m.lengthCm.toFixed(1)} cm · I = {m.current.toFixed(2)} A · core: {m.core.label.toLowerCase()}
       </text>
 
@@ -342,7 +342,7 @@ function Stage({ params, set, control }: StageApi) {
       {/* Hall probe. */}
       <g transform={`translate(${probeX} ${axisY})`}>
         <line x1={0} y1={-radiusPx - 46} x2={0} y2={0} stroke="#ffc65c" strokeWidth={1.6} />
-        <rect x={-11} y={-radiusPx - 62} width={22} height={18} rx={3} fill="#1d2836" stroke="#ffc65c" strokeWidth={1.2} />
+        <rect x={-11} y={-radiusPx - 62} width={22} height={18} rx={3} fill="#1c372a" stroke="#ffc65c" strokeWidth={1.2} />
         <circle r={3.4} fill="#ffc65c" className="stage-pin" />
         <text y={-radiusPx - 68} textAnchor="middle" style={{ fontSize: 12 }} fill="#ffc65c">
           Hall probe
@@ -354,10 +354,10 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* End markers. */}
       {[-1, 1].map((s) => (
-        <line key={s} x1={centreX + s * halfPx} y1={axisY - radiusPx - 12} x2={centreX + s * halfPx} y2={axisY + radiusPx + 12} stroke="#5e7189" strokeWidth={1} strokeDasharray="3 3" />
+        <line key={s} x1={centreX + s * halfPx} y1={axisY - radiusPx - 12} x2={centreX + s * halfPx} y2={axisY + radiusPx + 12} stroke="#9db5a6" strokeWidth={1} strokeDasharray="3 3" />
       ))}
 
-      <text x={410} y={452} textAnchor="middle" style={{ fontSize: 13 }} fill="#5e7189">
+      <text x={410} y={452} textAnchor="middle" style={{ fontSize: 13 }} fill="#cfe0d5">
         B = µ₀µr n I = {formatQuantity(m.ideal, 'T', 3)} · exact centre {formatQuantity(m.centre, 'T', 3)} · n = {m.n.toFixed(0)} m⁻¹ · μr = {muText(m.core.mu)}
       </text>
 

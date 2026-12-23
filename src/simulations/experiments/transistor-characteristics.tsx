@@ -139,7 +139,7 @@ function compute(params: ParamValues): ModelOutput {
   const curves = [0, 20, 40, 60, 80].map((m) => ({
     key: `ib${m}`,
     label: `Iʙ = ${m} μA`,
-    color: m === 0 ? '#8497ad' : '#ff9d6a',
+    color: m === 0 ? '#bcd0c3' : '#ff9d6a',
     points: Array.from({ length: 61 }, (_, k) => {
       const vce = (d.vcc * k) / 60;
       return { x: vce, y: icCurve(m * 1e-6, d.beta, vce) * 1e3 };
@@ -197,52 +197,52 @@ function Stage({ params, set, control }: StageApi) {
         <path d="M 96 216 H 160" />
         <path d="M 180 238 V 258" />
       </g>
-      <text x={190} y={124} style={{ fontSize: 12.5 }} fill="#c9d7e6" fontFamily="ui-monospace, monospace">V_CC = {d.vcc.toFixed(1)} V</text>
-      <rect x={172} y={146} width={16} height={34} rx={3} fill="#2d3b4c" stroke="#9fb0c2" />
+      <text x={190} y={124} style={{ fontSize: 12.5 }} fill="#d0dfd8" fontFamily="ui-monospace, monospace">V_CC = {d.vcc.toFixed(1)} V</text>
+      <rect x={172} y={146} width={16} height={34} rx={3} fill="#35443d" stroke="#a8b9b1" />
       <text x={200} y={168} style={{ fontSize: 12 }} fill="#ffd991" fontFamily="ui-monospace, monospace">Rᴄ = {(d.rc / 1e3).toFixed(1)} kΩ</text>
-      <circle cx={180} cy={216} r={22} fill="none" stroke="#9fb0c2" strokeWidth={1.6} />
-      <line x1={160} y1={204} x2={160} y2={228} stroke="#e8eef6" strokeWidth={3} />
-      <line x1={160} y1={210} x2={180} y2={194} stroke="#9fb0c2" strokeWidth={1.6} />
-      <line x1={160} y1={222} x2={180} y2={238} stroke="#9fb0c2" strokeWidth={1.6} />
+      <circle cx={180} cy={216} r={22} fill="none" stroke="#a8b9b1" strokeWidth={1.6} />
+      <line x1={160} y1={204} x2={160} y2={228} stroke="#ecf2ef" strokeWidth={3} />
+      <line x1={160} y1={210} x2={180} y2={194} stroke="#a8b9b1" strokeWidth={1.6} />
+      <line x1={160} y1={222} x2={180} y2={238} stroke="#a8b9b1" strokeWidth={1.6} />
       <path d="M 170 230 L 176 236 L 168 238 Z" fill="#ffb347" />
-      <text x={208} y={200} style={{ fontSize: 12 }} fill="#9fe6ff">C</text>
-      <text x={208} y={244} style={{ fontSize: 12 }} fill="#ffb347">E</text>
-      <text x={60} y={200} style={{ fontSize: 12.5 }} fill="#ffb347" fontFamily="ui-monospace, monospace">Iʙ = {(d.ib * 1e6).toFixed(0)} μA</text>
+      <text x={208} y={200} style={{ fontSize: 12 }} fill="#c9f3ff">C</text>
+      <text x={208} y={244} style={{ fontSize: 12 }} fill="#ffcf8a">E</text>
+      <text x={60} y={200} style={{ fontSize: 12.5 }} fill="#ffcf8a" fontFamily="ui-monospace, monospace">Iʙ = {(d.ib * 1e6).toFixed(0)} μA</text>
       <text x={60} y={286} style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">I_C = {(d.ic * 1e3).toFixed(2)} mA</text>
-      <text x={60} y={306} style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">V_CE = {d.vce.toFixed(2)} V</text>
-      <text x={60} y={326} style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">β = {d.gain.toFixed(1)} ({d.mode})</text>
+      <text x={60} y={306} style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">V_CE = {d.vce.toFixed(2)} V</text>
+      <text x={60} y={326} style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">β = {d.gain.toFixed(1)} ({d.mode})</text>
 
       {/* output characteristics */}
-      <g stroke="#4b5f76" strokeWidth={1.2}>
+      <g stroke="#7f998b" strokeWidth={1.2}>
         <line x1={PX0} y1={PYB} x2={PX1} y2={PYB} />
         <line x1={PX0} y1={PYT - 6} x2={PX0} y2={PYB} />
       </g>
       {[0, 10, 20, 30].map((v) => (
-        <text key={v} x={PX0 - 8} y={my(v) + 4} textAnchor="end" style={{ fontSize: 11.5 }} fill="#9fb3c8">{v}</text>
+        <text key={v} x={PX0 - 8} y={my(v) + 4} textAnchor="end" style={{ fontSize: 11.5 }} fill="#c3d6ca">{v}</text>
       ))}
       {[0, 4, 8, 12].map((v) => (
-        <text key={v} x={mx(v)} y={PYB + 16} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#9fb3c8">{v}</text>
+        <text key={v} x={mx(v)} y={PYB + 16} textAnchor="middle" style={{ fontSize: 11.5 }} fill="#c3d6ca">{v}</text>
       ))}
-      <text x={PX1} y={PYB + 32} textAnchor="end" style={{ fontSize: 12 }} fill="#c9d7e6">V_CE (V)</text>
-      <text x={PX0 + 4} y={PYT - 12} style={{ fontSize: 12 }} fill="#c9d7e6">I_C (mA)</text>
+      <text x={PX1} y={PYB + 32} textAnchor="end" style={{ fontSize: 12 }} fill="#d0dfd8">V_CE (V)</text>
+      <text x={PX0 + 4} y={PYT - 12} style={{ fontSize: 12 }} fill="#d0dfd8">I_C (mA)</text>
       {[0, 20, 40, 60, 80].map((m) => {
         const pts = Array.from({ length: 41 }, (_, k) => {
           const v = (VMAX * k) / 40;
           const ic = icCurve(m * 1e-6, d.beta, v) * 1e3;
           return `${k === 0 ? 'M' : 'L'} ${mx(v).toFixed(1)} ${my(Math.min(ic, ICMAX)).toFixed(1)}`;
         }).join(' ');
-        return <path key={m} d={pts} fill="none" stroke={m === 0 ? '#8497ad' : '#ff9d6a'} strokeWidth={m === Math.round(d.ib * 1e6 / 20) * 20 ? 2.8 : 1.4} />;
+        return <path key={m} d={pts} fill="none" stroke={m === 0 ? '#bcd0c3' : '#ff9d6a'} strokeWidth={m === Math.round(d.ib * 1e6 / 20) * 20 ? 2.8 : 1.4} />;
       })}
       <line x1={mx(0)} y1={my(d.vcc / d.rc * 1e3)} x2={mx(d.vcc)} y2={my(0)} stroke="#9fe6ff" strokeDasharray="5 4" strokeWidth={1.4} />
       <circle cx={mx(d.vce)} cy={my(Math.min(d.ic * 1e3, ICMAX))} r={6} fill="#45d68b" stroke="#fff" strokeWidth={1.4} />
-      <text x={mx(d.vce) + 10} y={my(d.ic * 1e3) - 8} style={{ fontSize: 12 }} fill="#45d68b">Q</text>
+      <text x={mx(d.vce) + 10} y={my(d.ic * 1e3) - 8} style={{ fontSize: 12 }} fill="#8ef0bb">Q</text>
 
-      <text x={PX0} y={PYB + 52} style={{ fontSize: 12 }} fill="#9fb3c8">Iʙ steps 0–80 μA; bold curve = chosen Iʙ</text>
+      <text x={PX0} y={PYB + 52} style={{ fontSize: 12 }} fill="#c3d6ca">Iʙ steps 0–80 μA; bold curve = chosen Iʙ</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         I_C = {(d.ic * 1e3).toFixed(2)} mA · V_CE = {d.vce.toFixed(2)} V · {d.mode}
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         β = I_C/I_B = {d.gain.toFixed(1)} · I_C,sat = V_CC/R_C = {(d.icSat * 1e3).toFixed(2)} mA
       </text>
 

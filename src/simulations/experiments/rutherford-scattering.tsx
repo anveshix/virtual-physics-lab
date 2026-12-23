@@ -138,7 +138,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'θ (°)',
       series: [
         { key: 'e1', label: `E = ${d.e.toFixed(1)} MeV`, color: '#ff9ba8', points: curve(d.e) },
-        { key: 'e2', label: `E = ${(2 * d.e).toFixed(1)} MeV`, color: '#8497ad', points: curve(2 * d.e), dashed: true }
+        { key: 'e2', label: `E = ${(2 * d.e).toFixed(1)} MeV`, color: '#bcd0c3', points: curve(2 * d.e), dashed: true }
       ],
       markers: [{ x: d.b, y: d.theta, label: `${d.theta.toFixed(1)}°`, color: '#45d68b' }],
       live: { x: d.b, y: d.theta }
@@ -190,25 +190,25 @@ function Stage({ params, set, control }: StageApi) {
       {/* incoming alpha beam: impact parameter shown as a dashed offset line */}
       <line x1={40} y1={NY + d.b * PXF} x2={NX - 20} y2={NY + d.b * PXF} stroke="#9fe6ff" strokeDasharray="3 4" strokeWidth={1.2} />
       <line x1={NX} y1={NY} x2={NX} y2={NY + d.b * PXF} stroke="#9fe6ff" strokeDasharray="2 3" strokeWidth={1} />
-      <text x={60} y={NY + d.b * PXF - 6} style={{ fontSize: 12 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">b = {d.b.toFixed(0)} fm (drawn ×{PXF})</text>
-      <text x={60} y={108} style={{ fontSize: 12 }} fill="#c9d7e6">alpha beam → (drawing not to scale)</text>
+      <text x={60} y={NY + d.b * PXF - 6} style={{ fontSize: 12 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">b = {d.b.toFixed(0)} fm (drawn ×{PXF})</text>
+      <text x={60} y={108} style={{ fontSize: 12 }} fill="#d0dfd8">alpha beam → (drawing not to scale)</text>
 
-      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Relative number scattered into angle θ (∝ 1/sin⁴(θ/2), log bars)</text>
+      <text x={60} y={276} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Relative number scattered into angle θ (∝ 1/sin⁴(θ/2), log bars)</text>
       {counts.map((c, j) => {
         const x = 90 + j * 170;
         const h = (70 * Math.log10(1 + c.v)) / Math.log10(1 + cmax);
         return (
           <g key={c.t}>
-            <rect x={x} y={352 - h} width={44} height={h} rx={3} fill={c.t === Math.round(d.theta / 30) * 30 ? '#ff9ba8' : '#33465c'} />
-            <text x={x + 22} y={368} textAnchor="middle" style={{ fontSize: 12 }} fill="#c9d7e6">{c.t}°</text>
+            <rect x={x} y={352 - h} width={44} height={h} rx={3} fill={c.t === Math.round(d.theta / 30) * 30 ? '#ff9ba8' : '#3d5248'} />
+            <text x={x + 22} y={368} textAnchor="middle" style={{ fontSize: 12 }} fill="#d0dfd8">{c.t}°</text>
           </g>
         );
       })}
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         θ = {d.theta.toFixed(1)}° · b = {d.b.toFixed(0)} fm · E = {d.e.toFixed(1)} MeV
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         closest approach {d.rmin.toFixed(1)} fm · head-on r₀ = {d.r0.toFixed(1)} fm
       </text>
 

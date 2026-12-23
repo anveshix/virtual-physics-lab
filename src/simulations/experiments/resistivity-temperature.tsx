@@ -170,7 +170,7 @@ function compute(params: ParamValues): ModelOutput {
       color: m.sample.kind === 'metal' ? '#ffb454' : '#9d8cff',
       points,
       live: { x: m.tempC, y: m.resistance },
-      guides: [{ axis: 'y', value: m.r0, label: 'R₀', color: '#5e7189' }],
+      guides: [{ axis: 'y', value: m.r0, label: 'R₀', color: '#9db5a6' }],
       markers: [{ x: REF_C, y: m.r0, label: '20 °C', color: '#45d68b' }]
     }),
     issues,
@@ -193,13 +193,13 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <BenchBoard x={20} y={110} width={780} height={310} rx={14} />
-      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={140} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         {m.sample.label} in an oil bath at {m.tempC.toFixed(0)} °C
       </text>
 
       {/* Bath, with its colour driven by the temperature. */}
       {/* Hot plate under a glass beaker of oil; the oil colour follows the temperature. */}
-      <rect x={284} y={372} width={252} height={16} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <rect x={284} y={372} width={252} height={16} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <rect x={296} y={376} width={228} height={4} rx={2} fill={`rgb(${Math.round(70 + hot * 185)}, ${Math.round(60 + hot * 20)}, 50)`} style={{ filter: hot > 0.15 ? `drop-shadow(0 0 ${4 + hot * 8}px #ff7a3d)` : undefined }} />
       <rect x={300} y={250} width={220} height={124} rx={8} fill="url(#lab-glass)" opacity={0.4} stroke="#bfe6f7" strokeOpacity={0.7} strokeWidth={1.6} />
       <rect x={304} y={268} width={212} height={102} rx={5} fill={bathColour} opacity={0.62} />
@@ -220,15 +220,15 @@ function Stage({ params, set, control }: StageApi) {
       <Lead d="M 530 200 H 280" live={live} flow={live ? m.current : undefined} potential={0} width={2.2} />
       {/* Thermometer standing in the bath. */}
       <g transform="translate(492 236)">
-        <rect x={-5} y={0} width={10} height={122} rx={5} fill="#0b1119" stroke="#8497ad" strokeWidth={1} />
+        <rect x={-5} y={0} width={10} height={122} rx={5} fill="var(--board)" stroke="#bcd0c3" strokeWidth={1} />
         <rect x={-3} y={122 - 118 * (m.tempC / 200)} width={6} height={118 * (m.tempC / 200)} fill="#ff6b7d" />
         <circle cx={0} cy={128} r={8} fill="#ff6b7d" />
-        <text x={26} y={74} style={{ fontSize: 14 }} fill="#ffb3bd" stroke="#0b1119" strokeWidth={3} paintOrder="stroke">{m.tempC.toFixed(0)} °C</text>
+        <text x={26} y={74} style={{ fontSize: 14 }} fill="#ffb3bd" stroke="var(--board)" strokeWidth={3} paintOrder="stroke">{m.tempC.toFixed(0)} °C</text>
       </g>
 
       <PotentialKey x={560} y={402} id="rt-potential" />
 
-      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={444} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         R₀ = {m.r0.toFixed(2)} Ω at 20 °C → R = {m.resistance.toFixed(3)} Ω at {m.tempC.toFixed(0)} °C · {Number.isFinite(m.alphaMeasured) ? `α = ${(m.alphaMeasured * 1000).toFixed(3)} ×10⁻³ °C⁻¹` : 'change the temperature to measure α'}
       </text>
 
@@ -237,7 +237,7 @@ function Stage({ params, set, control }: StageApi) {
       <Knob spec={control('emf', 'slider')} params={params} onChange={set} x={400} y={68} radius={19} label="Supply voltage — turn the dial" />
       <StageSegmented spec={control('sample', 'segmented')} params={params} onChange={set} x={620} y={68} segmentWidth={78} label="Sample" />
     
-      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#4a5b6e">{FLOW_DISCLOSURE}</text>
+      <text x={16} y={458} style={{ fontSize: 12.5 }} fill="#c3d6ca">{FLOW_DISCLOSURE}</text>
     </svg>
   );
 }

@@ -129,7 +129,7 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 600 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <text x={300} y={30} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={300} y={30} textAnchor="middle" style={{ fontSize: 16 }} fill="#eef4f1" fontWeight={600}>
         {emits ? `n = ${n} → n_f = ${nf} — ${s.label.split(' (')[0]} series` : `n = ${n} — pick n_f below this orbit to emit`}
       </text>
 
@@ -149,8 +149,8 @@ function Stage({ params, set, control }: StageApi) {
           <stop offset="100%" stopColor="#1b4f9c" />
         </radialGradient>
         <radialGradient id="bohr-room" cx="50%" cy="52%" r="55%">
-          <stop offset="0%" stopColor="#14223a" />
-          <stop offset="100%" stopColor="#060a12" />
+          <stop offset="0%" stopColor="#235a45" />
+          <stop offset="100%" stopColor="#14402f" />
         </radialGradient>
       </defs>
       <rect x={0} y={0} width={600} height={470} fill="url(#bohr-room)" />
@@ -165,7 +165,7 @@ function Stage({ params, set, control }: StageApi) {
             cy={cy}
             r={radiusFor(k)}
             fill="none"
-            stroke={hot ? col : '#3a5069'}
+            stroke={hot ? col : '#465d52'}
             strokeWidth={hot ? 2.6 : 1.2}
             strokeDasharray={hot ? undefined : '2 5'}
             opacity={hot ? 0.95 : 0.7}
@@ -182,7 +182,7 @@ function Stage({ params, set, control }: StageApi) {
             x={cx + Math.cos(ang) * r + 8}
             y={cy + Math.sin(ang) * r}
             style={{ fontSize: 13 }}
-            fill={k === n ? '#ffb08a' : k === nf ? s.color : '#8fa3b8'}
+            fill={k === n ? '#ffb08a' : k === nf ? s.color : '#cbdad2'}
             fontWeight={k === n || k === nf ? 700 : 500}
           >
             n={k}

@@ -197,9 +197,9 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       {/* Wall and bench top; the metre rule reads the probe position directly. */}
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={TABLE} width={W} height={H - TABLE} fill="url(#lab-bench)" />
-      <rect x={0} y={TABLE} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={TABLE} width={W} height={3} fill="#889f94" opacity={0.6} />
       <line x1={30} y1={CY} x2={W - 30} y2={CY} className="axis-line" strokeDasharray="6 5" opacity={0.3} />
       {showEq ? (
         <g opacity={0.28}>
@@ -214,7 +214,7 @@ function Stage({ params, set, control }: StageApi) {
       {[x1, x2].map((sx, i) => (
         <g key={i}>
           <ellipse cx={sx} cy={BASE + 6} rx={34} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-          <rect x={sx - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+          <rect x={sx - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
           <rect x={sx - 4.5} y={CY + 18} width={9} height={BASE - CY - 18} fill="#bfe6f7" opacity={0.5} stroke="#9fd8f2" strokeOpacity={0.6} />
           <rect x={sx - 2} y={CY + 18} width={2.6} height={BASE - CY - 18} fill="#fff" opacity={0.5} />
           <rect x={sx - 8} y={CY + 16} width={16} height={7} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
@@ -245,8 +245,8 @@ function Stage({ params, set, control }: StageApi) {
       {/* The probe: a brass ball on a stand, slid along the bench. */}
       <g>
         <ellipse cx={px} cy={BASE + 6} rx={22} ry={5} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-        <rect x={px - 16} y={BASE - 2} width={32} height={7} rx={3.5} fill="url(#lab-ebonite)" stroke="#07090d" />
-        <rect x={px - 2.5} y={CY + 6} width={5} height={BASE - CY - 6} fill="url(#lab-metal)" stroke="#44515f" strokeWidth={0.6} />
+        <rect x={px - 16} y={BASE - 2} width={32} height={7} rx={3.5} fill="url(#lab-ebonite)" stroke="#070d0a" />
+        <rect x={px - 2.5} y={CY + 6} width={5} height={BASE - CY - 6} fill="url(#lab-metal)" stroke="#4b5852" strokeWidth={0.6} />
         <circle cx={px} cy={CY} r={8} fill="url(#lab-brass)" stroke="#6f5320" />
         <ellipse cx={px - 2.5} cy={CY - 3} rx={2.8} ry={1.8} fill="#fff" opacity={0.7} />
         <text x={px} y={CY - 16} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#ffc65c">probe</text>
@@ -262,7 +262,7 @@ function Stage({ params, set, control }: StageApi) {
           markerEnd="url(#lab-arrow)"
         />
       ) : null}
-      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 13 }} fill="#eaf1f8" fontWeight={600}>
+      <text x={400} y={56} textAnchor="middle" style={{ fontSize: 13 }} fill="#eef4f1" fontWeight={600}>
         {q1 * q2 < 0 ? 'Electric dipole — unlike charges' : q1 === 0 || q2 === 0 ? 'Single charge' : 'Like charges — a null point exists between them'}
       </text>
       {/* The field probe is dragged along the line joining the two charges. */}

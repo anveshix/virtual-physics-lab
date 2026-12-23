@@ -171,28 +171,28 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox="0 0 820 470" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       <RoomBackdrop />
-      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eaf1f8">
+      <text x={410} y={40} textAnchor="middle" style={{ fontSize: 12.5 }} fontWeight={600} fill="#eef4f1">
         Travelling microscope · apparent-depth method
       </text>
 
       {/* Microscope barrel, racked to the current reading. */}
       <g transform={`translate(410 ${yOfReading(m.micro) - 96})`}>
-        <rect x={-18} y={-58} width={36} height={70} rx={5} fill="url(#lab-metal)" stroke="#2c3a4b" strokeWidth={1.2} />
-        <rect x={-11} y={12} width={22} height={30} rx={3} fill="#0b1119" stroke="#3a5069" strokeWidth={1} />
+        <rect x={-18} y={-58} width={36} height={70} rx={5} fill="url(#lab-metal)" stroke="#34433c" strokeWidth={1.2} />
+        <rect x={-11} y={12} width={22} height={30} rx={3} fill="var(--board)" stroke="#465d52" strokeWidth={1} />
         <circle cx={0} cy={44} r={7} fill="none" stroke="#8fc7e8" strokeWidth={1.4} />
-        <text x={26} y={-24} style={{ fontSize: 12.5 }} fill="#8497ad">objective</text>
+        <text x={26} y={-24} style={{ fontSize: 12.5 }} fill="#dcebe0">objective</text>
       </g>
       <line x1={410} y1={yOfReading(m.micro) - 44} x2={410} y2={yOfReading(m.micro)} className="dim-line" />
       <circle cx={410} cy={yOfReading(m.micro)} r={5} fill="none" stroke={m.sharpness > 0.8 ? '#45d68b' : '#ff6b7d'} strokeWidth={2} />
 
       {/* Vertical scale of the microscope. */}
-      <line x1={620} y1={80} x2={620} y2={baseY + 20} stroke="#5e7189" strokeWidth={1.4} />
+      <line x1={620} y1={80} x2={620} y2={baseY + 20} stroke="#9db5a6" strokeWidth={1.4} />
       {Array.from({ length: 9 }, (_, i) => {
         const r = 20 + i * 5;
         return (
           <g key={r}>
-            <line x1={614} y1={yOfReading(r)} x2={626} y2={yOfReading(r)} stroke="#5e7189" strokeWidth={1.2} />
-            <text x={632} y={yOfReading(r) + 4} style={{ fontSize: 12.5 }} fill="#8497ad">{r}</text>
+            <line x1={614} y1={yOfReading(r)} x2={626} y2={yOfReading(r)} stroke="#9db5a6" strokeWidth={1.2} />
+            <text x={632} y={yOfReading(r) + 4} style={{ fontSize: 12.5 }} fill="#dcebe0">{r}</text>
           </g>
         );
       })}
@@ -211,11 +211,11 @@ function Stage({ params, set, control }: StageApi) {
 
       {/* Paper, ink mark and the slab standing on it. */}
       <rect x={240} y={baseY} width={340} height={12} fill="#e8e2d4" />
-      <text x={410} y={baseY + 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1c2836">✕</text>
+      <text x={410} y={baseY + 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#1b372a">✕</text>
       <rect x={306} y={slabTop + 10} width={220} height={slabH} fill="#000" opacity={0.45} filter="url(#lab-soft)" />
       <rect x={300} y={slabTop} width={220} height={slabH} fill="url(#lab-glass)" stroke="#bfe6f7" strokeWidth={2} style={{ filter: 'drop-shadow(0 0 8px #6ee7ff44)' }} />
       <rect x={304} y={slabTop + 4} width={212} height={5} rx={2.5} fill="#fff" opacity={0.28} />
-      <text x={532} y={slabTop + slabH / 2 + 4} style={{ fontSize: 12.5 }} fill="#8fc7e8">t = {m.tMm.toFixed(1)} mm</text>
+      <text x={532} y={slabTop + slabH / 2 + 4} style={{ fontSize: 12.5 }} fill="#cdeaf8">t = {m.tMm.toFixed(1)} mm</text>
 
       {/* The raised image of the mark. */}
       <g opacity={0.85}>
@@ -223,7 +223,7 @@ function Stage({ params, set, control }: StageApi) {
         <text x={410} y={yOfReading(m.r2) - 10} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffc65c">apparent</text>
       </g>
 
-      <text x={410} y={438} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#5e7189">
+      <text x={410} y={438} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cfe0d5">
         n = (R₃−R₁)/(R₃−R₂) = {(m.r3 - m.r1).toFixed(2)}/{(m.r3 - m.r2).toFixed(2)} = {refractiveIndexFromDepth(m.r3 - m.r1, m.r3 - m.r2).toFixed(4)}
       </text>
 

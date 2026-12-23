@@ -119,18 +119,18 @@ function Stage({ params, set, control }: StageApi) {
   return (
     <svg viewBox="0 0 800 460" className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
-      <rect x={0} y={0} width={800} height={460} fill="#0a1019" />
+      <rect x={0} y={0} width={800} height={460} fill="var(--board)" />
       <rect x={0} y={352} width={800} height={110} fill="url(#lab-bench)" />
-      <rect x={0} y={352} width={800} height={3} fill="#7d93aa" opacity={0.6} />
-      <rect x={120} y={60} width={560} height={280} rx={10} fill="#0b121c" stroke="#1c2a3a" />
+      <rect x={0} y={352} width={800} height={3} fill="#889f94" opacity={0.6} />
+      <rect x={120} y={60} width={560} height={280} rx={10} fill="#0b1c14" stroke="#1b3b2c" />
       {/* Pole pieces: iron blocks on a yoke, the facing surfaces tinted by polarity. */}
       <ellipse cx={400} cy={348} rx={350} ry={9} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <rect x={50} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#07090d" />
-      <rect x={678} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={50} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#070d0a" />
+      <rect x={678} y={84} width={72} height={232} rx={6} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <rect x={92} y={92} width={26} height={216} rx={3} fill="url(#lab-north)" />
       <rect x={682} y={92} width={26} height={216} rx={3} fill="url(#lab-south)" />
       <text x={105} y={208} textAnchor="middle" style={{ fontSize: 30 }} fontWeight={800} fill="#fff" stroke="#2a0b10" strokeWidth={2} paintOrder="stroke">N</text>
-      <text x={695} y={208} textAnchor="middle" style={{ fontSize: 30 }} fontWeight={800} fill="#fff" stroke="#0a1a33" strokeWidth={2} paintOrder="stroke">S</text>
+      <text x={695} y={208} textAnchor="middle" style={{ fontSize: 30 }} fontWeight={800} fill="#fff" stroke="#0b3220" strokeWidth={2} paintOrder="stroke">S</text>
       {Array.from({ length: 7 }, (_, i) => (
         <line key={i} x1={128} y1={92 + i * 36} x2={672} y2={92 + i * 36} stroke="#7dd3fc" strokeWidth={1.5} markerEnd="url(#ray-head-cool)" opacity={0.5} />
       ))}
@@ -139,11 +139,11 @@ function Stage({ params, set, control }: StageApi) {
         <text x={140} y={84} fill="#7dd3fc">B  (N → S)  {b.toFixed(2)} T</text>
         <text x={330} y={84} fill={green}>I  {(reverse ? -current : current).toFixed(1)} A</text>
         <text x={430} y={84} fill="#ff7a90">F  ⟂ to both</text>
-        <text x={560} y={84} fill="#cfdcea">θ = {angle.toFixed(0)}° · L = {(length * 100).toFixed(0)} cm</text>
+        <text x={560} y={84} fill="#d6e3dd">θ = {angle.toFixed(0)}° · L = {(length * 100).toFixed(0)} cm</text>
       </g>
       {/* The wire, with leads down to the supply. */}
-      <line x1={cx - dx} y1={cy - dy} x2={300} y2={345} stroke="#6f8296" strokeWidth={1.6} />
-      <line x1={cx + dx} y1={cy + dy} x2={500} y2={345} stroke="#6f8296" strokeWidth={1.6} />
+      <line x1={cx - dx} y1={cy - dy} x2={300} y2={345} stroke="#798c83" strokeWidth={1.6} />
+      <line x1={cx + dx} y1={cy + dy} x2={500} y2={345} stroke="#798c83" strokeWidth={1.6} />
       <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#7a4417" strokeWidth={10} strokeLinecap="round" />
       <line x1={cx - dx} y1={cy - dy} x2={cx + dx} y2={cy + dy} stroke="#e29a52" strokeWidth={7} strokeLinecap="round" />
       <line x1={cx - dx} y1={cy - dy - 2} x2={cx + dx} y2={cy + dy - 2} stroke="#ffe0b8" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
@@ -162,12 +162,12 @@ function Stage({ params, set, control }: StageApi) {
         <g transform={`translate(${cx} ${cy})`}>
           {/* Out of (or into) the page, drawn obliquely as in a textbook figure. */}
           <line x1={0} y1={0} x2={-0.7 * dir * arrow} y2={0.7 * dir * arrow} stroke="#ff7a90" strokeWidth={4} markerEnd="url(#ray-head-warm)" />
-          <text x={-0.7 * dir * arrow + (dir > 0 ? -10 : 10)} y={0.7 * dir * arrow + (dir > 0 ? 18 : -8)} textAnchor={dir > 0 ? 'end' : 'start'} stroke="#0b121c" strokeWidth={3} paintOrder="stroke" fontSize={13} fontWeight={600} fill="#ff97a4" fontFamily="ui-monospace, monospace">
+          <text x={-0.7 * dir * arrow + (dir > 0 ? -10 : 10)} y={0.7 * dir * arrow + (dir > 0 ? 18 : -8)} textAnchor={dir > 0 ? 'end' : 'start'} stroke="#0b1c14" strokeWidth={3} paintOrder="stroke" fontSize={13} fontWeight={600} fill="#ff97a4" fontFamily="ui-monospace, monospace">
             F = {formatQuantity(force, 'N', 3)} {dir > 0 ? '(out of page)' : '(into page)'}
           </text>
         </g>
       ) : (
-        <text x={cx} y={260} textAnchor="middle" style={{ fontSize: 13 }} fill="#9fb3c8">no force — wire parallel to the field</text>
+        <text x={cx} y={260} textAnchor="middle" style={{ fontSize: 13 }} fill="#c3d6ca">no force — wire parallel to the field</text>
       )}
       <g transform="translate(0 395)">
         <polyline points="300,-50 300,0 320,0" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />
@@ -176,7 +176,7 @@ function Stage({ params, set, control }: StageApi) {
         <Switch x={470} y={0} closed={current > 0} live={current > 0} label="K" />
         <polyline points="496,0 500,0 500,-50" fill="none" className={current > 0 ? 'lead lead-live' : 'lead'} />
       </g>
-      <text x={400} y={452} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8fa3b8">
+      <text x={400} y={452} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#cbdad2">
         Fleming’s left-hand rule · F = BIL sin θ
       </text>
       {/* The commutator switch that reverses the current through the wire. */}

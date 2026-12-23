@@ -32,8 +32,8 @@ function BrandMark() {
     <svg className="vpl-mark" viewBox="0 0 32 32" aria-hidden="true">
       <defs>
         <linearGradient id="bm-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#5ef0ff" />
-          <stop offset="100%" stopColor="#9d8cff" />
+          <stop offset="0%" stopColor="#f6fbf4" />
+          <stop offset="100%" stopColor="#8ef5c5" />
         </linearGradient>
       </defs>
       {[0, 60, -60].map((tilt, i) => (
@@ -63,7 +63,7 @@ export function AppLayout({ children }: { children?: ReactNode }) {
   // arms it once rather than every control that might make a noise.
   useAudioUnlock(prefs.sound, prefs.volume);
   // On an experiment the GPU and the student's attention belong to the
-  // apparatus: no animated backdrop at all, just a calm, flat dark bench.
+  // apparatus: no animated backdrop at all, just a calm, quiet page around the green board.
   const onExperiment = /\/simulators\/physics\/[^/]+/.test(pathname);
 
   return (

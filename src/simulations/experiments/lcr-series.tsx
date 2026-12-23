@@ -177,7 +177,7 @@ function compute(params: ParamValues): ModelOutput {
       yLabel: 'I (mA)',
       series: [
         { key: 'r', label: `R = ${d.r.toFixed(0)} Ω`, color: '#9d8cff', points: curve(d.r) },
-        { key: 'r2', label: `R = ${(2 * d.r).toFixed(0)} Ω`, color: '#8497ad', points: curve(2 * d.r), dashed: true }
+        { key: 'r2', label: `R = ${(2 * d.r).toFixed(0)} Ω`, color: '#bcd0c3', points: curve(2 * d.r), dashed: true }
       ],
       markers: inside ? [{ x: d.f, y: d.i * 1e3, label: `${(d.i * 1e3).toFixed(1)} mA`, color: '#ffc65c' }] : [],
       live: inside ? { x: d.f, y: d.i * 1e3 } : undefined
@@ -201,8 +201,8 @@ function Cap({ x, y }: { x: number; y: number }) {
       <line x1={9} y1={0} x2={36} y2={0} className="lead" />
       <ellipse cy={26} rx={20} ry={3.5} fill="#000" opacity={0.4} filter="url(#lab-soft)" />
       <rect x={-9} y={-20} width={18} height={40} rx={3} fill="#e6c27a" opacity={0.6} stroke="#8a6b2a" strokeWidth={0.8} />
-      <rect x={-13} y={-22} width={5} height={44} rx={1.5} fill="url(#lab-metal)" stroke="#3a4656" />
-      <rect x={8} y={-22} width={5} height={44} rx={1.5} fill="url(#lab-metal)" stroke="#3a4656" />
+      <rect x={-13} y={-22} width={5} height={44} rx={1.5} fill="url(#lab-metal)" stroke="#414f48" />
+      <rect x={8} y={-22} width={5} height={44} rx={1.5} fill="url(#lab-metal)" stroke="#414f48" />
     </g>
   );
 }
@@ -243,48 +243,48 @@ function Stage({ params, set, control }: StageApi) {
         <path d={`M 82 168 V ${TOP}`} />
       </g>
       {/* the ac source */}
-      <circle cx={82} cy={190} r={22} fill="#101a28" stroke="#9fb0c2" strokeWidth={1.6} />
+      <circle cx={82} cy={190} r={22} fill="#0f291d" stroke="#a8b9b1" strokeWidth={1.6} />
       <path d="M 68 190 Q 75 176 82 190 T 96 190" fill="none" stroke="#ffc65c" strokeWidth={2.4} />
       <text x={82} y={228} textAnchor="middle" style={{ fontSize: 0 }}> </text>
-      <text x={120} y={196} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">{d.v.toFixed(0)} V rms</text>
-      <text x={120} y={212} style={{ fontSize: 12.5 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">{d.f.toFixed(0)} Hz</text>
+      <text x={120} y={196} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">{d.v.toFixed(0)} V rms</text>
+      <text x={120} y={212} style={{ fontSize: 12.5 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">{d.f.toFixed(0)} Hz</text>
 
       <Resistor x={190} y={TOP} value={d.r} live />
       <text x={190} y={TOP - 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffd991" fontFamily="ui-monospace, monospace">V_R = {d.vr.toFixed(2)} V</text>
       <SolenoidSvg x={300} y={TOP} length={80} radius={15} turns={9} live />
-      <text x={340} y={TOP + 34} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">L = {(d.l * 1e3).toFixed(0)} mH</text>
+      <text x={340} y={TOP + 34} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">L = {(d.l * 1e3).toFixed(0)} mH</text>
       <text x={340} y={TOP + 50} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffb4bd" fontFamily="ui-monospace, monospace">X_L = {d.xl.toFixed(1)} Ω</text>
       <text x={340} y={TOP - 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#ffb4bd" fontFamily="ui-monospace, monospace">V_L = {d.vl.toFixed(2)} V</text>
       <Cap x={500} y={TOP} />
-      <text x={500} y={TOP + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eaf1f8" fontFamily="ui-monospace, monospace">C = {(d.c * 1e6).toFixed(1)} μF</text>
-      <text x={500} y={TOP + 56} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">X_C = {d.xc.toFixed(1)} Ω</text>
-      <text x={500} y={TOP - 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#9fe6ff" fontFamily="ui-monospace, monospace">V_C = {d.vc.toFixed(2)} V</text>
+      <text x={500} y={TOP + 40} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#eef4f1" fontFamily="ui-monospace, monospace">C = {(d.c * 1e6).toFixed(1)} μF</text>
+      <text x={500} y={TOP + 56} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">X_C = {d.xc.toFixed(1)} Ω</text>
+      <text x={500} y={TOP - 30} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#c9f3ff" fontFamily="ui-monospace, monospace">V_C = {d.vc.toFixed(2)} V</text>
       <MeterFace x={620} y={BOT} deflection={Math.min(1, d.i / Math.max(d.v / d.r, 1e-9))} symbol="A" scale={0.5} value={`${(d.i * 1e3).toFixed(0)} mA`} />
 
       {/* phasor diagram */}
-      <text x={60} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Phasors (I along →)</text>
-      <line x1={50} y1={O.y} x2={300} y2={O.y} stroke="#33465c" strokeDasharray="3 4" />
+      <text x={60} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Phasors (I along →)</text>
+      <line x1={50} y1={O.y} x2={300} y2={O.y} stroke="#3d5248" strokeDasharray="3 4" />
       <Arrow x1={O.x} y1={O.y} x2={P.r.x} y2={P.r.y} color="#ffd257" marker="ray-head-warm" />
       <Arrow x1={P.r.x} y1={P.r.y} x2={P.l.x} y2={P.l.y} color="#ff9ba8" marker="ray-head-warm" />
       <Arrow x1={P.l.x} y1={P.l.y} x2={P.net.x} y2={P.net.y} color="#7fe0ff" marker="ray-head-cool" />
       <Arrow x1={O.x} y1={O.y} x2={P.net.x} y2={P.net.y} color="#ffffff" marker="ray-head-cool" />
       <text x={60} y={292} style={{ fontSize: 12, fill: "#ffd991" }}>V_R</text>
       <text x={104} y={292} style={{ fontSize: 12, fill: "#ffb4bd" }}>V_L</text>
-      <text x={148} y={292} style={{ fontSize: 12, fill: "#9fe6ff" }}>V_C</text>
+      <text x={148} y={292} style={{ fontSize: 12, fill: "#c9f3ff" }}>V_C</text>
       <text x={192} y={292} style={{ fontSize: 12 }} fontWeight={700} fill="#fff">V (sum)</text>
 
       {/* impedance triangle */}
-      <text x={440} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#c9d7e6">Impedance triangle</text>
+      <text x={440} y={274} style={{ fontSize: 12.5 }} fontWeight={650} fill="#d0dfd8">Impedance triangle</text>
       <path d={`M ${tO.x} ${tO.y} L ${tr.x} ${tr.y} L ${tz.x} ${tz.y} Z`} fill="#9d8cff" fillOpacity={0.12} stroke="#b8a8ff" strokeWidth={1.8} />
       <text x={tr.x + 8} y={tO.y + (d.x >= 0 ? 16 : -8)} style={{ fontSize: 12 }} fill="#ffd991">R = {d.r.toFixed(0)} Ω</text>
-      <text x={tr.x + 8} y={(tr.y + tz.y) / 2 + 4} style={{ fontSize: 12 }} fill="#9fe6ff">X = {d.x.toFixed(1)} Ω</text>
+      <text x={tr.x + 8} y={(tr.y + tz.y) / 2 + 4} style={{ fontSize: 12 }} fill="#c9f3ff">X = {d.x.toFixed(1)} Ω</text>
       <text x={tO.x - 8} y={tO.y + (d.x >= 0 ? -8 : 16)} textAnchor="end" style={{ fontSize: 12 }} fontWeight={700} fill="#fff">Z = {d.z.toFixed(1)} Ω</text>
       <text x={tO.x - 8} y={tO.y + (d.x >= 0 ? -24 : 32)} textAnchor="end" style={{ fontSize: 12 }} fill="#ffe9c4">φ = {d.phi.toFixed(0)}°</text>
 
-      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eaf1f8">
+      <text x={400} y={34} textAnchor="middle" style={{ fontSize: 17 }} fontWeight={650} fill="#eef4f1">
         Z = {d.z.toFixed(1)} Ω · I = {(d.i * 1e3).toFixed(1)} mA · φ = {d.phi.toFixed(1)}°
       </text>
-      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill={resonant ? '#45d68b' : '#9fb3c8'} fontFamily="ui-monospace, monospace" fontWeight={resonant ? 700 : 400}>
+      <text x={400} y={58} textAnchor="middle" style={{ fontSize: 12.5 }} fill={resonant ? '#8ef0bb' : '#c3d6ca'} fontFamily="ui-monospace, monospace" fontWeight={resonant ? 700 : 400}>
         {resonant ? 'RESONANCE · X_L = X_C · ' : ''}f₀ = {d.f0.toFixed(1)} Hz · Q = {d.q.toFixed(1)}
       </text>
 

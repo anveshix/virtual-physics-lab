@@ -40,7 +40,7 @@ const definition: ExperimentDefinition = {
   kind: meta.kind,
   difficulty: meta.difficulty,
   thumbLabel: meta.shortTitle,
-  accent: '#25d0ee',
+  accent: '#7af0dc',
   controls: [
     {
       kind: 'slider',
@@ -285,8 +285,8 @@ function Stage({ params, set, control }: StageApi) {
   const stand = (x: number, q: number) => (
     <g>
       <ellipse cx={x} cy={BASE + 6} rx={34} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <ellipse cx={x} cy={BASE} rx={26} ry={6.5} fill="url(#lab-ebonite)" stroke="#07090d" />
-      <rect x={x - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#07090d" />
+      <ellipse cx={x} cy={BASE} rx={26} ry={6.5} fill="url(#lab-ebonite)" stroke="#070d0a" />
+      <rect x={x - 26} y={BASE - 2} width={52} height={8} rx={4} fill="url(#lab-ebonite)" stroke="#070d0a" />
       <rect x={x - 4.5} y={AXIS_Y + radius - 2} width={9} height={BASE - AXIS_Y - radius} fill="#bfe6f7" opacity={0.5} stroke="#9fd8f2" strokeOpacity={0.6} />
       <rect x={x - 2} y={AXIS_Y + radius - 2} width={2.6} height={BASE - AXIS_Y - radius} fill="#fff" opacity={0.5} />
       <rect x={x - 8} y={AXIS_Y + radius - 4} width={16} height={7} rx={2.5} fill="url(#lab-brass)" stroke="#6f5320" />
@@ -299,9 +299,9 @@ function Stage({ params, set, control }: StageApi) {
     <svg viewBox={`0 0 ${W} ${H}`} className="svg-lab" preserveAspectRatio="xMidYMid meet">
       <SvgDefs />
       {/* Wall and bench top. */}
-      <rect x={0} y={0} width={W} height={H} fill="#0a1019" />
+      <rect x={0} y={0} width={W} height={H} fill="var(--board)" />
       <rect x={0} y={TABLE} width={W} height={H - TABLE} fill="url(#lab-bench)" />
-      <rect x={0} y={TABLE} width={W} height={3} fill="#7d93aa" opacity={0.6} />
+      <rect x={0} y={TABLE} width={W} height={3} fill="#889f94" opacity={0.6} />
       <line x1={40} y1={AXIS_Y} x2={760} y2={AXIS_Y} className="axis-line" strokeDasharray="6 5" opacity={0.35} />
 
       {stand(x1, q1)}
@@ -369,14 +369,14 @@ function Stage({ params, set, control }: StageApi) {
         </>
       ) : null}
 
-      <text x={400} y={40} textAnchor="middle" style={{ fontSize: 16 }} fill="#eaf1f8" fontWeight={650}>
+      <text x={400} y={40} textAnchor="middle" style={{ fontSize: 16 }} fill="#eef4f1" fontWeight={650}>
         {q1 === 0 || q2 === 0
           ? 'One charge is neutral — no force acts'
           : attractive
           ? 'Attraction — unlike charges'
           : 'Repulsion — like charges'}
       </text>
-      <text x={400} y={64} textAnchor="middle" style={{ fontSize: 12 }} fill="#9fb3c8" fontFamily="ui-monospace, monospace">
+      <text x={400} y={64} textAnchor="middle" style={{ fontSize: 12 }} fill="#c3d6ca" fontFamily="ui-monospace, monospace">
         {mediumOf(params).label} · κ = {kappa.toFixed(1)} · k/κ = {formatQuantity(CONSTANTS.K_E / kappa, 'N m² C⁻²', 3)}
       </text>
       {/* The separation is set by dragging q₂ itself: the handle sits under it. */}

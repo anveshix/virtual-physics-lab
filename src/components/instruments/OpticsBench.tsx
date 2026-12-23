@@ -52,8 +52,8 @@ export function FocalMarks({
         .filter((v) => Number.isFinite(v.x))
         .map((v) => (
           <g key={`${v.label}-${v.x}`}>
-            <line x1={v.x} y1={g.axisY - 7} x2={v.x} y2={g.axisY + 7} stroke={v.color ?? '#5e7189'} strokeWidth={1.4} />
-            <text x={v.x} y={g.axisY + 21} textAnchor="middle" style={{ fontSize: 12.5 }} fill={v.color ?? '#8497ad'}>
+            <line x1={v.x} y1={g.axisY - 7} x2={v.x} y2={g.axisY + 7} stroke={v.color ?? '#9db5a6'} strokeWidth={1.4} />
+            <text x={v.x} y={g.axisY + 21} textAnchor="middle" style={{ fontSize: 12.5 }} fill={v.color ?? '#dcebe0'}>
               {v.label}
             </text>
           </g>
@@ -68,11 +68,11 @@ export function RoomBackdrop({ width = BENCH_W, height = BENCH_H }: { width?: nu
     <>
       <defs>
         <radialGradient id="room-pool" cx="50%" cy="52%" r="55%">
-          <stop offset="0%" stopColor="#1b2b40" stopOpacity={0.95} />
-          <stop offset="100%" stopColor="#070c14" stopOpacity={0} />
+          <stop offset="0%" stopColor="#235a45" stopOpacity={0.95} />
+          <stop offset="100%" stopColor="#14402f" stopOpacity={0} />
         </radialGradient>
       </defs>
-      <rect x={0} y={0} width={width} height={height} fill="#070c14" />
+      <rect x={0} y={0} width={width} height={height} fill="var(--board)" />
       <ellipse cx={width / 2} cy={height * 0.52} rx={width * 0.5} ry={height * 0.5} fill="url(#room-pool)" />
     </>
   );
@@ -114,18 +114,18 @@ export function OpticsBench({
       <SvgDefs />
       <defs>
         <radialGradient id="bench-room" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#1b2b40" stopOpacity={0.9} />
-          <stop offset="100%" stopColor="#070c14" stopOpacity={0} />
+          <stop offset="0%" stopColor="#235a45" stopOpacity={0.9} />
+          <stop offset="100%" stopColor="#14402f" stopOpacity={0} />
         </radialGradient>
       </defs>
 
-      {/* Dark room: a soft pool of light on the wall behind the apparatus. */}
-      <rect x={0} y={0} width={g.width} height={g.height} fill="#070c14" />
+      {/* A soft pool of light on the board behind the apparatus. */}
+      <rect x={0} y={0} width={g.width} height={g.height} fill="var(--board)" />
       <ellipse cx={g.originX} cy={g.axisY} rx={g.width * 0.48} ry={g.height * 0.46} fill="url(#bench-room)" />
 
       {/* Optical bench: a steel rail graduated in centimetres from the optical centre. */}
       <ellipse cx={g.originX} cy={g.axisY + 100} rx={(g.width - 52) / 2} ry={7} fill="#000" opacity={0.5} filter="url(#lab-soft)" />
-      <rect x={26} y={g.axisY + 72} width={g.width - 52} height={22} rx={4} fill="url(#lab-metal-h)" stroke="#07090d" />
+      <rect x={26} y={g.axisY + 72} width={g.width - 52} height={22} rx={4} fill="url(#lab-metal-h)" stroke="#070d0a" />
       <rect x={26} y={g.axisY + 72} width={g.width - 52} height={3} rx={1.5} fill="#fff" opacity={0.35} />
       {Array.from({ length: Math.floor((g.width - 60) / g.scale) + 1 }, (_, k) => {
         const cm = Math.ceil((26 - g.originX) / g.scale) + k;
@@ -135,9 +135,9 @@ export function OpticsBench({
         const mid = cm % 5 === 0;
         return (
           <g key={cm}>
-            <line x1={px} y1={g.axisY + 75} x2={px} y2={g.axisY + (major ? 86 : mid ? 82 : 79)} stroke="#10161f" strokeWidth={major ? 1.4 : 0.8} />
+            <line x1={px} y1={g.axisY + 75} x2={px} y2={g.axisY + (major ? 86 : mid ? 82 : 79)} stroke="#101f18" strokeWidth={major ? 1.4 : 0.8} />
             {major ? (
-              <text x={px} y={g.axisY + 92} textAnchor="middle" style={{ fontSize: 10 }} fill="#10161f" fontWeight={700}>
+              <text x={px} y={g.axisY + 92} textAnchor="middle" style={{ fontSize: 10 }} fill="#101f18" fontWeight={700}>
                 {Math.abs(cm)}
               </text>
             ) : null}
@@ -148,18 +148,18 @@ export function OpticsBench({
       {/* Carriers: the object and the optic ride on the rail, their posts rising to the axis. */}
       {[objectX, g.originX].map((cx, i) => (
         <g key={i}>
-          <rect x={cx - 2.5} y={g.axisY + 4} width={5} height={64} fill="url(#lab-metal-h)" stroke="#07090d" strokeWidth={0.8} />
+          <rect x={cx - 2.5} y={g.axisY + 4} width={5} height={64} fill="url(#lab-metal-h)" stroke="#070d0a" strokeWidth={0.8} />
           <rect x={cx - 15} y={g.axisY + 64} width={30} height={12} rx={3} fill="url(#lab-brass)" stroke="#6f5320" />
         </g>
       ))}
 
       {title ? (
-        <text x={g.width / 2} y={34} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eaf1f8">
+        <text x={g.width / 2} y={34} textAnchor="middle" style={{ fontSize: 16 }} fontWeight={600} fill="#eef4f1">
           {title}
         </text>
       ) : null}
       {subtitle ? (
-        <text x={g.width / 2} y={54} textAnchor="middle" style={{ fontSize: 13 }} fill="#8497ad" fontFamily="ui-monospace, monospace">
+        <text x={g.width / 2} y={54} textAnchor="middle" style={{ fontSize: 13 }} fill="#dcebe0" fontFamily="ui-monospace, monospace">
           {subtitle}
         </text>
       ) : null}
@@ -171,7 +171,7 @@ export function OpticsBench({
           key={i}
           from={r.from}
           to={r.to}
-          color={r.color ?? (r.kind === 'virtual' ? '#8497ad' : '#ffd257')}
+          color={r.color ?? (r.kind === 'virtual' ? '#bcd0c3' : '#ffd257')}
           dashed={r.kind === 'virtual'}
           width={r.kind === 'virtual' ? 1.2 : 1.8}
         />
@@ -184,7 +184,7 @@ export function OpticsBench({
           d={`M ${objectX - 5} ${yOf(g, objectHeight) + 8} L ${objectX} ${yOf(g, objectHeight)} L ${objectX + 5} ${yOf(g, objectHeight) + 8} Z`}
           fill="#45d68b"
         />
-        <text x={objectX} y={g.axisY + 38} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#45d68b">
+        <text x={objectX} y={g.axisY + 38} textAnchor="middle" style={{ fontSize: 12.5 }} fill="#8ef0bb">
           object
         </text>
       </g>
@@ -205,7 +205,7 @@ export function OpticsBench({
             d={`M ${imageX - 5} ${imageY + (imageY < g.axisY ? 8 : -8)} L ${imageX} ${imageY} L ${imageX + 5} ${imageY + (imageY < g.axisY ? 8 : -8)} Z`}
             fill={image?.isReal ? '#ff6b7d' : '#9d8cff'}
           />
-          <text x={imageX} y={g.axisY + 52} textAnchor="middle" style={{ fontSize: 12.5 }} fill={image?.isReal ? '#ff6b7d' : '#9d8cff'}>
+          <text x={imageX} y={g.axisY + 52} textAnchor="middle" style={{ fontSize: 12.5 }} fill={image?.isReal ? '#ffb3bc' : '#cbbfff'}>
             {image?.isReal ? 'real image' : 'virtual image'}
           </text>
         </g>
