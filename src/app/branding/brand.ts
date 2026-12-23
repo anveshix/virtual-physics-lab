@@ -7,6 +7,12 @@ export const BRAND = {
   tagline: 'Every apparatus is a live simulator, never a picture.'
 } as const;
 
+/** The people behind the lab: the only place their names are written. */
+export const TEAM = {
+  developer: { name: 'Paras Pranav', studio: 'PP Creations' },
+  reviewer: { name: 'Dr. Kamal Majhi' }
+} as const;
+
 /** Consistent document titles: "<page> · Virtual Physics Lab". */
 export const documentTitle = (page?: string): string =>
   page ? `${page} · ${BRAND.name}` : BRAND.fullName;

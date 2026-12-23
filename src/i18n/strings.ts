@@ -153,6 +153,12 @@ export const STRINGS = {
   "home.fluxOut": { en: "net flux outward", hi: "कुल फ्लक्स बाहर की ओर" },
   "home.fluxIn": { en: "net flux inward", hi: "कुल फ्लक्स अंदर की ओर" },
   "home.fluxZero": { en: "zero net flux", hi: "कुल फ्लक्स शून्य" },
+  "team.title": { en: "Project team", hi: "परियोजना दल" },
+  "team.developer": { en: "Developed by", hi: "विकासकर्ता" },
+  "team.reviewer": {
+    en: "Assisted and reviewed by",
+    hi: "सहयोग एवं समीक्षा",
+  },
   "footer.constants": { en: "Physical constants", hi: "भौतिक नियतांक" },
   "home.popular": { en: "Popular experiments", hi: "लोकप्रिय प्रयोग" },
   "home.viewAll": { en: "View all", hi: "सभी देखें" },
