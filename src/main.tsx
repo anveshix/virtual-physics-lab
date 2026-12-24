@@ -26,7 +26,6 @@ createRoot(host).render(
     <PreferencesProvider>
       <Router
         basename={basename}
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
       >
         <AppRoutes />
       </Router>
