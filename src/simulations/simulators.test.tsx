@@ -28,7 +28,7 @@ const cases = modules.map((m) => [m.meta.slug, m] as const);
 
 function mount(Component: ComponentType) {
   return render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <PreferencesProvider>
         <Component />
       </PreferencesProvider>
