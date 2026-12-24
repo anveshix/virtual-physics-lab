@@ -1,10 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { BRAND, documentTitle } from "@/app/branding/brand";
+import { BRAND, TEAM, documentTitle } from "@/app/branding/brand";
 import { EXPERIMENT_COUNT, EXPERIMENTS } from "@/experiments/registry";
 import { UNITS } from "@/data/units";
 import { CREDITS, type Credit } from "@/data/credits";
 import { UnitTile } from "@/components/common/Catalogue";
 import { Icons } from "@/components/common/Icons";
+import { useT } from "@/i18n";
 import { useReveal } from "@/lab/fx/motion";
 
 const PRINCIPLES: [ReactNode, string, string][] = [
@@ -62,6 +63,33 @@ function Acknowledgements() {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Who made the lab and who checked it. */
+function ProjectTeam() {
+  const t = useT();
+  return (
+    <section className="section section-tight" aria-labelledby="about-team">
+      <div className="section-head" data-reveal>
+        <h2 id="about-team">{t("team.title")}</h2>
+      </div>
+      <dl className="team glass-lite" data-reveal>
+        <div>
+          <dt>{t("team.developer")}</dt>
+          <dd>
+            <b>{TEAM.developer.name}</b>
+            <span>{TEAM.developer.studio}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{t("team.reviewer")}</dt>
+          <dd>
+            <b>{TEAM.reviewer.name}</b>
+          </dd>
+        </div>
+      </dl>
     </section>
   );
 }
@@ -128,6 +156,8 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <ProjectTeam />
 
       <Acknowledgements />
 

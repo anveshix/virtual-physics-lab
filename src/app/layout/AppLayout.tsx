@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { BRAND } from "@/app/branding/brand";
+import { BRAND, TEAM } from "@/app/branding/brand";
 import { Icons } from "@/components/common/Icons";
 import { usePreferences } from "@/app/providers/PreferencesProvider";
 import { useT } from "@/i18n";
@@ -185,6 +185,18 @@ export function AppLayout({ children }: { children?: ReactNode }) {
           </nav>
         </div>
         <ConstantsCard />
+        <dl className="shell-width footer-team">
+          <div>
+            <dt>{t("team.developer")}</dt>
+            <dd>
+              {TEAM.developer.name}, {TEAM.developer.studio}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("team.reviewer")}</dt>
+            <dd>{TEAM.reviewer.name}</dd>
+          </div>
+        </dl>
       </footer>
     </div>
   );
