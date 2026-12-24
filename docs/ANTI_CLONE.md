@@ -1,6 +1,6 @@
 # Anti-clone protection (क्लोन से सुरक्षा) — virtual-physics-lab
 
-© PP Developers · Paras Pranav. Added 2026-12-19. Mode: **enforce**. Licence: [`LICENSE`](../LICENSE).
+© PP Creations · Paras Pranav. Added 2026-12-19. Mode: **enforce**. Licence: [`LICENSE`](../LICENSE).
 
 ## Layers in place
 | Layer | What it does | Strength |

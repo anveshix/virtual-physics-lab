@@ -1,4 +1,4 @@
-# © PP Developers © Paras Pranav. Automated copying, mirroring and AI/ML training are not permitted.
+# © PP Creations © Paras Pranav. Automated copying, mirroring and AI/ML training are not permitted.
 User-agent: GPTBot
 Disallow: /
 
