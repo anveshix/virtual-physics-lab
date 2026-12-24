@@ -6,7 +6,7 @@
   "description": "Virtual Physics Lab — interactive CBSE Class XII physics simulators aligned to the 2026-27 curriculum.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/seo/build.mjs",
     "build:portable": "VPL_PORTABLE=1 vite build && node scripts/portable.mjs",
     "preview": "vite preview",
     "serve": "node server.mjs",
